@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "asset_ids": [
+    "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+    "material_texture_pack_02:10_Irregular_Stipple"
+  ],
+  "title": "Warm ivory drawing paper + Irregular Stipple preview",
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+    "companion_id": "material_texture_pack_02:10_Irregular_Stipple",
+    "stored_sha256": {
+      "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture": "703779cb376626e54c74b10be4470f2d417993c1bbe7b0bc1bc3f9b2cd71b9d1",
+      "material_texture_pack_02:10_Irregular_Stipple": "8cc8e6bc0a1278a9f4a1eee96713a2c226f23de80bb8cfbce56dca53bdad8765"
+    },
+    "repeats": 2,
+    "scale_percent": 100,
+    "fit_to_viewport": true,
+    "background": "paper",
+    "ink_opacity_percent": 45,
+    "seam_guides": false
+  },
+  "description": "A warm rough-reference paper with a separate stippled ink layer."
+}

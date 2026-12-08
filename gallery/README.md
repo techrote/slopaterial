@@ -39,6 +39,19 @@ recorded generation prompt and metadata when supplied by that source catalog.
 The original prompt checksum, generator and generation date stay visible; this
 record does not imply that the pixels can be deterministically regenerated.
 
+## Preview recipes
+
+In the inspector, **Save preview recipe** keeps the primary texture, companion
+layer, repeats, scale, backdrop, ink strength and seam guides in a small JSON
+file. **Open recipe** restores those settings and adds the referenced textures
+to your selection. Stored source identities must match the current catalog;
+invalid imports preserve the current preview and selected IDs.
+
+The same file selects originals for the bundle exporter. Its preview is retained
+in the archive's `selection.json`, which the browser can reopen in a matching
+full checkout. No source PNG is transformed. See the [format and workflow
+guide](../docs/preview-recipes.md) and [three starter recipes](../examples/previews/README.md).
+
 ## Working palettes
 
 The curated palette cards are starting combinations for a drawing: a base
@@ -73,7 +86,7 @@ save a selection JSON.
 ```
 
 The IDs feed `tools/export_bundle.py --selection ... --output selected.zip`.
-This file is a recipe, not a download of the textures. **Open selection** merges
+This file is a recipe, not a download of the textures. **Open selection or recipe** merges
 a valid selection into the current one and rejects unknown IDs instead of
 silently discarding them. **Clear selection** changes only the saved list.
 
@@ -133,7 +146,8 @@ browser contexts. Each engine runs the same scenarios over HTTP and directly
 from `file://` with networking disabled from the start: browsing and filters,
 source-scale repeats, mixed-size layers, exact source PNG bytes, selection JSON
 export/reimport and persistence, keyboard/focus/deep links, curated palettes,
-and mobile layout with the provenance exception. It never uses a person's open
+preview-recipe save/reopen with failure-state preservation, and mobile layout
+with the provenance exception. It never uses a person's open
 browser session. It also rejects unexpected external network requests and page
 JavaScript errors.
 

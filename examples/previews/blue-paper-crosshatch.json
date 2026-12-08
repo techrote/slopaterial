@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "asset_ids": [
+    "material_texture_pack_02:04_45_Degree_Crosshatch",
+    "material_texture_pack_02:28_Blue_Grey_Rag_Paper"
+  ],
+  "title": "Blue Grey Rag Paper + 45 Degree Crosshatch preview",
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+    "companion_id": "material_texture_pack_02:04_45_Degree_Crosshatch",
+    "stored_sha256": {
+      "material_texture_pack_02:28_Blue_Grey_Rag_Paper": "4b9d5677620d0534e443e8e408555dcca99f6c9d14f613cc60a3f8f2d79eba0d",
+      "material_texture_pack_02:04_45_Degree_Crosshatch": "1683964e7d0be431aa14ebe7add6ea895ed2db2e46742d18fd6b699018a1d4bb"
+    },
+    "repeats": 2,
+    "scale_percent": 75,
+    "fit_to_viewport": true,
+    "background": "paper",
+    "ink_opacity_percent": 30,
+    "seam_guides": false
+  },
+  "description": "A cool paper fill with understated crosshatching."
+}

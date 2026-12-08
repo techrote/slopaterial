@@ -123,6 +123,62 @@
     return new Set(unique);
   }
 
+  function parseRecipe(input, assets) {
+    const document = typeof input === "string" ? JSON.parse(input) : input;
+    const ids = parseSelection(document, assets);
+    if (!Object.prototype.hasOwnProperty.call(document, "preview")) return { ids: ids, preview: null };
+    if (document.asset_ids.length !== ids.size) throw new Error("Preview recipe selection must not contain duplicate asset IDs.");
+    const preview = document.preview;
+    const keys = ["schema_version", "primary_id", "companion_id", "stored_sha256", "repeats", "scale_percent", "fit_to_viewport", "background", "ink_opacity_percent", "seam_guides"];
+    if (!preview || typeof preview !== "object" || Array.isArray(preview) || preview.schema_version !== 1 ||
+      Object.keys(preview).length !== keys.length || keys.some(function (key) { return !Object.prototype.hasOwnProperty.call(preview, key); })) {
+      throw new Error("Preview recipe must use the complete supported preview schema_version 1.");
+    }
+    const byId = new Map(assets.map(function (asset) { return [asset.id, asset]; }));
+    if (typeof preview.primary_id !== "string" || !ids.has(preview.primary_id) || !byId.has(preview.primary_id)) {
+      throw new Error("Preview recipe primary texture must exist in its selection.");
+    }
+    if (preview.companion_id !== null && (typeof preview.companion_id !== "string" || !ids.has(preview.companion_id) || !byId.has(preview.companion_id))) {
+      throw new Error("Preview recipe companion texture must exist in its selection or be null.");
+    }
+    const primary = byId.get(preview.primary_id);
+    const companion = byId.get(preview.companion_id);
+    if (companion && Boolean(primary.has_alpha) === Boolean(companion.has_alpha)) {
+      throw new Error("A preview pair must contain one opaque material and one transparent ink texture.");
+    }
+    const sourceIds = [primary.id].concat(companion ? [companion.id] : []);
+    const sourceHashes = preview.stored_sha256;
+    if (!sourceHashes || typeof sourceHashes !== "object" || Array.isArray(sourceHashes) ||
+      Object.keys(sourceHashes).length !== sourceIds.length || sourceIds.some(function (id) {
+        return !Object.prototype.hasOwnProperty.call(sourceHashes, id) ||
+          typeof sourceHashes[id] !== "string" || !/^[0-9a-f]{64}$/.test(sourceHashes[id]) || sourceHashes[id] !== byId.get(id).sha256;
+      })) {
+      throw new Error("Preview recipe source SHA-256 identities do not match this catalog. Keep the original source version with its recipe.");
+    }
+    if (![1, 2, 3].includes(preview.repeats) || !Number.isInteger(preview.scale_percent) || preview.scale_percent < 5 || preview.scale_percent > 150 ||
+      !Number.isInteger(preview.ink_opacity_percent) || preview.ink_opacity_percent < 0 || preview.ink_opacity_percent > 100 ||
+      typeof preview.fit_to_viewport !== "boolean" || typeof preview.seam_guides !== "boolean" ||
+      !["paper", "white", "dark", "checker"].includes(preview.background)) {
+      throw new Error("Preview recipe settings must use supported finite scales, repeats, ink strength and backdrop values.");
+    }
+    // Return fresh objects so the caller cannot later mutate validated input.
+    const normalized = {};
+    keys.forEach(function (key) { normalized[key] = key === "stored_sha256" ? Object.assign({}, sourceHashes) : preview[key]; });
+    return { ids: ids, preview: normalized };
+  }
+
+  function previewDocument(primary, companion, settings) {
+    const assets = [primary].concat(companion ? [companion] : []);
+    const document = selectionDocument(assets.map(function (asset) { return asset.id; }));
+    document.title = primary.title + (companion ? " + " + companion.title : "") + " preview";
+    const hashes = {};
+    assets.forEach(function (asset) { hashes[asset.id] = asset.sha256; });
+    document.preview = Object.assign({ schema_version: 1, primary_id: primary.id,
+      companion_id: companion ? companion.id : null, stored_sha256: hashes }, settings);
+    parseRecipe(document, assets);
+    return document;
+  }
+
   function readHash(hash) {
     const params = new URLSearchParams(String(hash || "").replace(/^#/, ""));
     return {
@@ -148,5 +204,5 @@
   }
 
   return Object.freeze({ STAGES, normalize, terms, searchable, filterAssets, safeAssetPath,
-    sourceUrl, selectionDocument, parseSelection, readHash, writeHash });
+    sourceUrl, selectionDocument, parseSelection, parseRecipe, previewDocument, readHash, writeHash });
 });

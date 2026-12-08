@@ -21,3 +21,6 @@ dialog{border:1px solid #c4cec0;border-radius:14px;color:var(--ink);background:v
 @media(max-width:800px){.results-context{gap:10px;max-width:72%}.results-context p{max-width:none}.results-toolbar{align-items:center}}
 @media(max-width:520px){.results-context{gap:6px;max-width:67%}.results-context p{font-size:8px;text-align:right}.results-context .quiet-button{font-size:8px;padding:5px;min-height:28px}.results-toolbar h2{min-width:75px}}
 .detail-header>div:first-child{min-width:0}.detail-header h2,.detail-description,.source-details p{overflow-wrap:anywhere}
+.preview-recipes{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:15px;padding-top:15px;border-top:1px solid #d2d9ca}.preview-recipes .button,.preview-recipes .quiet-button{font-size:10px;min-height:32px;padding:8px 10px}.preview-recipes p{font-size:9px;color:#67765d;line-height:1.6;margin:0 0 0 auto;max-width:250px}.header-actions{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:800px){.preview-recipes p{width:100%;max-width:none;margin:2px 0 0}}
+@media(max-width:520px){.header-actions{max-width:190px;gap:2px 5px}.header-actions>.quiet-button{min-height:27px;font-size:10px;padding:5px}.header-actions>.button{min-height:31px}.site-header{align-items:center}.preview-recipes .button,.preview-recipes .quiet-button{font-size:9px;padding:7px 9px}.preview-recipes p{font-size:8px}}

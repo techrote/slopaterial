@@ -16,7 +16,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from export_bundle import BundleError, checked_member, export_bundle, read_selection, verify_bundle
+from export_bundle import (
+    BundleError, checked_member, export_bundle, read_selection, read_selection_document,
+    validate_preview, verify_bundle,
+)
 
 
 def sha(data):
@@ -102,6 +105,123 @@ class BundleTests(unittest.TestCase):
         value = json.loads(members[path])
         change(value)
         members[path] = json.dumps(value).encode()
+
+    def add_opaque_companion(self):
+        path = f"{self.pack}/surface.png"
+        with Image.new("RGB", (2, 1), (190, 200, 180)) as image:
+            image.save(self.root / path)
+        checksum = sha((self.root / path).read_bytes())
+        asset = {**self.asset, "id": "test_pack:surface", "source_id": "surface", "title": "Surface",
+                 "path": path, "sha256": checksum, "source_sha256": checksum, "mode": "RGB", "pat": None}
+        source_row = {"id": "surface", "path": "surface.png", "sha256": checksum,
+                      "dimensions": [2, 1], "mode": "RGB", "quality": asset["quality"]}
+        with (self.root / self.pack / "catalog.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(source_row) + "\n")
+        return asset
+
+    def recipe(self, companion=None):
+        primary = self.asset
+        sources = [primary] if companion is None else [companion, primary]
+        return {"schema_version": 1, "title": "Working ink view", "asset_ids": [asset["id"] for asset in sources],
+                "preview": {"schema_version": 1, "primary_id": primary["id"],
+                            "companion_id": companion["id"] if companion else None,
+                            "stored_sha256": {asset["id"]: asset["sha256"] for asset in sources},
+                            "repeats": 2, "scale_percent": 75, "fit_to_viewport": False,
+                            "background": "paper", "ink_opacity_percent": 40, "seam_guides": True}}
+
+    def test_recipe_and_curated_metadata_survive_in_declared_order(self):
+        companion = self.add_opaque_companion()
+        recipe = self.recipe(companion)
+        recipe["notes"] = "This is a view suggestion, not acceptance."
+        recipe["roles"] = [{"asset_id": companion["id"], "role": "Ground"}, {"asset_id": self.asset["id"], "role": "Marks"}]
+        result = export_bundle(self.root, self.output, [self.asset, companion], selection_metadata=recipe)
+        self.assertTrue(result["preview_preserved"])
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(json.loads(archive.read("selection.json")), recipe)
+            self.assertEqual(archive.read(self.path), self.raw)
+            self.assertIn(b"source-bound preview recipe", archive.read("README.md"))
+        self.assertTrue(verify_bundle(self.output)["preview_preserved"])
+
+    def test_wrong_recipe_identity_and_mismatched_selection_fail_before_writing(self):
+        for case in ("changed_source", "missing_selected_asset", "unknown_selected_asset"):
+            recipe = self.recipe()
+            if case == "changed_source":
+                recipe["preview"]["stored_sha256"][self.asset["id"]] = "0" * 64
+            elif case == "missing_selected_asset":
+                recipe["asset_ids"] = ["test_pack:other"]
+            else:
+                recipe["asset_ids"].append("test_pack:other")
+            output = self.root / "not-created" / f"{case}.zip"
+            with self.subTest(case=case), self.assertRaises(BundleError):
+                export_bundle(self.root, output, [self.asset], selection_metadata=recipe)
+            self.assertFalse(output.parent.exists())
+
+    def test_recipe_uses_stored_container_digest_for_lossless_reencode(self):
+        # The historical source digest is not the PNG that a recipe reopens.
+        self.asset["source_sha256"] = "f" * 64
+        recipe = self.recipe()
+        self.assertEqual(validate_preview(recipe["preview"], recipe["asset_ids"], [self.asset])["stored_sha256"],
+                         {self.asset["id"]: self.asset["sha256"]})
+        recipe["preview"]["stored_sha256"][self.asset["id"]] = self.asset["source_sha256"]
+        with self.assertRaisesRegex(BundleError, "stored PNG identity"):
+            validate_preview(recipe["preview"], recipe["asset_ids"], [self.asset])
+
+    def test_recipe_pair_must_have_opposite_alpha_modes(self):
+        companion = self.add_opaque_companion()
+        recipe = self.recipe(companion)
+        companion["mode"] = "RGBA"
+        with self.assertRaisesRegex(BundleError, "RGB material with an RGBA"):
+            validate_preview(recipe["preview"], recipe["asset_ids"], [self.asset, companion])
+
+    def test_strict_recipe_fields_prevent_silent_defaults(self):
+        changes = [
+            lambda recipe: recipe["preview"].pop("seam_guides"),
+            lambda recipe: recipe["preview"].update(opacity=40),
+            lambda recipe: recipe["preview"].update(scale_percent=True),
+            lambda recipe: recipe["preview"].update(scale_percent=4),
+            lambda recipe: recipe["preview"].update(scale_percent=151),
+            lambda recipe: recipe["preview"].update(scale_percent=10**1000),
+            lambda recipe: recipe["preview"].update(repeats=1.5),
+            lambda recipe: recipe["preview"].update(ink_opacity_percent=-1),
+            lambda recipe: recipe["preview"].update(ink_opacity_percent=float("inf")),
+            lambda recipe: recipe["preview"].update(fit_to_viewport=1),
+            lambda recipe: recipe["preview"].update(background="unknown"),
+            lambda recipe: recipe["preview"].update(companion_id=recipe["preview"]["primary_id"]),
+            lambda recipe: recipe["preview"]["stored_sha256"].update({"test_pack:other": "0" * 64}),
+            lambda recipe: recipe.update(asset_ids=["sample"]),
+        ]
+        for number, change in enumerate(changes):
+            recipe = self.recipe()
+            change(recipe)
+            with self.subTest(case=number), self.assertRaises(BundleError):
+                validate_preview(recipe["preview"], recipe["asset_ids"])
+
+    def test_integral_json_number_spellings_match_browser_schema_semantics(self):
+        recipe = self.recipe()
+        recipe["schema_version"] = 1.0
+        recipe["preview"].update(schema_version=1.0, repeats=2.0, scale_percent=75.0, ink_opacity_percent=0.0)
+        path = self.root / "recipe.json"
+        path.write_text(json.dumps(recipe), encoding="utf-8")
+        document = read_selection_document(path)
+        for field in ("schema_version", "repeats", "scale_percent", "ink_opacity_percent"):
+            self.assertIs(type(document["preview"][field]), int)
+        self.assertEqual(document["preview"]["ink_opacity_percent"], 0)
+
+    def test_rehashed_archive_cannot_change_recipe_source_binding(self):
+        export_bundle(self.root, self.output, [self.asset], selection_metadata=self.recipe())
+        def mutate(members, manifest):
+            self.change_json(members, "selection.json", lambda obj: obj["preview"]["stored_sha256"].update({self.asset["id"]: "0" * 64}))
+        altered = self.rewrite_bundle(mutate)
+        with self.assertRaisesRegex(BundleError, "stored PNG identity"):
+            verify_bundle(altered)
+
+    def test_legacy_plain_selection_still_exports_without_a_recipe(self):
+        metadata = {"schema_version": 1, "title": "Legacy notes", "asset_ids": [self.asset["source_id"]]}
+        result = export_bundle(self.root, self.output, [self.asset], selection_metadata=metadata)
+        self.assertFalse(result["preview_preserved"])
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(json.loads(archive.read("selection.json")),
+                             {"schema_version": 1, "title": "Legacy notes", "asset_ids": [self.asset["id"]]})
 
     def test_original_bytes_patterns_and_provenance_survive_export(self):
         result = export_bundle(self.root, self.output, [self.asset], include_pat=True)

@@ -30,6 +30,7 @@
   let isFitted = true;
   let repeats = 2;
   let companionId = "";
+  let importRequest = 0;
 
   try {
     const stored = localStorage.getItem(storageKey);
@@ -68,11 +69,12 @@
     toastTimer = setTimeout(function () { $("toast").hidden = true; }, 5000);
   }
 
-  function downloadJson(document, filename) {
-    const blob = new Blob([JSON.stringify(document, null, 2) + "\n"], { type: "application/json" });
+  function downloadJson(payload, filename) {
+    const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const link = window.document.createElement("a"); link.href = url; link.download = filename;
-    window.document.body.append(link); link.click(); link.remove();
+    const link = document.createElement("a"); link.href = url; link.download = filename;
+    const parent = $("detail-dialog").open ? $("detail-dialog") : document.body;
+    parent.append(link); link.click(); link.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   }
 
@@ -305,16 +307,39 @@
     downloadJson(core.selectionDocument(saved), "slopaterial-selection.json");
     announce("Selection JSON saved. Use it with tools/export_bundle.py to collect the source files.");
   });
-  $("import-selection").addEventListener("click", function () { $("selection-file").click(); });
+  function chooseRecipeFile() {
+    const parent = $("detail-dialog").open ? $("detail-dialog") : document.body;
+    parent.append($("selection-file"));
+    $("selection-file").click();
+  }
+  $("import-selection").addEventListener("click", chooseRecipeFile);
+  $("open-recipe").addEventListener("click", chooseRecipeFile);
+  $("open-preview").addEventListener("click", chooseRecipeFile);
   $("selection-file").addEventListener("change", async function () {
     const file = this.files[0]; this.value = ""; if (!file) return;
+    const request = ++importRequest;
     if (file.size > 1024 * 1024) { announce("Selection files must be smaller than 1 MB."); return; }
+    let incoming;
     try {
-      const incoming = core.parseSelection(await file.text(), assets);
-      incoming.forEach(function (id) { saved.add(id); });
-      persistSelection(); renderResults();
-      announce("Opened " + incoming.size + " texture IDs. Your existing selection was kept.");
-    } catch (error) { announce(error.message || "Could not read this selection file."); }
+      incoming = core.parseRecipe(await file.text(), assets);
+    } catch (error) {
+      if (request === importRequest) announce(error.message || "Could not read this selection or recipe file.");
+      return;
+    }
+    if (request !== importRequest) return;
+    // All untrusted data is checked before changing the selection or view.
+    const merged = new Set(saved);
+    incoming.ids.forEach(function (id) { merged.add(id); });
+    saved = merged; persistSelection();
+    if (incoming.preview) {
+      restorePreview(incoming.preview);
+      announce("Preview recipe restored. Its textures were added to your selection.");
+    } else {
+      if ($("detail-dialog").open) closeInspector();
+      state = Object.assign(core.readHash(""), { savedOnly: true });
+      syncControls(); renderResults();
+      announce("Opened " + incoming.ids.size + " texture IDs. Your existing selection was kept.");
+    }
   });
 
   function updateNavigation() {
@@ -340,6 +365,23 @@
     state.asset = "";
     updateHash();
     $("detail-dialog").close();
+  }
+
+  function restorePreview(preview) {
+    state = core.readHash("");
+    syncControls(); renderResults();
+    opener = null;
+    openAsset(preview.primary_id);
+    companionId = preview.companion_id || "";
+    $("companion-layer").value = companionId;
+    repeats = preview.repeats;
+    document.querySelectorAll("[data-repeats]").forEach(function (control) { control.setAttribute("aria-pressed", String(Number(control.dataset.repeats) === repeats)); });
+    $("preview-zoom").value = preview.scale_percent;
+    isFitted = preview.fit_to_viewport;
+    $("background").value = preview.background;
+    $("ink-opacity").value = preview.ink_opacity_percent;
+    $("show-guides").checked = preview.seam_guides;
+    updatePreview();
   }
 
   function openAsset(id, trigger) {
@@ -489,6 +531,15 @@
   $("previous-asset").addEventListener("click", function () { navigateAsset(-1); });
   $("next-asset").addEventListener("click", function () { navigateAsset(1); });
   $("save-detail").addEventListener("click", function () { if (activeAsset) toggleSaved(activeAsset.id); });
+  $("save-preview").addEventListener("click", function () {
+    if (!activeAsset) return;
+    const recipe = core.previewDocument(activeAsset, byId.get(companionId) || null, {
+      repeats: repeats, scale_percent: Number($("preview-zoom").value), fit_to_viewport: isFitted,
+      background: $("background").value, ink_opacity_percent: Number($("ink-opacity").value), seam_guides: $("show-guides").checked,
+    });
+    downloadJson(recipe, "slopaterial-preview-" + activeAsset.source_id + ".json");
+    announce("Preview recipe saved with its source identities and view settings.");
+  });
   $("close-detail").addEventListener("click", closeInspector);
   $("detail-dialog").addEventListener("cancel", function (event) { event.preventDefault(); closeInspector(); });
   $("detail-dialog").addEventListener("close", function () {

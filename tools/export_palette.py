@@ -160,6 +160,7 @@ def build_palette(assets: list[dict], *, name: str, columns: int = 0, roles: dic
 
 def _output_path(root: Path, output: Path) -> Path:
     output = Path(output).expanduser().absolute()
+    requested_name = output.name
     _require(output.suffix.lower() == ".gpl", "Output filename must end in .gpl")
     _require(not output.is_symlink(), "Palette output must not be a symbolic link")
     _require(not any(ord(char) < 32 or char in '<>:"|?*' for char in output.name) and not output.name.endswith((" ", ".")) and output.name.split(".")[0].rstrip(" .").upper() not in RESERVED, "Palette output filename is not portable")
@@ -169,7 +170,9 @@ def _output_path(root: Path, output: Path) -> Path:
     _require(not output.exists() or output.is_file(), "Palette output is not a regular file")
     if output.parent.is_dir():
         for entry in output.parent.iterdir():
-            _require(entry.name.casefold() != output.name.casefold() or entry.name == output.name, "Palette output collides with an existing filename on case-insensitive filesystems")
+            # Windows resolve() can canonicalize an existing basename's case.
+            # Compare with what the caller requested, not that rewritten name.
+            _require(entry.name.casefold() != requested_name.casefold() or entry.name == requested_name, "Palette output collides with an existing filename on case-insensitive filesystems")
     return output
 
 

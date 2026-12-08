@@ -286,6 +286,73 @@ class GalleryBrowserSuite:
         recipe = json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))
         assert recipe["asset_ids"] == palette["asset_ids"]
 
+    def test_preview_recipe_roundtrip_and_failed_import_preserves_work(self):
+        self.page.get_by_role("button", name="Add " + self.rough["title"] + " to selection", exact=True).click()
+        self.inspect(self.material)
+        self.page.get_by_role("combobox", name="Ink overlay", exact=True).select_option(self.ink["id"])
+        self.page.get_by_role("button", name="3 × 3", exact=True).click()
+        self.page.get_by_role("button", name="100%", exact=True).click()
+        self.page.get_by_role("combobox", name="Paper / backdrop", exact=True).select_option("dark")
+        strength = self.page.locator("#ink-opacity")
+        strength.press("Home")
+        for _ in range(40):
+            strength.press("ArrowRight")
+        self.page.get_by_label("Seam guides", exact=True).check()
+        with self.page.expect_download() as downloaded:
+            self.page.get_by_role("button", name="Save preview recipe", exact=True).click()
+        recipe = json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))
+        assert sorted(recipe["asset_ids"]) == sorted([self.material["id"], self.ink["id"]])
+        assert recipe["preview"] == {
+            "schema_version": 1, "primary_id": self.material["id"], "companion_id": self.ink["id"],
+            "stored_sha256": {self.material["id"]: self.material["sha256"], self.ink["id"]: self.ink["sha256"]},
+            "repeats": 3, "scale_percent": 100, "fit_to_viewport": False,
+            "background": "dark", "ink_opacity_percent": 40, "seam_guides": True,
+        }, recipe
+        self.page.keyboard.press("Escape")
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "preview.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.page.expect_file_chooser() as chosen:
+                self.page.locator("#open-recipe").click()
+            chosen.value.set_files(path)
+            self.expect(self.page.locator("#detail-dialog")).to_be_visible()
+            self.expect(self.page.locator("#detail-title")).to_have_text(self.material["title"])
+            self.expect(self.page.locator("#companion-layer")).to_have_value(self.ink["id"])
+            self.expect(self.page.locator("#preview-zoom")).to_have_value("100")
+            self.expect(self.page.locator("#ink-opacity")).to_have_value("40")
+            self.expect(self.page.locator("#background")).to_have_value("dark")
+            self.expect(self.page.locator("#show-guides")).to_be_checked()
+            self.expect(self.page.locator("#saved-count")).to_have_text("3")
+            self.expect(self.page.get_by_role("button", name="3 × 3", exact=True)).to_have_attribute("aria-pressed", "true")
+            snapshot_script = """() => ({
+              hash: location.hash, selection: localStorage.getItem('slopaterial.selection.v1'),
+              title: document.getElementById('detail-title').textContent,
+              companion: document.getElementById('companion-layer').value,
+              scale: document.getElementById('preview-zoom').value,
+              opacity: document.getElementById('ink-opacity').value,
+              background: document.getElementById('background').value,
+              guides: document.getElementById('show-guides').checked,
+              width: document.getElementById('preview-stage').style.width,
+              open: document.getElementById('detail-dialog').open
+            })"""
+            before = self.page.evaluate(snapshot_script)
+            invalid = json.loads(json.dumps(recipe))
+            invalid["preview"]["stored_sha256"][self.material["id"]] = "f" * 64
+            path.write_text(json.dumps(invalid), encoding="utf-8")
+            with self.page.expect_file_chooser() as chosen:
+                self.page.locator("#open-preview").click()
+            chosen.value.set_files(path)
+            self.expect(self.page.locator("#toast")).to_contain_text("source SHA-256 identities do not match")
+            assert self.page.evaluate(snapshot_script) == before, "Rejected source identity changed the current preview or selection"
+            invalid = json.loads(json.dumps(recipe))
+            invalid["preview"]["scale_percent"] = 100000000
+            path.write_text(json.dumps(invalid), encoding="utf-8")
+            self.page.locator("#selection-file").set_input_files(path)
+            self.expect(self.page.locator("#toast")).to_contain_text("supported finite scales")
+            assert self.page.evaluate(snapshot_script) == before, "Rejected settings changed the current preview or selection"
+        self.source_image_loaded()
+        self.screenshot("preview-recipe")
+
     def test_mobile_layout_and_provenance(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.no_page_overflow()
@@ -309,7 +376,9 @@ class GalleryBrowserSuite:
             self.test_different_tile_sizes_preserve_source_pixel_scale,
             self.test_selection_export_reimport_and_reload,
             self.test_keyboard_dialog_focus_and_deep_link,
-            self.test_palette_roles_and_complete_selection, self.test_mobile_layout_and_provenance,
+            self.test_palette_roles_and_complete_selection,
+            self.test_preview_recipe_roundtrip_and_failed_import_preserves_work,
+            self.test_mobile_layout_and_provenance,
         ]
         for mode in ("file", "http"):
             self.mode = mode

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -33,6 +34,11 @@ MAX_MEMBER_BYTES = 64 * 1024 * 1024
 MAX_BUNDLE_BYTES = 1024 * 1024 * 1024
 WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{n}" for prefix in ("COM", "LPT") for n in range(1, 10)}
 SHA256_RE = re.compile(r"[0-9a-f]{64}\Z")
+ASSET_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*:[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
+PREVIEW_FIELDS = {
+    "schema_version", "primary_id", "companion_id", "stored_sha256", "repeats",
+    "scale_percent", "fit_to_viewport", "background", "ink_opacity_percent", "seam_guides",
+}
 
 
 class BundleError(ValueError):
@@ -67,26 +73,105 @@ def strict_json(data: str | bytes, context: str) -> object:
 
 
 def schema_v1(value: object, context: str) -> dict:
-    if not isinstance(value, dict) or type(value.get("schema_version")) is not int or value["schema_version"] != 1:
+    # JSON Schema and browser JSON parsing treat 1, 1.0 and 1e0 as the same
+    # numeric value. A boolean must still never stand in for a version number.
+    if not isinstance(value, dict) or type(value.get("schema_version")) not in (int, float) or value["schema_version"] != 1:
         raise BundleError(f"{context} must be an object with schema_version: 1")
     return value
 
 
-def read_selection(path: Path) -> list[str]:
-    """Read the same selection format downloaded by the offline browser."""
-    try:
-        if path.stat().st_size > MAX_SELECTION_BYTES:
-            raise BundleError("Selection file exceeds the 1 MiB limit")
-        value = strict_json(path.read_text(encoding="utf-8"), "selection")
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise BundleError(f"Cannot read selection {path}: {exc}") from exc
+def validate_preview(preview: object, asset_ids: list[str], assets: list[dict] | None = None) -> dict:
+    """Validate a portable view recipe, optionally binding it to source assets."""
+    preview = schema_v1(preview, "Preview")
+    if set(preview) != PREVIEW_FIELDS:
+        raise BundleError("Preview fields must match the complete version 1 recipe schema")
+    if any(not isinstance(identifier, str) or not ASSET_ID_RE.fullmatch(identifier) for identifier in asset_ids):
+        raise BundleError("Preview selections require exact namespaced asset IDs")
+    primary, companion = preview["primary_id"], preview["companion_id"]
+    if not isinstance(primary, str) or primary not in asset_ids:
+        raise BundleError("Preview primary_id must name a selected asset")
+    if companion is not None and (not isinstance(companion, str) or companion not in asset_ids or companion == primary):
+        raise BundleError("Preview companion_id must name a different selected asset or be null")
+    expected_ids = {primary} if companion is None else {primary, companion}
+    hashes = preview["stored_sha256"]
+    if (not isinstance(hashes, dict) or set(hashes) != expected_ids
+            or any(not isinstance(value, str) or not SHA256_RE.fullmatch(value) for value in hashes.values())):
+        raise BundleError("Preview stored_sha256 must contain exactly the primary and optional companion PNG digests")
+    for field, minimum, maximum in (("repeats", 1, 3), ("scale_percent", 5, 150), ("ink_opacity_percent", 0, 100)):
+        value = preview[field]
+        if type(value) not in (int, float) or not minimum <= value <= maximum or not math.isfinite(value) or value != int(value):
+            raise BundleError(f"Preview {field} must be a finite integer from {minimum} to {maximum}")
+    if type(preview["fit_to_viewport"]) is not bool or type(preview["seam_guides"]) is not bool:
+        raise BundleError("Preview fit_to_viewport and seam_guides must be booleans")
+    if not isinstance(preview["background"], str) or preview["background"] not in ("paper", "white", "dark", "checker"):
+        raise BundleError("Preview background must be paper, white, dark or checker")
+    if assets is not None:
+        by_id = {asset["id"]: asset for asset in assets}
+        for identifier in expected_ids:
+            if identifier not in by_id or hashes[identifier] != by_id[identifier].get("sha256"):
+                raise BundleError(f"Preview stored PNG identity differs from selected source: {identifier}")
+        if companion is not None:
+            modes = [by_id[identifier].get("mode") for identifier in (primary, companion)]
+            if tuple(modes) not in (("RGB", "RGBA"), ("RGBA", "RGB")):
+                raise BundleError("Preview companions must pair an RGB material with an RGBA ink overlay")
+    # Canonical integers make equivalent JSON number spellings deterministic.
+    return {**preview, **{field: int(preview[field]) for field in ("schema_version", "repeats", "scale_percent", "ink_opacity_percent")}}
+
+
+def validate_selection_document(value: object) -> dict:
+    """Validate an ID list while retaining optional descriptive/view metadata."""
     value = schema_v1(value, "Selection")
     ids = value.get("asset_ids")
     if not isinstance(ids, list) or not ids or any(not isinstance(item, str) or not item.strip() for item in ids):
         raise BundleError("Selection asset_ids must be a nonempty list of nonempty strings")
     if len(ids) != len(set(ids)):
         raise BundleError("Selection contains duplicate asset IDs")
-    return ids
+    result = {**value, "schema_version": 1}
+    if "preview" in value:
+        result["preview"] = validate_preview(value["preview"], ids)
+    return result
+
+
+def read_selection_document(path: Path) -> dict:
+    """Read a browser selection, curated palette, or source-bound preview recipe."""
+    try:
+        with Path(path).open("rb") as stream:
+            data = stream.read(MAX_SELECTION_BYTES + 1)
+        if len(data) > MAX_SELECTION_BYTES:
+            raise BundleError("Selection file exceeds the 1 MiB limit")
+        value = strict_json(data, "selection")
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise BundleError(f"Cannot read selection {path}: {exc}") from exc
+    return validate_selection_document(value)
+
+
+def read_selection(path: Path) -> list[str]:
+    """Read just the IDs, retaining the original helper's public return type."""
+    return read_selection_document(path)["asset_ids"]
+
+
+def prepare_selection_metadata(metadata: dict | None, assets: list[dict]) -> dict:
+    """Preserve selection order and metadata while binding its IDs to the export."""
+    if metadata is None:
+        return {"schema_version": 1, "asset_ids": [asset["id"] for asset in assets]}
+    try:
+        # Snapshot only JSON data; non-finite numbers and Python-only values
+        # cannot enter an otherwise valid optional metadata field.
+        result = validate_selection_document(strict_json(json_bytes(metadata), "selection metadata"))
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise BundleError(f"Invalid selection metadata: {exc}") from exc
+    try:
+        canonical_ids = [resolve_asset(assets, identifier)["id"] for identifier in result["asset_ids"]]
+    except CatalogError as exc:
+        raise BundleError(f"Selection metadata names an asset outside the export: {exc}") from exc
+    if len(canonical_ids) != len(set(canonical_ids)) or set(canonical_ids) != {asset["id"] for asset in assets}:
+        raise BundleError("Selection metadata must name exactly the exported assets, once each")
+    result["asset_ids"] = canonical_ids
+    if "preview" in result:
+        result["preview"] = validate_preview(result["preview"], canonical_ids, assets)
+    if len(json_bytes(result)) > MAX_SELECTION_BYTES:
+        raise BundleError("Selection metadata exceeds the 1 MiB limit")
+    return result
 
 
 def resolve_selection(assets: list[dict], identifiers: list[str]) -> list[dict]:
@@ -122,6 +207,31 @@ def checked_source(root: Path, name: str) -> Path:
     return resolved
 
 
+def collect_provenance_sources(root: Path, assets: list[dict]) -> dict[str, Path]:
+    """Return the exact documents an export must retain for selected sources.
+
+    The browser builder uses the same inventory to bind offline folder reads to
+    the checked-in catalog. Archive paths include the provenance/ prefix.
+    """
+    root = Path(root).resolve()
+    notes: dict[str, Path] = {}
+    for asset in assets:
+        pack_path = asset["pack_path"]
+        for relative in (f"{pack_path}/catalog.jsonl", f"{pack_path}/README.md", f"{asset['stage']}/readme.md"):
+            notes[f"provenance/{relative}"] = checked_source(root, relative)
+        original_manifest = root / pack_path / "metadata/source_manifest.json"
+        if original_manifest.exists():
+            relative = original_manifest.relative_to(root).as_posix()
+            notes[f"provenance/{relative}"] = checked_source(root, relative)
+        generation_path = asset.get("generation_metadata_path")
+        if generation_path is not None:
+            source = checked_source(root, generation_path)
+            if digest(source.read_bytes()) != asset.get("generation_metadata_sha256"):
+                raise BundleError(f"Generation metadata SHA-256 mismatch: {asset['id']}")
+            notes[f"provenance/{generation_path}"] = source
+    return dict(sorted(notes.items()))
+
+
 def zip_info(name: str) -> zipfile.ZipInfo:
     info = zipfile.ZipInfo(checked_member(name), ZIP_TIMESTAMP)
     info.create_system = 3
@@ -130,7 +240,7 @@ def zip_info(name: str) -> zipfile.ZipInfo:
     return info
 
 
-def bundle_readme(assets: list[dict], include_pat: bool, skipped_pat: list[str]) -> bytes:
+def bundle_readme(assets: list[dict], include_pat: bool, skipped_pat: list[str], *, has_preview: bool = False) -> bytes:
     patterns = sum(asset.get("pat") is not None for asset in assets) if include_pat else 0
     lines = [
         "# Slopaterial material selection", "",
@@ -144,6 +254,9 @@ def bundle_readme(assets: list[dict], include_pat: bool, skipped_pat: list[str])
     ]
     if include_pat:
         lines.append("- `gimp_patterns/` contains reconstructed original PAT files, checked against recorded original digests.")
+    if has_preview:
+        lines += ["- `selection.json` also retains the source-bound preview recipe. Open it with Open recipe in the gallery of a matching full checkout.",
+                  "  Scale, opacity and backdrop are view instructions; the source PNGs are unchanged."]
     lines += [
         "", "## Material status", "",
         "These are 2D colour fills and illustration references, not measured PBR maps.",
@@ -166,7 +279,8 @@ def bundle_readme(assets: list[dict], include_pat: bool, skipped_pat: list[str])
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 
-def export_bundle(root: Path, output: Path, assets: list[dict], *, include_pat: bool = False, replace: bool = False) -> dict:
+def export_bundle(root: Path, output: Path, assets: list[dict], *, include_pat: bool = False, replace: bool = False,
+                  selection_metadata: dict | None = None) -> dict:
     """Validate and publish a ZIP. Failed exports leave existing outputs intact."""
     root = root.resolve()
     output = output.absolute()
@@ -181,6 +295,7 @@ def export_bundle(root: Path, output: Path, assets: list[dict], *, include_pat: 
     assets = sorted(assets, key=lambda item: item["id"])
     if len({item["id"] for item in assets}) != len(assets):
         raise BundleError("Duplicate assets in bundle selection")
+    selection = prepare_selection_metadata(selection_metadata, assets)
 
     # Only verify chosen PNGs. Searching/exporting a small selection need not
     # decode the full library, and JSON-only operations remain dependency-free.
@@ -191,22 +306,7 @@ def export_bundle(root: Path, output: Path, assets: list[dict], *, include_pat: 
             raise BundleError(f"Source SHA-256 mismatch: {asset['id']}")
         originals[asset["path"]] = source
 
-    notes: dict[str, Path] = {}
-    for asset in assets:
-        pack_path = asset["pack_path"]
-        for relative in (f"{pack_path}/catalog.jsonl", f"{pack_path}/README.md", f"{asset['stage']}/readme.md"):
-            source = checked_source(root, relative)
-            notes[f"provenance/{relative}"] = source
-        original_manifest = root / pack_path / "metadata/source_manifest.json"
-        if original_manifest.exists():
-            relative = original_manifest.relative_to(root).as_posix()
-            notes[f"provenance/{relative}"] = checked_source(root, relative)
-        generation_path = asset.get("generation_metadata_path")
-        if generation_path is not None:
-            source = checked_source(root, generation_path)
-            if digest(source.read_bytes()) != asset.get("generation_metadata_sha256"):
-                raise BundleError(f"Generation metadata SHA-256 mismatch: {asset['id']}")
-            notes[f"provenance/{generation_path}"] = source
+    notes = collect_provenance_sources(root, assets)
 
     skipped_pat = [asset["id"] for asset in assets if include_pat and asset.get("pat") is None]
     selected_catalog = []
@@ -219,9 +319,9 @@ def export_bundle(root: Path, output: Path, assets: list[dict], *, include_pat: 
         )
         selected_catalog.append(copy)
     static = {
-        "README.md": bundle_readme(assets, include_pat, skipped_pat),
+        "README.md": bundle_readme(assets, include_pat, skipped_pat, has_preview="preview" in selection),
         "catalog.json": json_bytes({"schema_version": 1, "assets": selected_catalog}),
-        "selection.json": json_bytes({"schema_version": 1, "asset_ids": [asset["id"] for asset in assets]}),
+        "selection.json": json_bytes(selection),
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     temp_name: str | None = None
@@ -366,7 +466,7 @@ def verify_bundle(path: Path) -> dict:
                 if metadata_path not in names or archive.getinfo(metadata_path).file_size > MAX_SELECTION_BYTES:
                     raise BundleError(f"Missing or oversized {metadata_path}")
             catalog = schema_v1(strict_json(archive.read("catalog.json"), "catalog.json"), "Catalog")
-            selection = schema_v1(strict_json(archive.read("selection.json"), "selection.json"), "Selection")
+            selection = validate_selection_document(strict_json(archive.read("selection.json"), "selection.json"))
             if not isinstance(catalog.get("assets"), list) or not isinstance(selection.get("asset_ids"), list):
                 raise BundleError("Malformed catalog or selection metadata")
             ids = selection["asset_ids"]
@@ -415,7 +515,10 @@ def verify_bundle(path: Path) -> dict:
                 raise BundleError("Manifest contains an unreferenced PAT")
             if sorted(unavailable) != sorted(expected_unavailable):
                 raise BundleError("Manifest pat_unavailable does not match the requested selection")
-            return {"asset_count": png_count, "pat_count": pat_count, "member_count": len(names), "verified": True}
+            if "preview" in selection:
+                validate_preview(selection["preview"], ids, catalog["assets"])
+            return {"asset_count": png_count, "pat_count": pat_count, "member_count": len(names),
+                    "preview_preserved": "preview" in selection, "verified": True}
     except (zipfile.BadZipFile, KeyError, TypeError, json.JSONDecodeError, UnicodeError, RuntimeError, NotImplementedError, EOFError) as exc:
         raise BundleError(f"Invalid bundle archive: {exc}") from exc
 
@@ -555,14 +658,16 @@ def main(argv: list[str] | None = None) -> int:
             if args.selection and args.identifiers:
                 parser.error("Use --selection or --id, not both")
             assets = load_catalog(args.root)
-            identifiers = read_selection(args.selection) if args.selection else args.identifiers
+            selection_metadata = read_selection_document(args.selection) if args.selection else None
+            identifiers = selection_metadata["asset_ids"] if selection_metadata is not None else args.identifiers
             if identifiers:
                 if args.query or args.stage or args.category or args.pack:
                     parser.error("Explicit asset selections cannot be combined with search filters")
                 chosen = resolve_selection(assets, identifiers)
             else:
                 chosen = select_assets(assets, args.query, stages=args.stage, categories=args.category, packs=args.pack)
-            result = export_bundle(args.root, args.output, chosen, include_pat=args.include_pat, replace=args.replace)
+            result = export_bundle(args.root, args.output, chosen, include_pat=args.include_pat, replace=args.replace,
+                                   selection_metadata=selection_metadata)
         if args.json:
             print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         else:

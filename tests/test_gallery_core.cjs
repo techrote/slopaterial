@@ -1,6 +1,9 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
 const core = require("../gallery/core.js");
 
 const assets = [
@@ -8,6 +11,10 @@ const assets = [
   {id:"p2:grid", title:"Technical Square Grid", pack:"p2", pack_title:"Pack 02", stage:"mediumqual", category:"fill_patterns", has_alpha:true, description:"ink pattern", tags:["gimp"]},
   {id:"p1:steel", title:"Blue Grey Steel", pack:"p1", pack_title:"Pack 01", stage:"roughref", category:"metals", has_alpha:false, description:"cool brushed surface", tags:[], base_rgb:[80,90,100]},
 ];
+assets[0].sha256 = "a".repeat(64);
+assets[0].source_sha256 = "f".repeat(64);
+assets[1].sha256 = "b".repeat(64);
+assets[2].sha256 = "c".repeat(64);
 
 test("search uses all terms, quoted phrases and exclusions without regex evaluation", () => {
   assert.deepEqual(core.filterAssets(assets,{query:'"brushed surface" -cool'}).map(a=>a.id),["p2:brass"]);
@@ -59,4 +66,74 @@ test("deep links round-trip punctuation, unicode, filters and selected asset", (
   assert.deepEqual(core.readHash(core.writeHash(state)),state);
   assert.equal(core.readHash("#sort=evil&kind=evil").sort,"relevance");
   assert.equal(core.readHash("#q="+"x".repeat(3000)).query.length,2000);
+});
+
+const previewSettings = {
+  repeats: 3, scale_percent: 75, fit_to_viewport: false,
+  background: "dark", ink_opacity_percent: 40, seam_guides: true,
+};
+
+test("preview recipes retain source identities and round-trip a compatible pair", () => {
+  const document = core.previewDocument(assets[0], assets[1], previewSettings);
+  assert.deepEqual(document.asset_ids, ["p2:brass", "p2:grid"]);
+  const parsed = core.parseRecipe(JSON.stringify(document), assets);
+  assert.deepEqual([...parsed.ids], document.asset_ids);
+  assert.equal(parsed.preview.primary_id, "p2:brass");
+  assert.equal(parsed.preview.companion_id, "p2:grid");
+  assert.equal(parsed.preview.stored_sha256["p2:brass"], "a".repeat(64));
+  assert.equal(parsed.preview.scale_percent,75);
+  document.preview.stored_sha256["p2:brass"] = "f".repeat(64);
+  assert.equal(parsed.preview.stored_sha256["p2:brass"], "a".repeat(64));
+  const solo = core.previewDocument(assets[1], null, previewSettings);
+  assert.equal(core.parseRecipe(solo, assets).preview.companion_id,null);
+  assert.equal(core.parseRecipe(core.selectionDocument(["p2:brass"]),assets).preview,null);
+});
+
+test("preview imports reject changed source bytes, absent IDs and incompatible alpha pairing", () => {
+  const valid = core.previewDocument(assets[0], assets[1], previewSettings);
+  let changed = structuredClone(valid);
+  changed.preview.stored_sha256["p2:brass"] = "d".repeat(64);
+  assert.throws(()=>core.parseRecipe(changed,assets),/SHA-256/);
+  changed = structuredClone(valid); changed.asset_ids = ["p2:grid"];
+  assert.throws(()=>core.parseRecipe(changed,assets),/primary/);
+  changed = structuredClone(valid); changed.preview.companion_id = "missing:ink";
+  assert.throws(()=>core.parseRecipe(changed,assets),/companion/);
+  assert.throws(()=>core.previewDocument(assets[0],assets[2],previewSettings),/one opaque/);
+  changed = structuredClone(valid); changed.preview.stored_sha256["extra"] = "a".repeat(64);
+  assert.throws(()=>core.parseRecipe(changed,assets),/SHA-256/);
+  changed = structuredClone(valid); changed.asset_ids.push("p2:brass");
+  assert.throws(()=>core.parseRecipe(changed,assets),/duplicate/);
+});
+
+test("preview setting validation is strict about versions, unknown fields and finite integer bounds", () => {
+  const invalid = [
+    ["repeats",0], ["repeats",4], ["repeats",true], ["scale_percent",4],
+    ["scale_percent",151], ["scale_percent",12.5], ["scale_percent",Infinity],
+    ["ink_opacity_percent",NaN], ["ink_opacity_percent",-1], ["ink_opacity_percent",101],
+    ["fit_to_viewport","false"], ["seam_guides",1], ["background","url(evil)"],
+    ["schema_version",2], ["unknown_setting",1],
+  ];
+  for (const [key,value] of invalid) {
+    const document=core.previewDocument(assets[0],assets[1],previewSettings);
+    document.preview[key]=value;
+    assert.throws(()=>core.parseRecipe(document,assets),/Preview recipe/,key+"="+String(value));
+  }
+  const document=core.previewDocument(assets[0],null,previewSettings);
+  delete document.preview.seam_guides;
+  assert.throws(()=>core.parseRecipe(document,assets),/complete supported/);
+});
+
+test("starter preview recipes are bound to the current embedded source catalog", () => {
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../gallery/catalog.js"),"utf8"), sandbox);
+  const realAssets = sandbox.window.SLOPATERIAL_CATALOG.assets;
+  const folder = path.join(__dirname,"../examples/previews");
+  const recipes = fs.readdirSync(folder).filter(name=>name.endsWith(".json"));
+  assert.ok(recipes.length >= 3);
+  for (const name of recipes) {
+    const recipe = JSON.parse(fs.readFileSync(path.join(folder,name),"utf8"));
+    const parsed = core.parseRecipe(recipe,realAssets);
+    assert.equal(parsed.ids.size,2,name);
+    assert.ok(parsed.preview.companion_id,name);
+  }
 });
