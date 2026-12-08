@@ -66,11 +66,18 @@ def scenario(page, expect, root, mode, name, output, all_assets, keep_downloads=
     expect(page.locator("#saved-count")).to_have_text(str(len(chosen_ids)))
     before = page.evaluate("localStorage.getItem('slopaterial.selection.v1')")
 
-    if name == "verified_download":
+    if name in ("verified_download", "picker_cancel_before_change"):
         with page.expect_download(timeout=60000) as downloaded:
             if mode == "file":
                 with page.expect_file_chooser() as chooser:
                     page.locator("#export-bundle").click()
+                if name == "picker_cancel_before_change":
+                    # Some native picker sequences report cancel before the
+                    # eventual nonempty change. That notification must not
+                    # discard the requested export or start a download itself.
+                    page.locator("#source-folder").evaluate("element => element.dispatchEvent(new Event('cancel', {bubbles:true}))")
+                    expect(page.locator("#bundle-download")).to_be_hidden()
+                    expect(page.locator("#cancel-bundle")).to_be_hidden()
                 chooser.value.set_files(str(root))
             else:
                 page.locator("#export-bundle").click()
@@ -187,8 +194,10 @@ def main(argv=None):
                 try:
                     report["browsers"][name] = browser.version
                     for mode in ("file", "http"):
-                        for test_name in ("verified_download", "wrong_folder", "corrupt_source", "cancel_export"):
+                        for test_name in ("verified_download", "picker_cancel_before_change", "wrong_folder", "corrupt_source", "cancel_export"):
                             if mode == "file" and test_name == "cancel_export":
+                                continue
+                            if mode == "http" and test_name == "picker_cancel_before_change":
                                 continue
                             start = time.perf_counter()
                             entry = {"browser": name, "mode": mode, "offline": mode == "file", "test": test_name}
@@ -204,6 +213,16 @@ def main(argv=None):
                                 url = (fixture / "gallery/index.html").as_uri() if mode == "file" else base_url + "/gallery/index.html"
                                 page.goto(url, wait_until="load")
                                 expect(page.locator(".material-card")).to_have_count(len(read_index(fixture)["assets"]))
+                                page.evaluate("""() => {
+                                  window.bundlePickerEvents = [];
+                                  ['click', 'input', 'change', 'cancel'].forEach(type => {
+                                    document.getElementById('source-folder').addEventListener(type, event => {
+                                      window.bundlePickerEvents.push({type, trusted:event.isTrusted,
+                                        files:event.target.files.length,
+                                        status:document.getElementById('bundle-status').textContent});
+                                    }, true);
+                                  });
+                                }""")
                                 entry["details"] = scenario(page, expect, fixture, mode, test_name,
                                                             output / f"{name}-{mode}-{test_name}", arguments.all_assets, arguments.keep_downloads)
                                 if errors or external:
@@ -212,7 +231,17 @@ def main(argv=None):
                             except Exception as error:
                                 entry.update(status="failed", error=str(error), traceback=traceback.format_exc())
                                 try:
-                                    page.screenshot(path=str(output / f"failed-{name}-{mode}-{test_name}.png"))
+                                    entry["browser_state"] = page.evaluate("""() => ({
+                                      status:document.getElementById('bundle-status').textContent,
+                                      folder:document.getElementById('bundle-folder').textContent,
+                                      progress:document.getElementById('bundle-progress').value,
+                                      downloadVisible:!document.getElementById('bundle-download').hidden,
+                                      downloadUrl:document.getElementById('bundle-download').getAttribute('href'),
+                                      exportDisabled:document.getElementById('export-bundle').disabled,
+                                      cancelVisible:!document.getElementById('cancel-bundle').hidden,
+                                      pickerEvents:window.bundlePickerEvents || []
+                                    })""")
+                                    page.screenshot(path=str(output / f"failed-{name}-{mode}-{test_name}.png"), full_page=True)
                                 except Exception:
                                     pass
                             finally:
@@ -222,6 +251,7 @@ def main(argv=None):
                             print(f"{entry['status'].upper()} {name} {mode} {test_name} ({entry['seconds']}s)", flush=True)
                             if entry["status"] == "failed":
                                 print(entry["error"], flush=True)
+                                print(json.dumps(entry.get("browser_state", {}), ensure_ascii=False), flush=True)
                 finally:
                     browser.close()
     if any(hashlib.sha256(path.read_bytes()).hexdigest() != hashes[path.relative_to(root).as_posix()] for path in source_paths):

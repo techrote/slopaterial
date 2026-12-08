@@ -28,11 +28,13 @@ import tempfile
 import threading
 import time
 import traceback
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.catalog import build_index
+from tools.export_bundle import verify_bundle
 from PIL import Image
 
 
@@ -436,6 +438,121 @@ class GalleryBrowserSuite:
         self.source_image_loaded()
         self.screenshot("preview-recipe")
 
+    def test_preview_recipe_zip_keeps_selection_and_original_sources(self):
+        self.page.get_by_role("button", name="Add " + self.rough["title"] + " to selection", exact=True).click()
+        self.page.get_by_role("searchbox", name="Search materials").fill("brass")
+        self.inspect(self.material)
+        self.page.get_by_role("combobox", name="Ink overlay", exact=True).select_option(self.ink["id"])
+        self.page.get_by_role("button", name="100%", exact=True).click()
+        self.page.get_by_role("combobox", name="Ink colour", exact=True).select_option("#ffffff")
+        before = self.page.evaluate("({selection:localStorage.getItem('slopaterial.selection.v1'),hash:location.hash})")
+        with self.page.expect_download() as saved:
+            self.page.get_by_role("button", name="Save preview recipe", exact=True).click()
+        recipe = json.loads(Path(saved.value.path()).read_text(encoding="utf-8"))
+        with self.page.expect_download(timeout=60000) as downloaded:
+            if self.mode == "file":
+                with self.page.expect_file_chooser() as chosen:
+                    self.page.get_by_role("button", name="Download recipe PNG ZIP", exact=True).click()
+                assert self.page.locator("#source-folder").evaluate("element => document.getElementById('detail-dialog').contains(element)")
+                # Current Firefox can send cancel before the selected folder's
+                # change event. A real nonempty selection still fulfils the
+                # explicit export intent without another click or a timer.
+                self.page.locator("#source-folder").dispatch_event("cancel", {"bubbles": True})
+                self.expect(self.page.locator("#detail-dialog")).to_be_visible()
+                chosen.value.set_files(str(self.root))
+            else:
+                self.page.get_by_role("button", name="Download recipe PNG ZIP", exact=True).click()
+        download = downloaded.value
+        assert download.suggested_filename == "slopaterial-preview-sources.zip"
+        path = Path(download.path())
+        verified = verify_bundle(path)
+        assert verified["verified"] and verified["preview_preserved"] and verified["asset_count"] == 2, verified
+        raw = path.read_bytes()
+        with zipfile.ZipFile(path) as archive:
+            assert json.loads(archive.read("selection.json")) == recipe
+            catalog = json.loads(archive.read("catalog.json"))
+            assert {asset["id"] for asset in catalog["assets"]} == {self.material["id"], self.ink["id"]}
+            for asset in catalog["assets"]:
+                assert archive.read(asset["archive_path"]) == (self.root / asset["path"]).read_bytes(), asset["id"]
+        self.expect(self.page.locator("#detail-dialog")).to_be_visible()
+        self.expect(self.page.locator("#preview-bundle-host")).to_be_visible()
+        self.expect(self.page.locator("#bundle-status")).to_contain_text("Ready: 2 unchanged PNGs")
+        assert self.page.evaluate("({selection:localStorage.getItem('slopaterial.selection.v1'),hash:location.hash})") == before
+        self.expect(self.page.locator("#saved-count")).to_have_text("1")
+        self.page.locator("#preview-bundle-host").scroll_into_view_if_needed()
+        self.screenshot("preview-recipe-zip")
+        self.page.get_by_role("button", name="Close texture inspector", exact=True).click()
+        self.expect(self.page.locator("#preview-bundle-host")).to_be_hidden()
+        assert self.page.locator(".bundle-controls").evaluate("element => element.parentElement.id") == "selection-panel"
+        self.page.locator("#saved-button").click()
+        with self.page.expect_download() as again:
+            self.page.get_by_role("link", name="Download ZIP again ↓", exact=True).click()
+        assert Path(again.value.path()).read_bytes() == raw
+        return {**verified, "selection_preserved": True, "completed_download_survives_inspector_close": True,
+                "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+    def test_recipe_zip_cancellation_is_scoped_to_its_inspector(self):
+        self.page.get_by_role("button", name="Add " + self.rough["title"] + " to selection", exact=True).click()
+        before = self.page.evaluate("localStorage.getItem('slopaterial.selection.v1')")
+        self.inspect(self.material)
+        self.page.get_by_role("combobox", name="Ink overlay", exact=True).select_option(self.ink["id"])
+        downloads = []
+        self.page.on("download", lambda item: downloads.append(item.suggested_filename))
+        if self.mode == "file":
+            with self.page.expect_file_chooser():
+                self.page.locator("#export-preview").click()
+            self.page.locator("#source-folder").dispatch_event("cancel", {"bubbles": True})
+            self.expect(self.page.locator("#detail-dialog")).to_be_visible()
+            self.expect(self.page.locator("#bundle-status")).to_have_text("No folder was chosen. Your selection is unchanged.")
+            self.expect(self.page.locator("#export-preview")).to_be_enabled()
+            with self.page.expect_file_chooser() as late:
+                self.page.locator("#export-preview").click()
+            self.page.get_by_role("button", name="Close texture inspector", exact=True).click()
+            late.value.set_files(str(self.root))
+            self.expect(self.page.locator("#bundle-status")).to_contain_text("Folder selected.")
+            assert not downloads, downloads
+            assert self.page.evaluate("localStorage.getItem('slopaterial.selection.v1')") == before
+            return {"cancelled_folder_picker_preserves_inspector": True, "late_folder_selection_does_not_export": True}
+
+        held = []
+        route_pattern = "**/mediumqual/material_texture_pack_02/README.md"
+        self.page.route(route_pattern, lambda route: held.append(route))
+        self.page.locator("#export-preview").click()
+        deadline = time.monotonic() + self.timeout / 1000
+        while not held and time.monotonic() < deadline:
+            self.page.wait_for_timeout(20)
+        assert held, "The recipe export did not reach the held source request"
+        self.page.get_by_role("button", name="Close texture inspector", exact=True).click()
+        self.expect(self.page.locator("#bundle-status")).to_have_text("Export cancelled. Your selection is unchanged.")
+        self.expect(self.page.locator("#cancel-bundle")).to_be_hidden()
+        assert not downloads, downloads
+        for route in held:
+            route.abort()
+        self.page.unroute(route_pattern)
+        self.page.locator("#saved-button").click()
+        held = []
+        route_pattern = "**/" + self.rough["pack_path"] + "/README.md"
+        self.page.route(route_pattern, lambda route: held.append(route))
+        self.page.locator("#export-bundle").click()
+        deadline = time.monotonic() + self.timeout / 1000
+        while not held and time.monotonic() < deadline:
+            self.page.wait_for_timeout(20)
+        assert held, "The bulk export did not reach the held source request"
+        self.inspect(self.rough)
+        self.page.get_by_role("button", name="Close texture inspector", exact=True).click()
+        self.expect(self.page.locator("#cancel-bundle")).to_be_visible()
+        self.inspect(self.rough)
+        with self.page.expect_download(timeout=60000) as completed:
+            for route in held:
+                route.continue_()
+        verified = verify_bundle(Path(completed.value.path()))
+        assert verified["verified"] and verified["asset_count"] == 1 and not verified["preview_preserved"]
+        self.expect(self.page.locator("#detail-dialog")).to_be_visible()
+        assert self.page.evaluate("localStorage.getItem('slopaterial.selection.v1')") == before
+        self.page.unroute(route_pattern)
+        return {"inspector_export_cancelled": True, "bulk_export_survives_unrelated_inspector": True,
+                "bulk_download_works_inside_active_dialog": True}
+
     def test_mobile_layout_and_provenance(self):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.no_page_overflow()
@@ -475,6 +592,8 @@ class GalleryBrowserSuite:
             self.test_keyboard_dialog_focus_and_deep_link,
             self.test_palette_roles_and_complete_selection,
             self.test_preview_recipe_roundtrip_and_failed_import_preserves_work,
+            self.test_preview_recipe_zip_keeps_selection_and_original_sources,
+            self.test_recipe_zip_cancellation_is_scoped_to_its_inspector,
             self.test_mobile_layout_and_provenance,
         ]
         for mode in ("file", "http"):
@@ -541,7 +660,7 @@ def main(argv=None):
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     browsers = list(dict.fromkeys(arguments.browser or ["chromium"]))
-    source_paths = [root / "gallery" / name for name in ("index.html", "app.js", "core.js", "ink.js", "styles.css", "catalog.js")]
+    source_paths = [root / "gallery" / name for name in ("index.html", "app.js", "core.js", "ink.js", "bundle.js", "bundle-ui.js", "styles.css", "catalog.js")]
     source_hashes = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in source_paths}
     report = {"schema_version": 1, "suite": "Slopaterial static gallery", "playwright_version": importlib.metadata.version("playwright"), "source_sha256": source_hashes, "results": [], "browsers": {}}
     with local_server(root) as base_url, sync_playwright() as playwright:

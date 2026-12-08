@@ -179,6 +179,7 @@
     $("selection-summary").textContent = saved.size + " texture" + (saved.size === 1 ? "" : "s") + size + (storageAvailable ? " · Saved in this browser" : " · Save JSON to keep this selection");
     $("export-selection").disabled = !saved.size;
     $("export-bundle").disabled = !saved.size || !bundleControls || bundleControls.busy;
+    $("export-preview").disabled = !activeAsset || !bundleControls || bundleControls.busy;
     $("clear-selection").disabled = !saved.size;
     $("save-visible").disabled = !results.some(function (asset) { return !saved.has(asset.id); });
     if (activeAsset) {
@@ -372,6 +373,7 @@
   }
 
   function closeInspector() {
+    if (bundleControls) bundleControls.restoreLocation({ cancelPending: true });
     state.asset = "";
     updateHash();
     $("detail-dialog").close();
@@ -590,15 +592,23 @@
   $("previous-asset").addEventListener("click", function () { navigateAsset(-1); });
   $("next-asset").addEventListener("click", function () { navigateAsset(1); });
   $("save-detail").addEventListener("click", function () { if (activeAsset) toggleSaved(activeAsset.id); });
-  $("save-preview").addEventListener("click", function () {
-    if (!activeAsset) return;
-    const recipe = core.previewDocument(activeAsset, byId.get(companionId) || null, {
+  function currentPreviewDocument() {
+    if (!activeAsset) return null;
+    return core.previewDocument(activeAsset, byId.get(companionId) || null, {
       repeats: repeats, scale_percent: Number($("preview-zoom").value), fit_to_viewport: isFitted,
       background: $("background").value, ink_opacity_percent: Number($("ink-opacity").value), seam_guides: $("show-guides").checked,
       ink_scale_percent: Number($("ink-scale").value), ink_color: inkColour(),
     });
+  }
+  $("save-preview").addEventListener("click", function () {
+    const recipe = currentPreviewDocument();
+    if (!recipe) return;
     downloadJson(recipe, "slopaterial-preview-" + activeAsset.source_id + ".json");
     announce("Preview recipe saved with its source identities and view settings.");
+  });
+  $("export-preview").addEventListener("click", function () {
+    const recipe = currentPreviewDocument();
+    if (recipe && bundleControls) bundleControls.start(recipe, $("preview-bundle-host"));
   });
   $("close-detail").addEventListener("click", closeInspector);
   $("detail-dialog").addEventListener("cancel", function (event) {
@@ -609,6 +619,7 @@
   });
   $("detail-dialog").addEventListener("close", function () {
     if ($("detail-dialog").open) return;
+    if (bundleControls) bundleControls.restoreLocation({ cancelPending: true });
     const lastId = activeAsset && activeAsset.id;
     activeAsset = null;
     if ($("toast").parentNode === $("detail-dialog")) { $("toast").hidden = true; document.body.append($("toast")); }

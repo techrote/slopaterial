@@ -97,6 +97,13 @@ validation in the gallery and export tooling.
 
 ## Use with source bundles
 
+Choose **Download recipe PNG ZIP** in the inspector to package the current
+preview's originals and recipe directly in the browser. The recipe is retained
+as `selection.json`, with the same settings as **Save preview recipe**. The
+export leaves your working selection unchanged. Its folder, progress and cancel
+controls stay inside the inspector; closing that inspector cancels an unfinished
+recipe export. See [browser bundles](browser-bundles.md).
+
 The recipe's selection envelope works with the existing exporter:
 
 ```sh

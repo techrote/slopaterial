@@ -40,6 +40,8 @@ These are **2D colour fills**, not measured normal, roughness, displacement or o
 
 In **Selection**, choose **Download PNG ZIP** to collect several originals without installing Python. When browsing an extracted folder, choose that complete repository folder once through the file picker. The browser reads only the files needed for your export, checks their recorded sizes and SHA-256 values, and builds the archive locally. A hosted gallery reads the matching sources from its own site. See the [browser export guide](docs/browser-bundles.md) for the workflow and limits.
 
+For a particular material and ink setup, the inspector's **Download recipe PNG ZIP** keeps those originals with the exact preview recipe as `selection.json`. Reopen that file later to restore the composition.
+
 The command-line exporter additionally reconstructs original GIMP PATs and supports scripted selections. For those image tools, install **Python 3.10 or later** and the optional dependencies:
 
 ```sh
@@ -100,3 +102,5 @@ Validation remains active under `python -O`. CI runs source, catalog, PAT, bundl
 An optional [native GIMP check](docs/native-gimp.md) loads PNG/PAT patterns and GPL palettes in an installed GIMP 3 using an isolated temporary profile. The dated evidence records exact resource identities and the engine version used; source integrity checks do not require GIMP.
 
 After a deliberate catalog or palette change, run `python tools/build_gallery.py` and commit the regenerated index and derived previews. Original PNGs are never resized by that command. Browser automation is an optional extra described in [the browser guide](gallery/README.md). New reference submissions should follow [the reference-pack workflow](docs/reference-packs.md).
+
+The [contribution guide](CONTRIBUTING.md) maps common changes to the appropriate folders, explains source and review records, and lists the relevant local and native checks.

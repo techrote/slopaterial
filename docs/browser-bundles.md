@@ -23,6 +23,24 @@ Use **Choose source folder** to replace an earlier folder choice. A cancelled
 picker leaves the existing selection intact. **Cancel export** stops an active
 build without producing an incomplete download or changing the saved list.
 
+## Keep the current preview with its sources
+
+In the texture inspector, choose **Download recipe PNG ZIP** to export the
+primary texture, its optional companion and the exact preview settings together.
+The archive stores that recipe as `selection.json`. Folder selection, progress,
+cancellation and the completed download link appear inside the inspector.
+
+This uses a snapshot of the preview when you press the button. Changing a
+control while the export is running does not change the recipe being exported.
+Your working selection and filters remain intact. Closing the inspector cancels
+an unfinished recipe export; a completed ZIP remains available through the
+download link in **Selection**. An unrelated selection export continues if you
+open and close an inspector while it is running.
+
+Extract `selection.json` from the completed ZIP and use **Open recipe** in a
+matching checkout to restore the composition. **Save preview recipe** remains
+useful when you want only the small JSON file without packaging the source PNGs.
+
 ## From a hosted gallery
 
 The same button reads sources from the gallery's own site. There are no
@@ -47,8 +65,8 @@ available without bundle support.
 | `manifest.json` | SHA-256, byte size and role for every other archive member |
 | `README.md` | Usage, provenance and verification instructions |
 
-The selection button exports the current saved IDs. Saving a **preview recipe**
-separately keeps the visual controls with their source identities; see the
+The selection button exports the current saved IDs; the inspector's recipe
+button exports the preview pair and its source-bound controls. See the
 [recipe workflow](preview-recipes.md). Preview colour, scale and opacity never
 alter the PNGs placed in a source bundle.
 
@@ -100,10 +118,15 @@ python tests/browser_bundles.py --browser chromium --browser firefox
 
 The suite uses an isolated copied repository in a path containing spaces and
 Unicode. It checks real folder inputs, offline and HTTP downloads, source
-corruption, a wrong folder, cancellation, readable narrow-screen errors, and
+corruption, a wrong folder, native cancel-before-change ordering, export
+cancellation, readable narrow-screen errors, and
 independent archive verification. `--all-assets` extends the successful export
 case to the complete library. Reports identify exact gallery source hashes and
 browser versions; these tests do not control an owner's browser session. ZIPs
 are verified in the browser's temporary download directory and removed when
 the isolated context closes. Add `--keep-downloads` to retain them beside the
 report when a delivery witness is useful.
+
+The companion `tests/browser_gallery.py` suite verifies inspector ZIPs against
+the separately saved preview recipe, confirms byte-identical archived PNGs, and
+checks that closing the inspector cancels only its own export.
