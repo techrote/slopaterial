@@ -2,7 +2,7 @@
 """Optional real-browser regressions for Slopaterial's static material gallery.
 
 Install separately from the core tools:
-    python -m pip install playwright
+    python -m pip install -r requirements-browser.txt
     python -m playwright install chromium firefox
     python tests/browser_gallery.py --browser chromium --browser firefox
 
@@ -19,6 +19,7 @@ import hashlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import importlib.metadata
+import io
 from pathlib import Path
 import re
 import shutil
@@ -32,6 +33,7 @@ import traceback
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.catalog import build_index
+from PIL import Image
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -103,7 +105,8 @@ class GalleryBrowserSuite:
         self.page.wait_for_function("""() => {
           const background = getComputedStyle(document.getElementById('base-layer')).backgroundImage;
           const ink = getComputedStyle(document.getElementById('ink-layer')).backgroundImage;
-          return background !== 'none' || ink !== 'none';
+          const tint = document.getElementById('ink-tint');
+          return background !== 'none' || ink !== 'none' || (tint && !tint.hidden && tint.dataset.color);
         }""")
         self.page.evaluate("""async () => {
           const layers = ['base-layer', 'ink-layer'];
@@ -175,6 +178,9 @@ class GalleryBrowserSuite:
         self.page.get_by_role("button", name="Fit", exact=True).click()
         self.source_image_loaded()
         self.screenshot("repeat-inspector")
+        return self.download_original_source(self.material)
+
+    def download_original_source(self, asset):
         downloads, popups = [], []
         self.page.on("download", lambda download: downloads.append(download))
         self.page.on("popup", lambda popup: popups.append(popup))
@@ -185,12 +191,12 @@ class GalleryBrowserSuite:
         if downloads:
             download = downloads[0]
             raw = Path(download.path()).read_bytes()
-            assert download.suggested_filename == Path(self.material["path"]).name
+            assert download.suggested_filename == Path(asset["path"]).name
             access = "download"
         elif popups and self.mode == "file":
             popup = popups[0]
             popup.wait_for_load_state("load")
-            assert popup.url == (self.root / self.material["path"]).as_uri(), popup.url
+            assert popup.url == (self.root / asset["path"]).as_uri(), popup.url
             response = popup.reload(wait_until="load")
             assert response, "The source image tab did not return its file response"
             raw = response.body()
@@ -198,9 +204,9 @@ class GalleryBrowserSuite:
             access = "original source opened in a separate image tab; local browser ignores forced download"
         else:
             raise AssertionError("The source link produced neither a PNG download nor a local image tab")
-        assert hashlib.sha256(raw).hexdigest() == self.material["sha256"], "Browser source PNG bytes differ from the canonical stored source"
-        self.expect(self.page.locator("#detail-sha")).to_have_value(self.material["sha256"])
-        return {"source_access": access, "source_sha256": self.material["sha256"]}
+        assert hashlib.sha256(raw).hexdigest() == asset["sha256"], "Browser source PNG bytes differ from the canonical stored source"
+        self.expect(self.page.locator("#detail-sha")).to_have_value(asset["sha256"])
+        return {"source_access": access, "source_sha256": asset["sha256"]}
 
     def test_different_tile_sizes_preserve_source_pixel_scale(self):
         self.inspect(self.rough)
@@ -247,6 +253,76 @@ class GalleryBrowserSuite:
         self.page.reload(wait_until="load")
         self.expect(self.page.locator("#saved-count")).to_have_text("2")
         self.expect(self.page.locator("#result-count")).to_have_text("2")
+
+    def test_independent_ink_size_tint_and_portable_recipe(self):
+        self.inspect(self.rough)
+        self.expect(self.page.locator("#ink-scale")).to_be_disabled()
+        self.page.get_by_role("combobox", name="Ink overlay", exact=True).select_option(self.ink["id"])
+        self.page.get_by_role("button", name="100%", exact=True).click()
+        size = self.page.locator("#ink-scale")
+        size.press("Home")
+        for _ in range(25):
+            size.press("ArrowRight")
+        self.expect(size).to_have_value("50")
+        self.expect(self.page.locator("#base-layer")).to_have_css("background-size", f"{self.rough['dimensions'][0]}px {self.rough['dimensions'][1]}px")
+        self.expect(self.page.locator("#ink-layer")).to_have_css("background-size", f"{self.ink['dimensions'][0] // 2}px {self.ink['dimensions'][1] // 2}px")
+        self.page.get_by_role("combobox", name="Ink colour", exact=True).select_option("custom")
+        self.page.locator("#ink-colour").fill("#ff00ff")
+        tint = self.page.locator("#ink-tint")
+        self.expect(tint).to_be_visible()
+        self.expect(tint).to_have_attribute("data-color", "#ff00ff")
+        self.expect(self.page.locator("#ink-layer")).to_have_css("background-image", "none")
+        self.source_image_loaded()
+        pixels = Image.open(io.BytesIO(self.page.locator("#preview-scroll").screenshot())).convert("RGB")
+        values = pixels.get_flattened_data() if hasattr(pixels, "get_flattened_data") else pixels.getdata()
+        coloured = sum(red > green + 45 and blue > green + 45 and red > 100 and blue > 100 for red, green, blue in values)
+        assert coloured > 100, f"Tint did not produce visible magenta ink pixels: {coloured}"
+        self.screenshot("independent-ink-tint")
+        with self.page.expect_download() as downloaded:
+            self.page.get_by_role("button", name="Save preview recipe", exact=True).click()
+        recipe = json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))
+        assert recipe["preview"]["ink_scale_percent"] == 50
+        assert recipe["preview"]["ink_color"] == "#ff00ff"
+        self.page.get_by_role("button", name="Reset ink", exact=True).click()
+        self.expect(size).to_have_value("100")
+        self.expect(tint).to_be_hidden()
+        self.expect(self.page.locator("#ink-colour-mode")).to_have_value("source")
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "tinted-preview.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.page.expect_file_chooser() as chosen:
+                self.page.locator("#open-preview").click()
+            chosen.value.set_files(path)
+            self.expect(size).to_have_value("50")
+            self.expect(self.page.locator("#ink-colour-mode")).to_have_value("custom")
+            self.expect(self.page.locator("#ink-colour")).to_have_value("#ff00ff")
+            self.expect(tint).to_be_visible()
+        self.page.get_by_role("button", name="Close texture inspector", exact=True).click()
+        self.inspect(self.ink)
+        self.page.get_by_role("combobox", name="Base material", exact=True).select_option(self.rough["id"])
+        self.page.get_by_role("button", name="100%", exact=True).click()
+        self.expect(self.page.locator("#preview-stage")).to_have_css("width", f"{self.ink['dimensions'][0]}px")
+        self.expect(self.page.locator("#base-layer")).to_have_css("background-size", f"{self.rough['dimensions'][0]}px {self.rough['dimensions'][1]}px")
+        size.press("End")
+        self.page.get_by_role("button", name="3 × 3", exact=True).click()
+        self.expect(self.page.locator("#preview-stage")).to_have_css("width", f"{self.ink['dimensions'][0] * 12}px")
+        bounds = self.page.evaluate("""() => {
+          const canvas = document.getElementById('ink-tint'), view = document.getElementById('preview-scroll');
+          return {width:canvas.width,height:canvas.height,maxWidth:view.clientWidth*2+2,maxHeight:view.clientHeight*2+2};
+        }""")
+        assert bounds["width"] <= bounds["maxWidth"] and bounds["height"] <= bounds["maxHeight"], bounds
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.page.get_by_role("button", name="Fit", exact=True).click()
+        self.page.wait_for_function("""() => {
+          const stage = document.getElementById('preview-stage'), view = document.getElementById('preview-scroll');
+          return stage.clientWidth <= view.clientWidth && stage.clientHeight <= view.clientHeight;
+        }""")
+        self.expect(self.page.locator("#preview-zoom")).to_have_attribute("aria-valuetext", re.compile("fitted to viewport"))
+        self.no_page_overflow()
+        self.page.locator("#detail-title").scroll_into_view_if_needed()
+        self.screenshot("mobile-ink-tint-fit")
+        source = self.download_original_source(self.ink)
+        return {"magenta_pixels": coloured, "bounded_tint_canvas": bounds, **source}
 
     def test_keyboard_dialog_focus_and_deep_link(self):
         self.page.locator("body").click(position={"x": 2, "y": 2})
@@ -336,6 +412,11 @@ class GalleryBrowserSuite:
               open: document.getElementById('detail-dialog').open
             })"""
             before = self.page.evaluate(snapshot_script)
+            # File inputs dispatch a bubbling cancel event when their picker
+            # is dismissed. It must not be mistaken for Escape on the dialog.
+            self.page.locator("#selection-file").evaluate("element => { document.getElementById('detail-dialog').append(element); element.dispatchEvent(new Event('cancel', { bubbles: true })); }")
+            after = self.page.evaluate(snapshot_script)
+            assert after == before, "Cancelling the recipe picker changed the current preview or selection: " + json.dumps({key: {"before": before[key], "after": after[key]} for key in before if before[key] != after[key]}, sort_keys=True)
             invalid = json.loads(json.dumps(recipe))
             invalid["preview"]["stored_sha256"][self.material["id"]] = "f" * 64
             path.write_text(json.dumps(invalid), encoding="utf-8")
@@ -343,13 +424,15 @@ class GalleryBrowserSuite:
                 self.page.locator("#open-preview").click()
             chosen.value.set_files(path)
             self.expect(self.page.locator("#toast")).to_contain_text("source SHA-256 identities do not match")
-            assert self.page.evaluate(snapshot_script) == before, "Rejected source identity changed the current preview or selection"
+            after = self.page.evaluate(snapshot_script)
+            assert after == before, "Rejected source identity changed the current preview or selection: " + json.dumps({key: {"before": before[key], "after": after[key]} for key in before if before[key] != after[key]}, sort_keys=True)
             invalid = json.loads(json.dumps(recipe))
             invalid["preview"]["scale_percent"] = 100000000
             path.write_text(json.dumps(invalid), encoding="utf-8")
             self.page.locator("#selection-file").set_input_files(path)
             self.expect(self.page.locator("#toast")).to_contain_text("supported finite scales")
-            assert self.page.evaluate(snapshot_script) == before, "Rejected settings changed the current preview or selection"
+            after = self.page.evaluate(snapshot_script)
+            assert after == before, "Rejected settings changed the current preview or selection: " + json.dumps({key: {"before": before[key], "after": after[key]} for key in before if before[key] != after[key]}, sort_keys=True)
         self.source_image_loaded()
         self.screenshot("preview-recipe")
 
@@ -367,6 +450,19 @@ class GalleryBrowserSuite:
         self.no_page_overflow()
         self.page.locator("#detail-title").scroll_into_view_if_needed()
         self.screenshot("mobile-inspector")
+        reviewed = self.page.evaluate("window.SLOPATERIAL_CATALOG.assets.find(asset => asset.review) || null")
+        if reviewed:
+            self.page.get_by_role("button", name="Close texture inspector", exact=True).click()
+            self.inspect(reviewed)
+            self.expect(self.page.locator("#visual-review")).to_be_visible()
+            self.expect(self.page.locator("#review-repeat")).to_have_text(reviewed["review"]["repeat_caveat"])
+            self.expect(self.page.locator("#review-scale")).to_have_text(reviewed["review"]["scale_caveat"])
+            self.expect(self.page.locator("#review-context")).to_contain_text("no production approval")
+            assert reviewed["review"]["stored_sha256"] == reviewed["sha256"]
+            self.page.get_by_text("Review method & limits", exact=True).click()
+            self.expect(self.page.locator("#review-method")).to_have_text(reviewed["review"]["method"])
+            self.expect(self.page.locator("#review-source")).to_have_attribute("href", "../" + reviewed["review"]["source_path"])
+        return {"review_records_checked": 1 if reviewed else 0}
 
     def run(self, expect):
         self.expect = expect
@@ -374,6 +470,7 @@ class GalleryBrowserSuite:
             self.test_initial_library, self.test_search_filters_and_empty_state,
             self.test_repeat_scale_layers_and_source_download,
             self.test_different_tile_sizes_preserve_source_pixel_scale,
+            self.test_independent_ink_size_tint_and_portable_recipe,
             self.test_selection_export_reimport_and_reload,
             self.test_keyboard_dialog_focus_and_deep_link,
             self.test_palette_roles_and_complete_selection,
@@ -444,7 +541,7 @@ def main(argv=None):
     output = arguments.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     browsers = list(dict.fromkeys(arguments.browser or ["chromium"]))
-    source_paths = [root / "gallery" / name for name in ("index.html", "app.js", "core.js", "styles.css", "catalog.js")]
+    source_paths = [root / "gallery" / name for name in ("index.html", "app.js", "core.js", "ink.js", "styles.css", "catalog.js")]
     source_hashes = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in source_paths}
     report = {"schema_version": 1, "suite": "Slopaterial static gallery", "playwright_version": importlib.metadata.version("playwright"), "source_sha256": source_hashes, "results": [], "browsers": {}}
     with local_server(root) as base_url, sync_playwright() as playwright:

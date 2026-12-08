@@ -17,12 +17,14 @@ class RepositoryCollectionTests(unittest.TestCase):
         assets = catalog.load_catalog(ROOT)
         before = deepcopy(assets)
         collections = catalog.load_collections(ROOT, assets=assets)
-        self.assertEqual({item["id"] for item in collections}, {
+        original_ids = {
             "warm-workstation", "cool-instrument-panel", "olive-field-equipment", "technical-drawing", "amber-signal"
-        })
+        }
+        self.assertTrue(original_ids <= {item["id"] for item in collections})
         for item in collections:
             with self.subTest(collection=item["id"]):
-                self.assertEqual(len(item["asset_ids"]), 6)
+                if item["id"] in original_ids:
+                    self.assertEqual(len(item["asset_ids"]), 6)
                 self.assertFalse(item["production_approved"])
                 self.assertEqual(item["sha256"], hashlib.sha256((ROOT / item["source_path"]).read_bytes()).hexdigest())
                 self.assertEqual({role["asset_id"] for role in item["roles"]}, set(item["asset_ids"]))

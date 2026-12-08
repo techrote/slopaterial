@@ -7,7 +7,7 @@ resample any source PNG. The original textures remain the deliverable.
 ## Save and reopen
 
 Open a texture in the gallery, choose an optional companion layer, then adjust
-repeat, scale, background, ink strength and seam guides. **Save preview recipe**
+repeat, scale, background, ink size, colour, strength and seam guides. **Save preview recipe**
 downloads `slopaterial-preview-<source-id>.json`.
 
 The [starter recipes](../examples/previews/README.md) provide three complete
@@ -48,7 +48,8 @@ The top level retains the existing selection envelope:
 | `title` | Optional descriptive metadata. It does not control rendering or source identity. |
 | `preview` | The strict preview object described below. |
 
-Every preview field is required. Unknown preview keys are rejected so a typo
+The original preview fields are required; the two ink extensions below are
+optional. Unknown preview keys are rejected so a typo
 cannot silently substitute a default. Additional top-level descriptive metadata
 is permitted for compatibility with ordinary selections and curated palettes.
 
@@ -60,16 +61,34 @@ is permitted for compatibility with ordinary selections and curated palettes.
 | `stored_sha256` | An object with exactly the primary ID and, if present, companion ID as keys. Each value is the matching 64-character lowercase stored PNG digest. |
 | `repeats` | Integer `1`, `2` or `3`; applies to the primary texture. |
 | `scale_percent` | Finite integer from `5` through `150`, as a percentage of native display scale. `50` means 0.5 CSS pixel per source pixel; `100` maps one source pixel to one CSS pixel. |
-| `fit_to_viewport` | Boolean. When true, reopen computes a fitting scale for the current viewport; the stored percentage records the originating view. |
+| `fit_to_viewport` | Boolean. When true, reopen computes a fitting scale for the current viewport; the stored percentage records the bounded slider value. Automatic fit can display below the manual slider's 5% minimum for a large ink repeat on a small screen. |
 | `background` | `paper`, `white`, `dark` or `checker`. |
 | `ink_opacity_percent` | Finite integer from `0` through `100`. |
 | `seam_guides` | Boolean; guides follow the primary tile boundaries. |
+| `ink_scale_percent` | Optional finite integer from `25` through `400`; defaults to `100`. A multiplier of the shared display scale for ink only. At shared scale `50` and ink size `200`, material uses 0.5 CSS pixel per source pixel and ink uses 1 CSS pixel per source pixel. |
+| `ink_color` | Optional `null` for original source RGB, or six-digit `#RRGGBB` for a preview colour. Case-insensitive input is normalized to lowercase. The tint keeps the source alpha; PNG downloads remain the original source bytes. |
 
 The companion can be an opaque material beneath a primary ink pattern or an
 ink pattern above a primary opaque material. Two opaque surfaces, two ink
-patterns, repeated IDs and digest-map extras are rejected. Both layers retain
-their own dimensions at the same source-pixel scale, so a 1254-pixel reference
-and a 1024-pixel overlay keep different repeat intervals.
+patterns, repeated IDs and digest-map extras are rejected. At ink size `100`,
+both layers retain their own dimensions at the same source-pixel scale, so a
+1254-pixel reference and a 1024-pixel overlay keep different repeat intervals.
+Ink size changes that ratio without changing material grain. If ink is the
+primary texture, its scaled tile defines the repeat canvas and guide intervals.
+Tile dimensions are rounded to whole CSS pixels before multiplying by the
+repeat count. Browser interpolation can soften thin lines at reduced scales.
+
+Older version-1 recipes keep their original shared-scale rendering and source
+colour. Newly saved recipes omit both ink extensions when they are at their
+defaults, preserving the original document shape. The UI enables the relative
+size control when both a material and an ink layer are present; colour remains
+available for a standalone ink pattern. **Reset ink** restores size and strength
+to 100% and returns to the source colour.
+
+Tinting uses a native-resolution temporary ink tile and a canvas bounded to the
+visible preview viewport. Large repeat settings do not allocate a bitmap for
+the whole scene. This display-only operation works from local files without
+reading pixels back or exporting a flattened image.
 
 The machine-readable [JSON Schema](../schemas/preview-recipe.schema.json)
 describes the document structure and bounds. Catalog-dependent checks—asset
@@ -85,7 +104,7 @@ python tools/export_bundle.py --selection slopaterial-preview-01_Satin_Brass.jso
 python tools/export_bundle.py --verify preview-sources.zip
 ```
 
-The PNGs in that bundle remain source files. Preview scale, opacity and backdrop
+The PNGs in that bundle remain source files. Preview scale, tint, opacity and backdrop
 are instructions for viewing them, not new texture variants. The exporter keeps
 the validated recipe in the archive's `selection.json`, preserving its preview
 and descriptive metadata. Extract that file and use **Open recipe** in a matching

@@ -40,6 +40,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 5.5593,
@@ -103,6 +104,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 2.576,
@@ -166,6 +168,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 6.9205,
@@ -229,6 +232,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 4.5875,
@@ -292,6 +296,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 0.6398,
@@ -355,6 +360,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 6.7329,
@@ -418,6 +424,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 5.3862,
@@ -481,6 +488,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 6.4673,
@@ -544,6 +552,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 3.2916,
@@ -607,6 +616,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
+      "review": null,
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 3.8129,
@@ -675,6 +685,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.4189,
@@ -741,6 +752,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 0.0,
@@ -807,6 +819,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 0.0,
@@ -877,6 +890,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.4668,
@@ -943,6 +957,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.9375,
@@ -1013,6 +1028,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.541,
@@ -1079,6 +1095,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.4062,
@@ -1149,6 +1166,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5332,
@@ -1219,6 +1237,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5977,
@@ -1285,6 +1304,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 0.0,
@@ -1351,6 +1371,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 0.0,
@@ -1421,6 +1442,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.4873,
@@ -1491,6 +1513,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5488,
@@ -1557,6 +1580,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 0.0,
@@ -1623,6 +1647,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.4062,
@@ -1693,6 +1718,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5381,
@@ -1759,6 +1785,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 0.0,
@@ -1829,6 +1856,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.748,
@@ -1895,6 +1923,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.8359,
@@ -1965,6 +1994,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5615,
@@ -2035,6 +2065,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5918,
@@ -2101,6 +2132,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.2031,
@@ -2171,6 +2203,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5947,
@@ -2237,6 +2270,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 0.0,
@@ -2307,6 +2341,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.2637,
@@ -2377,6 +2412,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.4502,
@@ -2447,6 +2483,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5352,
@@ -2517,6 +2554,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.542,
@@ -2587,6 +2625,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.4492,
@@ -2657,6 +2696,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.709,
@@ -2727,6 +2767,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.6504,
@@ -2797,6 +2838,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.791,
@@ -2867,6 +2909,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.5312,
@@ -2937,6 +2980,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.8047,
@@ -3007,6 +3051,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.1523,
@@ -3077,6 +3122,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.2334,
@@ -3147,6 +3193,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.4434,
@@ -3217,6 +3264,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.2295,
@@ -3287,6 +3335,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5156,
@@ -3357,6 +3406,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5472,
@@ -3427,6 +3477,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5739,
@@ -3497,6 +3548,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.3132,
@@ -3567,6 +3619,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.8229,
@@ -3637,6 +3690,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.6917,
@@ -3706,6 +3760,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.8184,
@@ -3775,6 +3830,7 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
+      "review": null,
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.7145,
@@ -3839,6 +3895,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "34e77f8a7fd57ef511f4ca59653a0ee04df0a744dad03eae0d7af013188440ab",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "The inspected native corner crop did not show a strong tonal join. Fine crazing paths still need continuity checks along the complete tile boundaries.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Low-contrast hairline crazing becomes nearly invisible in reduced previews; inspect at native size when that detail matters.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 3.3844,
@@ -3907,6 +3977,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "06c22111c673fced8993ac50c66942146264cb756eb1370db0c0b8829ea62a00",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:charcoal_carbon_twill",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "The native repeat shows a visible weave phase jump, strongest across the top/bottom join, with a lesser left/right mismatch. Boundary alignment needs refinement before using a broad repeated field.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The regular diagonal tow pattern changes apparent frequency under reduction. Compare native pixels with the intended final display size.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "62421626a94ace5785be0022042ae224dd16962804d38d0023f6c276be0738fc"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 11.9237,
@@ -3976,6 +4060,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "e4747bcba53b48dbe5247ff0470cb12bbe06ebd2640b5b62905aa76302de6748",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:ivory_recycled_rag_paper",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "No strong join stood out in the inspected native corner crop. Continuity of the longer fibres has not been checked along every boundary position.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The warm ivory ground looks quiet when reduced; native fibres and surface grain can compete with very fine drawing lines.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "218fa945382d32c9442dac3d583bbbe782ff386b9b95dd531c33c3b0e72afaea"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 4.5165,
@@ -4044,6 +4142,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "bcf739452b4fbd092f3d2bbba992255a26535579341b4fd16660799af5974820",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:muted_verdigris_copper",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "The broad green-brown mottling visibly recurs in the four-repeat view. The inspected native join also shows some tonal shift.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Reduced previews suppress fine granular variation while keeping the larger patina clouds. Review both the grain and repeated cloud placement at the drawing scale.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "6fad924cd5f0e8c2cc4a2fc5acad9997de14bf786a465f3f4f573205343437fe"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 7.9673,
@@ -4112,6 +4224,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "3161f7f777a9e04fd58570741e17fb806c62840fc2b3ccd431e09aac868eeda8",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:oxidized_blue_steel",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "Subdued oxidation clouds recur across the repeated field. The inspected native corner crop showed no dominant hard join, but complete edge continuity remains unverified.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The source reads mainly as charcoal grey with weak blue colour. Fine abrasion and restrained rust speckles become much quieter in fit views.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "0a36aa48353a29733bcbf62f16b44b3bb452a5b2d5f29bf88023ceed071e9182"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 6.3596,
@@ -4180,6 +4306,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "13e456c73fb9c530d30b57e757c7d8ba366319bba9b1b4e3a427ef13f11b7bcf",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:russet_pebbled_leather",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "The native join interrupts the fine pebbled grain in the inspected crop. The surface also has visible directional grain that should be considered when repeating it.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Reduction flattens the pebbled relief into a more uniform russet field. Inspect the grain at native size and judge its scale against the illustrated object.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "bd5d7f220672b0c21f5901bd7e15aec23948f485e6de54fc6d05ef5068483b54"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 10.6571,
@@ -4249,6 +4389,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "b8d2d3f6d8bef1a63bd14339ca8691caa69bc175d1d7e1f894582459b0a4363f",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:walnut_phenolic_fibre",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "Broad dark tonal patches recur in a repeated field; the local fibre variation still needs inspection along the complete tile boundaries.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The very dark brown and amber fibre detail becomes subdued when reduced. This reference reads as phenolic laminate; the walnut name describes its colour rather than wood grain.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "393bc7ebb7e96c63af7b48bf993c28caa6fd1e73af24b2e9d982328a14a77124"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 4.1645,
@@ -4318,6 +4472,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": "8a29dabfb72b7a14e1cd6d419d03a8cf22eab89a3694a277f9e2e7444fcd0ba8",
       "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
       "quality": "roughref; generated reference; not approved for production",
+      "review": {
+        "asset_id": "material_texture_pack_03:warm_grey_pressed_felt",
+        "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+        "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+        "production_approved": false,
+        "repeat_caveat": "The inspected corner crop showed no strong broad tonal step. Fibre endings still need continuity checks along the complete repeat boundaries.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Pale interlocked fibres are busier at native size than the quiet fit preview suggests. The structure is irregular felt rather than a regular woven repeat.",
+        "schema_version": 1,
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73",
+        "source_path": "reviews/workshop-surfaces-20261208.json",
+        "stored_sha256": "5e334cfbd2c729d61cfa71b19ed730c6bc3b463cf32d7540be506ce26947a5da"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 12.1475,
@@ -4349,6 +4517,111 @@ window.SLOPATERIAL_CATALOG = {
       "transport_note": null
     }
   ],
+  "bundle": {
+    "provenance": [
+      {
+        "archive_path": "provenance/mediumqual/material_texture_pack_02/README.md",
+        "bytes": 2641,
+        "packs": [
+          "material_texture_pack_02"
+        ],
+        "path": "mediumqual/material_texture_pack_02/README.md",
+        "sha256": "b7ffd5ddef2fbb19cf4a16a915a6e85b1e5c161b6dff45f402443dd73025a353"
+      },
+      {
+        "archive_path": "provenance/mediumqual/material_texture_pack_02/catalog.jsonl",
+        "bytes": 42677,
+        "packs": [
+          "material_texture_pack_02"
+        ],
+        "path": "mediumqual/material_texture_pack_02/catalog.jsonl",
+        "sha256": "4b0d35ccfcf8f8582dc046c0b0696fb023a01619da881d42ac7481fdf1b3aa4a"
+      },
+      {
+        "archive_path": "provenance/mediumqual/material_texture_pack_02/metadata/source_manifest.json",
+        "bytes": 26934,
+        "packs": [
+          "material_texture_pack_02"
+        ],
+        "path": "mediumqual/material_texture_pack_02/metadata/source_manifest.json",
+        "sha256": "cd22999f46a4df26bf03a87409345d6aeb919cb3c042ea16339a7b164b44a548"
+      },
+      {
+        "archive_path": "provenance/mediumqual/readme.md",
+        "bytes": 84,
+        "packs": [
+          "material_texture_pack_02"
+        ],
+        "path": "mediumqual/readme.md",
+        "sha256": "33c323b86e688fc4ce1999b7221f7850aca16d833c31138b4dfa6f738d141614"
+      },
+      {
+        "archive_path": "provenance/reviews/workshop-surfaces-20261208.json",
+        "bytes": 4882,
+        "packs": [
+          "material_texture_pack_03"
+        ],
+        "path": "reviews/workshop-surfaces-20261208.json",
+        "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73"
+      },
+      {
+        "archive_path": "provenance/roughref/material_texture_pack_01/README.md",
+        "bytes": 2041,
+        "packs": [
+          "material_texture_pack_01"
+        ],
+        "path": "roughref/material_texture_pack_01/README.md",
+        "sha256": "ba1db80f15fb0d9ad4be8e817f71562e08f00f35451bfd7004ca4ce6a59e2254"
+      },
+      {
+        "archive_path": "provenance/roughref/material_texture_pack_01/catalog.jsonl",
+        "bytes": 7273,
+        "packs": [
+          "material_texture_pack_01"
+        ],
+        "path": "roughref/material_texture_pack_01/catalog.jsonl",
+        "sha256": "d1827dfca6b158e1c3324b999825c5806a8c8298084a6e54f5934bb74174ba3c"
+      },
+      {
+        "archive_path": "provenance/roughref/material_texture_pack_03/README.md",
+        "bytes": 5259,
+        "packs": [
+          "material_texture_pack_03"
+        ],
+        "path": "roughref/material_texture_pack_03/README.md",
+        "sha256": "acff181c4492fbb967d4b95d5a34e84ef52398dde8222cae1aa6d59647dcf526"
+      },
+      {
+        "archive_path": "provenance/roughref/material_texture_pack_03/catalog.jsonl",
+        "bytes": 11382,
+        "packs": [
+          "material_texture_pack_03"
+        ],
+        "path": "roughref/material_texture_pack_03/catalog.jsonl",
+        "sha256": "4432f6ba61305d28ed9ba2a11f77c9f82fecd39062f399a948c0049f939cda9c"
+      },
+      {
+        "archive_path": "provenance/roughref/material_texture_pack_03/metadata/generation.json",
+        "bytes": 14387,
+        "packs": [
+          "material_texture_pack_03"
+        ],
+        "path": "roughref/material_texture_pack_03/metadata/generation.json",
+        "sha256": "1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625"
+      },
+      {
+        "archive_path": "provenance/roughref/readme.md",
+        "bytes": 54,
+        "packs": [
+          "material_texture_pack_01",
+          "material_texture_pack_03"
+        ],
+        "path": "roughref/readme.md",
+        "sha256": "f2c142d3387d08a4ebce938e5a66f461f633fd197f3a455a83a9de54021434ce"
+      }
+    ],
+    "schema_version": 1
+  },
   "collections": [
     {
       "asset_ids": [
@@ -4402,6 +4675,59 @@ window.SLOPATERIAL_CATALOG = {
       "sha256": "b824cd752589636e4acdebf313505b126d7af0a2dcd49dd4d83100d5a1631f89",
       "source_path": "collections/amber-signal.json",
       "title": "Amber signal"
+    },
+    {
+      "asset_ids": [
+        "material_texture_pack_03:celadon_crazed_ceramic",
+        "material_texture_pack_03:oxidized_blue_steel",
+        "material_texture_pack_03:warm_grey_pressed_felt",
+        "material_texture_pack_02:01_Satin_Brass",
+        "material_texture_pack_03:ivory_recycled_rag_paper",
+        "material_texture_pack_02:07_Technical_Square_Grid"
+      ],
+      "description": "Pale sage ceramic with charcoal steel, warm felt and restrained brass, set against ivory rag paper and a construction grid.",
+      "id": "celadon-workbench",
+      "notes": [
+        "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+        "The four workshop references are 1254 by 1254 pixels; the brass and grid are 1024 by 1024. Their repeat intervals differ at one shared pixel scale. Inspect faint crazing, felt fibres and paper grain at 100% and at the final drawing size; the workshop references still have unverified complete boundaries."
+      ],
+      "production_approved": false,
+      "roles": [
+        {
+          "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+          "role": "Pale panel colour",
+          "usage": "Use the pale sage glaze reference for masked panels or small enclosure faces. Check its faint crazing at native size before choosing the final texture scale."
+        },
+        {
+          "asset_id": "material_texture_pack_03:oxidized_blue_steel",
+          "role": "Dark structure",
+          "usage": "Use the charcoal-grey steel for recessed edges, supports or small mechanical details that anchor the lighter panels. Its blue colour is restrained."
+        },
+        {
+          "asset_id": "material_texture_pack_03:warm_grey_pressed_felt",
+          "role": "Soft liner",
+          "usage": "Use the warm fibre reference for a small pad, liner or work surface. Native fibres are busier than the fit preview suggests, so compare both views."
+        },
+        {
+          "asset_id": "material_texture_pack_02:01_Satin_Brass",
+          "role": "Warm metal trim",
+          "usage": "Reserve the muted gold grain for narrow trim, fasteners or label surrounds to give the pale green and charcoal areas a warm accent."
+        },
+        {
+          "asset_id": "material_texture_pack_03:ivory_recycled_rag_paper",
+          "role": "Drawing ground",
+          "usage": "Use the ivory paper for a separate drawing ground or annotation region. Keep fine linework legible over its native fibres and surface grain."
+        },
+        {
+          "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+          "role": "Construction ink",
+          "usage": "Place the transparent grid over the light paper on its own layer. Its native repeat is 64 pixels in both directions; choose spacing for the illustration rather than treating it as a calibrated scale."
+        }
+      ],
+      "schema_version": 1,
+      "sha256": "c114ee5c0b0a94209c4078dbbd7af0d04c38c5af107e54f858763d581397bb58",
+      "source_path": "collections/celadon-workbench.json",
+      "title": "Celadon workbench"
     },
     {
       "asset_ids": [
@@ -4508,6 +4834,59 @@ window.SLOPATERIAL_CATALOG = {
       "sha256": "19015df1620fc38d84f0ad1694b28155f1477fb18dc429052274e2a8acc41b42",
       "source_path": "collections/olive-field-equipment.json",
       "title": "Olive field equipment"
+    },
+    {
+      "asset_ids": [
+        "material_texture_pack_03:muted_verdigris_copper",
+        "material_texture_pack_03:walnut_phenolic_fibre",
+        "material_texture_pack_03:russet_pebbled_leather",
+        "material_texture_pack_02:03_Satin_Nickel",
+        "material_texture_pack_02:15_Milk_Polycarbonate",
+        "material_texture_pack_02:09_Offset_Dot_Grid"
+      ],
+      "description": "Green copper patina, deep brown phenolic and russet grip accents balanced by cool nickel trim, pale label plates and optional offset dots.",
+      "id": "patinated-instrument",
+      "notes": [
+        "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+        "The copper, phenolic and leather remain rough references: copper clouds recur, dark phenolic patches repeat, and the inspected leather join interrupts the grain. Their 1254 by 1254 sources have a different span from the 1024 by 1024 trim, label and ink sources. Keep the dots over a light ground and inspect the intended final scale."
+      ],
+      "production_approved": false,
+      "roles": [
+        {
+          "asset_id": "material_texture_pack_03:muted_verdigris_copper",
+          "role": "Weathered case reference",
+          "usage": "Use a masked crop of the green-brown patina for a case face or aged panel. Its larger colour clouds visibly recur when tiled, so assess placement before repeating a broad area."
+        },
+        {
+          "asset_id": "material_texture_pack_03:walnut_phenolic_fibre",
+          "role": "Dark control panel",
+          "usage": "Use the dark brown and amber fibre reference for control surrounds or a contrasting panel. Its material direction is phenolic laminate; walnut describes the colour rather than wood grain."
+        },
+        {
+          "asset_id": "material_texture_pack_03:russet_pebbled_leather",
+          "role": "Grip accents",
+          "usage": "Confine the warm russet grain to illustrated grips, straps or small pads. Check the directional grain and native join before choosing a repeated fill."
+        },
+        {
+          "asset_id": "material_texture_pack_02:03_Satin_Nickel",
+          "role": "Cool metal trim",
+          "usage": "Use the lighter neutral metal for narrow edges, brackets and fasteners to separate the darker green and brown regions."
+        },
+        {
+          "asset_id": "material_texture_pack_02:15_Milk_Polycarbonate",
+          "role": "Light label ground",
+          "usage": "Use the pale opaque fill for label plates or annotation areas where dark linework needs a quieter, lighter background."
+        },
+        {
+          "asset_id": "material_texture_pack_02:09_Offset_Dot_Grid",
+          "role": "Optional label texture",
+          "usage": "Try the transparent dots over a light label region at restrained opacity, keeping them separate from text and final linework. The 64-pixel native motif can read very differently in a fit preview."
+        }
+      ],
+      "schema_version": 1,
+      "sha256": "280009936bc492e78fd89f94f4cdbcba94503a00fd9857337c8bbe6d65f3835d",
+      "source_path": "collections/patinated-instrument.json",
+      "title": "Patinated instrument"
     },
     {
       "asset_ids": [

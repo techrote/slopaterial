@@ -4,9 +4,9 @@
   const $ = function (id) { return document.getElementById(id); };
   const core = window.SlopaterialCore;
   const catalog = window.SLOPATERIAL_CATALOG;
-  if (!core || !catalog || !Array.isArray(catalog.assets) || catalog.schema_version !== 1) {
+  if (!core || !catalog || !window.SlopaterialInkPreview || !Array.isArray(catalog.assets) || catalog.schema_version !== 1) {
     $("load-error").hidden = false;
-    $("load-error").textContent = "The gallery catalog could not load. Keep catalog.js, core.js and app.js beside this page. To rebuild them, run python tools/build_gallery.py from the repository root.";
+    $("load-error").textContent = "The gallery could not load. Keep catalog.js, core.js, ink.js and app.js beside this page. To rebuild catalog data, run python tools/build_gallery.py from the repository root.";
     return;
   }
 
@@ -28,9 +28,18 @@
   let toastTimer;
   let previewRequest = 0;
   let isFitted = true;
+  let fittedScale = null;
   let repeats = 2;
   let companionId = "";
   let importRequest = 0;
+  let bundleControls = null;
+  const inkPreview = window.SlopaterialInkPreview.create({
+    canvas: $("ink-tint"), stage: $("preview-stage"), viewport: $("preview-scroll"), sourceUrl: core.sourceUrl,
+    onError: function () {
+      $("preview-error").textContent = "The ink tint could not render. Choose Source colour to view its original PNG.";
+      $("preview-error").hidden = false;
+    },
+  });
 
   try {
     const stored = localStorage.getItem(storageKey);
@@ -169,6 +178,7 @@
     const size = bytesKnown && selected.length ? " · " + formatBytes(selected.reduce(function (sum, asset) { return sum + asset.source_bytes; }, 0)) + " of PNG sources" : "";
     $("selection-summary").textContent = saved.size + " texture" + (saved.size === 1 ? "" : "s") + size + (storageAvailable ? " · Saved in this browser" : " · Save JSON to keep this selection");
     $("export-selection").disabled = !saved.size;
+    $("export-bundle").disabled = !saved.size || !bundleControls || bundleControls.busy;
     $("clear-selection").disabled = !saved.size;
     $("save-visible").disabled = !results.some(function (asset) { return !saved.has(asset.id); });
     if (activeAsset) {
@@ -305,7 +315,7 @@
   });
   $("export-selection").addEventListener("click", function () {
     downloadJson(core.selectionDocument(saved), "slopaterial-selection.json");
-    announce("Selection JSON saved. Use it with tools/export_bundle.py to collect the source files.");
+    announce("Selection JSON saved. Download PNG ZIP collects its source files.");
   });
   function chooseRecipeFile() {
     const parent = $("detail-dialog").open ? $("detail-dialog") : document.body;
@@ -380,6 +390,8 @@
     isFitted = preview.fit_to_viewport;
     $("background").value = preview.background;
     $("ink-opacity").value = preview.ink_opacity_percent;
+    $("ink-scale").value = preview.ink_scale_percent === undefined ? 100 : preview.ink_scale_percent;
+    setInkColour(preview.ink_color || null);
     $("show-guides").checked = preview.seam_guides;
     updatePreview();
   }
@@ -418,6 +430,16 @@
     $("reencode-note").hidden = !reencoded;
     $("reencode-note").textContent = reencoded ? "This source PNG was losslessly re-encoded during import. Its stored byte checksum above differs from the original container checksum; decoded pixels are preserved. Original SHA-256: " + asset.source_sha256 + (asset.decoded_rgb_sha256 ? ". Decoded RGB SHA-256: " + asset.decoded_rgb_sha256 : "") : "";
     $("pat-note").textContent = asset.pat ? "A byte-exact GIMP PAT can be rebuilt with the collection’s generate_gimp_pat.py tool. Pattern name: " + asset.pat.display_name + "." : "This collection provides PNG sources; there is no original GIMP PAT identity for this texture.";
+    const review = asset.review;
+    $("visual-review").hidden = !review;
+    if (review) {
+      $("review-context").textContent = review.review_date + " · exact stored source · no production approval";
+      $("review-repeat").textContent = review.repeat_caveat;
+      $("review-scale").textContent = review.scale_caveat;
+      $("review-method").textContent = review.method;
+      $("review-limitations").textContent = review.limitations;
+      $("review-source").href = core.sourceUrl(review.source_path);
+    }
     const seam = asset.seam || {};
     $("seam-assessment").textContent = seam.assessment === "periodic-candidate" ? "Periodically generated candidate with numerical edge checks. Inspect the repeat at your working scale; a low ratio alone does not prove visual seamlessness." : "Unverified reference. Its name may contain “seamless”, but tiling has not been accepted. Look for repeated motifs and visible joins.";
     const metrics = [];
@@ -455,19 +477,24 @@
     const scroll = $("preview-scroll");
     const width = Math.max(80, scroll.clientWidth - 44);
     const height = Math.max(80, scroll.clientHeight - 44);
-    const naturalWidth = activeAsset.dimensions[0] * repeats;
-    const naturalHeight = activeAsset.dimensions[1] * repeats;
-    const scale = Math.max(5, Math.min(150, Math.floor(Math.min(width / naturalWidth, height / naturalHeight) * 100)));
-    $("preview-zoom").value = scale;
+    const inkFactor = activeAsset.has_alpha ? Number($("ink-scale").value) / 100 : 1;
+    const naturalWidth = activeAsset.dimensions[0] * repeats * inkFactor;
+    const naturalHeight = activeAsset.dimensions[1] * repeats * inkFactor;
+    // Fit may need less than the manual slider's 5% on small screens when the
+    // primary ink is large. Recipes recompute this automatic fit on reopening.
+    fittedScale = Math.max(0.0001, Math.min(1.5, width / naturalWidth, height / naturalHeight));
+    $("preview-zoom").value = Math.max(5, Math.min(150, Math.floor(fittedScale * 100)));
     applyPreviewScale();
     scroll.scrollTop = 0; scroll.scrollLeft = 0;
   }
 
   function applyPreviewScale() {
     if (!activeAsset) return;
-    const scale = Number($("preview-zoom").value) / 100;
-    const tileWidth = Math.max(1, Math.round(activeAsset.dimensions[0] * scale));
-    const tileHeight = Math.max(1, Math.round(activeAsset.dimensions[1] * scale));
+    const scale = isFitted && fittedScale !== null ? fittedScale : Number($("preview-zoom").value) / 100;
+    const inkFactor = Number($("ink-scale").value) / 100;
+    const primaryScale = scale * (activeAsset.has_alpha ? inkFactor : 1);
+    const tileWidth = Math.max(1, Math.round(activeAsset.dimensions[0] * primaryScale));
+    const tileHeight = Math.max(1, Math.round(activeAsset.dimensions[1] * primaryScale));
     const stage = $("preview-stage");
     stage.style.width = (tileWidth * repeats) + "px";
     stage.style.height = (tileHeight * repeats) + "px";
@@ -478,11 +505,28 @@
     const base = activeAsset.has_alpha ? companion : activeAsset;
     const ink = activeAsset.has_alpha ? activeAsset : companion;
     [[base, $("base-layer")], [ink, $("ink-layer")]].forEach(function (pair) {
-      if (pair[0]) pair[1].style.backgroundSize = Math.max(1, Math.round(pair[0].dimensions[0] * scale)) + "px " + Math.max(1, Math.round(pair[0].dimensions[1] * scale)) + "px";
+      const layerScale = scale * (pair[0] && pair[0].has_alpha ? inkFactor : 1);
+      if (pair[0]) pair[1].style.backgroundSize = Math.max(1, Math.round(pair[0].dimensions[0] * layerScale)) + "px " + Math.max(1, Math.round(pair[0].dimensions[1] * layerScale)) + "px";
     });
+    inkPreview.update({ asset: ink, color: inkColour(),
+      tileWidth: ink ? Math.max(1, Math.round(ink.dimensions[0] * scale * inkFactor)) : 1,
+      tileHeight: ink ? Math.max(1, Math.round(ink.dimensions[1] * scale * inkFactor)) : 1 });
     $("seam-guides").style.backgroundSize = tileWidth + "px " + tileHeight + "px";
-    $("zoom-value").textContent = $("preview-zoom").value + "%";
-    $("preview-caption").textContent = repeats + " × " + repeats + " primary repeat · " + tileWidth + " × " + tileHeight + " CSS px per tile. " + (companion ? "Both layers use the same source-pixel scale; their tile sizes may differ. " : "") + "Use 100% to inspect source pixels. Download keeps the source unchanged.";
+    const displayPercent = Math.round(scale * 1000) / 10;
+    $("zoom-value").textContent = displayPercent + "%" + (isFitted ? " · fit" : "");
+    $("preview-zoom").setAttribute("aria-valuetext", displayPercent + " percent" + (isFitted ? ", fitted to viewport" : ""));
+    $("preview-caption").textContent = repeats + " × " + repeats + " primary repeat · " + tileWidth + " × " + tileHeight + " CSS px per tile. " + (companion ? "Ink size is " + $("ink-scale").value + "% of the material’s source display scale. " : "") + "Use Scale 100% and Ink size 100% to inspect source pixels. Download keeps the source unchanged.";
+  }
+
+  function inkColour() {
+    const mode = $("ink-colour-mode").value;
+    return mode === "source" ? null : mode === "custom" ? $("ink-colour").value.toLowerCase() : mode;
+  }
+
+  function setInkColour(color) {
+    if (!color) $("ink-colour-mode").value = "source";
+    else if (["#ffffff", "#29312e"].includes(color)) $("ink-colour-mode").value = color;
+    else { $("ink-colour-mode").value = "custom"; $("ink-colour").value = color; }
   }
 
   function updatePreview() {
@@ -491,10 +535,11 @@
     const base = activeAsset.has_alpha ? companion : activeAsset;
     const ink = activeAsset.has_alpha ? activeAsset : companion;
     const request = ++previewRequest;
+    $("preview-error").textContent = "Preview could not load. Check that the source PNGs are still beside this gallery.";
     $("preview-error").hidden = true;
     [[base, $("base-layer")], [ink, $("ink-layer")]].forEach(function (pair) {
       const asset = pair[0]; const layer = pair[1];
-      layer.style.backgroundImage = asset ? 'url("' + core.sourceUrl(asset.path) + '")' : "none";
+      layer.style.backgroundImage = asset && !(asset.has_alpha && inkColour()) ? 'url("' + core.sourceUrl(asset.path) + '")' : "none";
       if (asset) {
         const probe = new Image();
         probe.onerror = function () { if (request === previewRequest) $("preview-error").hidden = false; };
@@ -502,6 +547,14 @@
       }
     });
     $("ink-opacity").disabled = !ink;
+    $("ink-scale").disabled = !(ink && base);
+    $("ink-scale-value").textContent = $("ink-scale").value + "%";
+    $("ink-scale").setAttribute("aria-valuetext", $("ink-scale").value + " percent of material scale");
+    $("ink-colour-mode").disabled = !ink;
+    $("ink-colour").disabled = !ink;
+    $("ink-custom-label").hidden = $("ink-colour-mode").value !== "custom";
+    $("ink-colour-value").textContent = $("ink-colour").value;
+    $("reset-ink").disabled = !ink;
     $("ink-layer").style.opacity = Number($("ink-opacity").value) / 100;
     $("ink-opacity-value").textContent = $("ink-opacity").value + "%";
     const background = $("background").value;
@@ -513,6 +566,12 @@
 
   $("companion-layer").addEventListener("change", function () { companionId = this.value; updatePreview(); });
   $("background").addEventListener("change", updatePreview);
+  $("ink-scale").addEventListener("input", updatePreview);
+  $("ink-colour-mode").addEventListener("change", updatePreview);
+  $("ink-colour").addEventListener("input", updatePreview);
+  $("reset-ink").addEventListener("click", function () {
+    $("ink-scale").value = 100; $("ink-opacity").value = 100; setInkColour(null); updatePreview();
+  });
   $("ink-opacity").addEventListener("input", function () {
     $("ink-layer").style.opacity = Number(this.value) / 100;
     $("ink-opacity-value").textContent = this.value + "%";
@@ -536,12 +595,18 @@
     const recipe = core.previewDocument(activeAsset, byId.get(companionId) || null, {
       repeats: repeats, scale_percent: Number($("preview-zoom").value), fit_to_viewport: isFitted,
       background: $("background").value, ink_opacity_percent: Number($("ink-opacity").value), seam_guides: $("show-guides").checked,
+      ink_scale_percent: Number($("ink-scale").value), ink_color: inkColour(),
     });
     downloadJson(recipe, "slopaterial-preview-" + activeAsset.source_id + ".json");
     announce("Preview recipe saved with its source identities and view settings.");
   });
   $("close-detail").addEventListener("click", closeInspector);
-  $("detail-dialog").addEventListener("cancel", function (event) { event.preventDefault(); closeInspector(); });
+  $("detail-dialog").addEventListener("cancel", function (event) {
+    // A file chooser's cancel event also bubbles. Only the dialog's own
+    // cancel request (for example Escape) should close the inspector.
+    if (event.target !== this) return;
+    event.preventDefault(); closeInspector();
+  });
   $("detail-dialog").addEventListener("close", function () {
     if ($("detail-dialog").open) return;
     const lastId = activeAsset && activeAsset.id;
@@ -609,6 +674,12 @@
 
   $("collection-total").textContent = assets.length;
   $("collection-subtitle").textContent = unique("pack").length + " collections. One workbench.";
+  if (window.SlopaterialBundleUI && window.SlopaterialBundle) {
+    bundleControls = window.SlopaterialBundleUI.bind({ catalog: catalog,
+      getSelection: function () { return core.selectionDocument(saved); }, onStateChange: updateSelectionControls });
+  } else {
+    $("bundle-status").textContent = "The ZIP exporter did not load. Keep bundle.js and bundle-ui.js beside this page.";
+  }
   syncControls(); renderResults();
   if (state.asset && byId.has(state.asset)) openAsset(state.asset);
 })();

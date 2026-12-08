@@ -21,9 +21,9 @@ import tempfile
 import zipfile
 
 try:
-    from .catalog import CatalogError, load_catalog, resolve_asset, safe_asset_path, select_assets
+    from .catalog import CatalogError, load_catalog, resolve_asset, safe_asset_path, select_assets, validate_review_document
 except ImportError:
-    from catalog import CatalogError, load_catalog, resolve_asset, safe_asset_path, select_assets
+    from catalog import CatalogError, load_catalog, resolve_asset, safe_asset_path, select_assets, validate_review_document
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,6 +39,7 @@ PREVIEW_FIELDS = {
     "schema_version", "primary_id", "companion_id", "stored_sha256", "repeats",
     "scale_percent", "fit_to_viewport", "background", "ink_opacity_percent", "seam_guides",
 }
+PREVIEW_OPTIONAL_FIELDS = {"ink_scale_percent", "ink_color"}
 
 
 class BundleError(ValueError):
@@ -83,7 +84,7 @@ def schema_v1(value: object, context: str) -> dict:
 def validate_preview(preview: object, asset_ids: list[str], assets: list[dict] | None = None) -> dict:
     """Validate a portable view recipe, optionally binding it to source assets."""
     preview = schema_v1(preview, "Preview")
-    if set(preview) != PREVIEW_FIELDS:
+    if not PREVIEW_FIELDS <= set(preview) or set(preview) - PREVIEW_FIELDS - PREVIEW_OPTIONAL_FIELDS:
         raise BundleError("Preview fields must match the complete version 1 recipe schema")
     if any(not isinstance(identifier, str) or not ASSET_ID_RE.fullmatch(identifier) for identifier in asset_ids):
         raise BundleError("Preview selections require exact namespaced asset IDs")
@@ -97,7 +98,10 @@ def validate_preview(preview: object, asset_ids: list[str], assets: list[dict] |
     if (not isinstance(hashes, dict) or set(hashes) != expected_ids
             or any(not isinstance(value, str) or not SHA256_RE.fullmatch(value) for value in hashes.values())):
         raise BundleError("Preview stored_sha256 must contain exactly the primary and optional companion PNG digests")
-    for field, minimum, maximum in (("repeats", 1, 3), ("scale_percent", 5, 150), ("ink_opacity_percent", 0, 100)):
+    numeric_fields = [("repeats", 1, 3), ("scale_percent", 5, 150), ("ink_opacity_percent", 0, 100)]
+    if "ink_scale_percent" in preview:
+        numeric_fields.append(("ink_scale_percent", 25, 400))
+    for field, minimum, maximum in numeric_fields:
         value = preview[field]
         if type(value) not in (int, float) or not minimum <= value <= maximum or not math.isfinite(value) or value != int(value):
             raise BundleError(f"Preview {field} must be a finite integer from {minimum} to {maximum}")
@@ -105,6 +109,9 @@ def validate_preview(preview: object, asset_ids: list[str], assets: list[dict] |
         raise BundleError("Preview fit_to_viewport and seam_guides must be booleans")
     if not isinstance(preview["background"], str) or preview["background"] not in ("paper", "white", "dark", "checker"):
         raise BundleError("Preview background must be paper, white, dark or checker")
+    colour = preview.get("ink_color")
+    if colour is not None and (not isinstance(colour, str) or re.fullmatch(r"#[0-9a-fA-F]{6}", colour) is None):
+        raise BundleError("Preview ink_color must be null or a six-digit #RRGGBB colour")
     if assets is not None:
         by_id = {asset["id"]: asset for asset in assets}
         for identifier in expected_ids:
@@ -115,7 +122,10 @@ def validate_preview(preview: object, asset_ids: list[str], assets: list[dict] |
             if tuple(modes) not in (("RGB", "RGBA"), ("RGBA", "RGB")):
                 raise BundleError("Preview companions must pair an RGB material with an RGBA ink overlay")
     # Canonical integers make equivalent JSON number spellings deterministic.
-    return {**preview, **{field: int(preview[field]) for field in ("schema_version", "repeats", "scale_percent", "ink_opacity_percent")}}
+    result = {**preview, "schema_version": 1, **{field: int(preview[field]) for field, _, _ in numeric_fields}}
+    if "ink_color" in result and colour is not None:
+        result["ink_color"] = colour.lower()
+    return result
 
 
 def validate_selection_document(value: object) -> dict:
@@ -229,6 +239,15 @@ def collect_provenance_sources(root: Path, assets: list[dict]) -> dict[str, Path
             if digest(source.read_bytes()) != asset.get("generation_metadata_sha256"):
                 raise BundleError(f"Generation metadata SHA-256 mismatch: {asset['id']}")
             notes[f"provenance/{generation_path}"] = source
+        review = asset.get("review")
+        if review is not None:
+            if not isinstance(review, dict) or not isinstance(review.get("source_path"), str):
+                raise BundleError(f"Malformed source-bound review: {asset['id']}")
+            review_path = review["source_path"]
+            source = checked_source(root, review_path)
+            if digest(source.read_bytes()) != review.get("sha256"):
+                raise BundleError(f"Review sidecar SHA-256 mismatch: {asset['id']}")
+            notes[f"provenance/{review_path}"] = source
     return dict(sorted(notes.items()))
 
 
@@ -486,6 +505,7 @@ def verify_bundle(path: Path) -> dict:
                     raise BundleError("Malformed catalog asset")
                 catalog_ids.append(asset["id"])
                 _verify_asset_provenance(archive, by_path, asset, source_catalogs)
+                _verify_asset_review(archive, by_path, asset)
                 record = by_path.get(asset.get("archive_path"))
                 if (not record or record.get("role") != "source_png" or record.get("asset_id") != asset["id"]
                         or record["sha256"] != asset.get("sha256") or asset.get("path") != asset.get("archive_path")
@@ -521,6 +541,36 @@ def verify_bundle(path: Path) -> dict:
                     "preview_preserved": "preview" in selection, "verified": True}
     except (zipfile.BadZipFile, KeyError, TypeError, json.JSONDecodeError, UnicodeError, RuntimeError, NotImplementedError, EOFError) as exc:
         raise BundleError(f"Invalid bundle archive: {exc}") from exc
+
+
+def _verify_asset_review(archive: zipfile.ZipFile, by_path: dict[str, dict], asset: dict) -> None:
+    """Bind optional visual caveats to their exact retained review and PNG."""
+    review = asset.get("review")
+    if review is None:
+        return
+    if not isinstance(review, dict) or not isinstance(review.get("source_path"), str):
+        raise BundleError(f"Malformed source-bound review: {asset['id']}")
+    relative = checked_member(review["source_path"])
+    if PurePosixPath(relative).parent.as_posix() != "reviews" or not relative.endswith(".json"):
+        raise BundleError(f"Review must name a JSON sidecar in reviews/: {asset['id']}")
+    path = f"provenance/{relative}"
+    record = by_path.get(path)
+    if not record or record["role"] != "provenance" or record["sha256"] != review.get("sha256"):
+        raise BundleError(f"Review sidecar is missing or differs from its recorded SHA-256: {asset['id']}")
+    if archive.getinfo(path).file_size > MAX_SELECTION_BYTES:
+        raise BundleError(f"Review sidecar exceeds 1 MiB: {asset['id']}")
+    try:
+        document = validate_review_document(strict_json(archive.read(path), path), path)
+    except CatalogError as exc:
+        raise BundleError(f"Invalid review sidecar: {exc}") from exc
+    matching = next((entry for entry in document["assets"] if entry["asset_id"] == asset["id"]), None)
+    if matching is None or matching["stored_sha256"] != asset.get("sha256"):
+        raise BundleError(f"Review does not identify the selected stored PNG: {asset['id']}")
+    expected = {field: value for field, value in document.items() if field != "assets"}
+    expected.update(matching)
+    expected.update(source_path=relative, sha256=record["sha256"])
+    if review != expected:
+        raise BundleError(f"Catalog review notes differ from their retained sidecar: {asset['id']}")
 
 
 def _verify_asset_provenance(archive: zipfile.ZipFile, by_path: dict[str, dict], asset: dict, sources: dict[str, dict[str, dict]]) -> None:

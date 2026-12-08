@@ -32,7 +32,9 @@
         "fit_to_viewport": {"type": "boolean"},
         "background": {"enum": ["paper", "white", "dark", "checker"]},
         "ink_opacity_percent": {"type": "integer", "minimum": 0, "maximum": 100},
-        "seam_guides": {"type": "boolean"}
+        "seam_guides": {"type": "boolean"},
+        "ink_scale_percent": {"type": "integer", "minimum": 25, "maximum": 400, "default": 100, "description": "Ink-only multiplier of the shared source display scale, expressed as a percentage."},
+        "ink_color": {"anyOf": [{"type": "null"}, {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"}], "default": null, "description": "Null retains source ink RGB; a colour replaces RGB while preserving source alpha in the preview only."}
       }
     }
   },

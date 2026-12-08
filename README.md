@@ -2,7 +2,7 @@
 
 **Material references, surface fills and transparent ink for illustration.**
 
-64 texture sources: **52 opaque surfaces**, **12 transparent ink patterns**, and **five curated working palettes**. Browse the library, inspect repeats, try ink over a material, and collect the original files for your drawing.
+64 texture sources: **52 opaque surfaces**, **12 transparent ink patterns**, and **seven curated working palettes**. Browse the library, inspect repeats, try ink over a material, and collect the original files for your drawing.
 
 ## Open the material browser
 
@@ -15,9 +15,10 @@
 The browser includes:
 
 - Search, material-family and maturity filters, and light-to-dark sorting.
-- Native-pixel zoom, 1×1 / 2×2 / 3×3 repeats, seam guides, and transparent ink over material or paper.
+- Native-pixel zoom, 1×1 / 2×2 / 3×3 repeats, seam guides, and transparent ink over material or paper, with independent ink size and colour.
 - Original PNG downloads, source checksums, generation provenance, and recorded repeat diagnostics.
-- Saved selections that persist in your browser, portable selection JSON, and five reusable [working palettes](collections/README.md).
+- Saved selections that persist in your browser, source-bound preview recipes, and seven reusable [working palettes](collections/README.md).
+- Verified PNG ZIP downloads directly in the browser, including source notes, generation records and applicable visual reviews.
 
 Preview controls change only the display. Source downloads retain the stored PNG bytes. See the [browser guide](gallery/README.md) and [practical material workflow](docs/using-materials.md).
 
@@ -37,7 +38,9 @@ These are **2D colour fills**, not measured normal, roughness, displacement or o
 
 ## Collect a selection or a palette
 
-You can download individual PNGs in the browser without Python. To collect several originals in one verified ZIP, install **Python 3.10 or later** and the optional image-tool dependencies:
+In **Selection**, choose **Download PNG ZIP** to collect several originals without installing Python. When browsing an extracted folder, choose that complete repository folder once through the file picker. The browser reads only the files needed for your export, checks their recorded sizes and SHA-256 values, and builds the archive locally. A hosted gallery reads the matching sources from its own site. See the [browser export guide](docs/browser-bundles.md) for the workflow and limits.
+
+The command-line exporter additionally reconstructs original GIMP PATs and supports scripted selections. For those image tools, install **Python 3.10 or later** and the optional dependencies:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -89,9 +92,11 @@ python mediumqual/material_texture_pack_02/tools/verify_assets.py
 python tools/catalog_reference_pack.py roughref/material_texture_pack_03 --check
 python tools/build_gallery.py --check
 python -m unittest discover -s tests -v
-node --test tests/test_gallery_core.cjs
+node --test tests/test_gallery_core.cjs tests/test_gallery_bundle.cjs
 ```
 
 Validation remains active under `python -O`. CI runs source, catalog, PAT, bundle and gallery checks on Windows and Linux. Its portable artifact is an archive of the exact tested source commit; extract it and open the Windows launcher or `gallery/index.html`.
+
+An optional [native GIMP check](docs/native-gimp.md) loads PNG/PAT patterns and GPL palettes in an installed GIMP 3 using an isolated temporary profile. The dated evidence records exact resource identities and the engine version used; source integrity checks do not require GIMP.
 
 After a deliberate catalog or palette change, run `python tools/build_gallery.py` and commit the regenerated index and derived previews. Original PNGs are never resized by that command. Browser automation is an optional extra described in [the browser guide](gallery/README.md). New reference submissions should follow [the reference-pack workflow](docs/reference-packs.md).

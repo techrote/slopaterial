@@ -1,6 +1,6 @@
 # Find materials from the command line
 
-`tools/catalog.py` searches both texture packs with Python 3.10 or later. Basic
+`tools/catalog.py` searches all texture packs with Python 3.10 or later. Basic
 catalog access uses the Python standard library: it does not require Pillow,
 NumPy, a server, network access or an API key. You can run the script from any
 working directory; it locates the repository from its own location.
@@ -112,6 +112,7 @@ these field groups:
 | PNG | `path` (repository-relative), `source_path` (pack-relative), `dimensions`, `mode`, `has_alpha`, `base_rgb`, `base_rgb_basis` |
 | Provenance | `quality`, `production_approved`, `provenance`, `sha256`, `source_sha256`, `decoded_rgb_sha256`, `transport_note` |
 | Recorded generation | Nullable `generation_metadata_path` (repository-relative), `generation_metadata_sha256`, `prompt_sha256`, `generated_at`, `generator` |
+| Source-bound visual notes | Nullable `review`, with observed repeat/scale caveats, explicit AI-assisted review kind, date/method/limits, stored PNG identity and sidecar path/SHA-256 |
 | Original GIMP pattern | `pat`: null, or `filename`, `display_name`, `sha256`, `rebuild` (repository-relative) |
 | Recorded repeat diagnostics | `seam`: `left_right_mae`, `top_bottom_mae`, `left_right_ratio`, `top_bottom_ratio`, nullable `mean_interior_left_right` and `mean_interior_top_bottom`, `assessment` |
 
@@ -148,6 +149,15 @@ Selection bundles preserve the referenced generation JSON, verify its exact
 checksum, and match each selected source to its recorded prompt, generator and
 date. Basic catalog loading checks metadata structure and containment; it does
 not substitute for the integrity verifier's content checks.
+
+Optional [`reviews/`](../reviews/README.md) sidecars attach observations to exact
+stored source bytes. `load_reviews(root, assets=assets)` exposes the validated
+entries; `load_catalog` and `build_index` attach the corresponding nullable
+`review` to each asset. The loader rejects an unknown ID, stale stored SHA,
+duplicate active assessment, unsafe path or invented production acceptance.
+Review notes leave all source descriptions and maturity labels unchanged.
+Bundles retain and verify the exact review sidecar. The review field is
+descriptive evidence for the stated inspection, not an automatic quality grade.
 
 `load_collections(root, assets=assets)` validates the optional curated palettes
 in [`collections/`](../collections/README.md). Each collection contains exact

@@ -19,10 +19,14 @@ PNG links remain valid.
   **100%** maps each source pixel to one CSS pixel. Browser display scaling can
   still affect physical screen pixels.
 - Pair opaque materials with transparent ink or give an ink pattern a base
-  material. Both layers keep the same source-pixel scale; different source tile
-  dimensions therefore repeat at different intervals. Seam guides follow the
-  primary texture only.
-- Preview backgrounds, scale and ink strength do not change PNG downloads.
+  material. At **Ink size 100%**, both layers share the same source-pixel scale;
+  different source tile dimensions therefore repeat at different intervals.
+  Change **Ink size** from 25% to 400% to adjust linework spacing independently
+  of material grain. Seam guides follow the primary texture only.
+- Choose the source ink colour, white, dark graphite or a custom colour. A tint
+  keeps the source transparency and affects only the preview. **Reset ink**
+  restores its source colour, 100% size and 100% strength.
+- Preview backgrounds, scale, tint and ink strength do not change PNG downloads.
   Downloads link directly to the canonical source file and the inspector shows
   its stored SHA-256, original provenance and any import re-encode exception.
   Some browsers ignore forced downloads for local `file://` links; in that case
@@ -39,10 +43,15 @@ recorded generation prompt and metadata when supplied by that source catalog.
 The original prompt checksum, generator and generation date stay visible; this
 record does not imply that the pixels can be deterministically regenerated.
 
+When a source has an attached **AI-assisted visual review**, its inspector shows
+the dated repeat and scale caveats with a link to the review record. These notes
+are bound to the stored source hash and retain their method and limits; they do
+not promote the source or imply production approval.
+
 ## Preview recipes
 
 In the inspector, **Save preview recipe** keeps the primary texture, companion
-layer, repeats, scale, backdrop, ink strength and seam guides in a small JSON
+layer, repeats, scale, backdrop, ink size, colour, strength and seam guides in a small JSON
 file. **Open recipe** restores those settings and adds the referenced textures
 to your selection. Stored source identities must match the current catalog;
 invalid imports preserve the current preview and selected IDs.
@@ -144,7 +153,8 @@ python tests/browser_gallery.py --browser chromium --browser firefox
 The runner starts an isolated temporary localhost server and new disposable
 browser contexts. Each engine runs the same scenarios over HTTP and directly
 from `file://` with networking disabled from the start: browsing and filters,
-source-scale repeats, mixed-size layers, exact source PNG bytes, selection JSON
+source-scale repeats, mixed-size layers, relative ink scale, visible tint pixels,
+bounded tint canvas memory, exact source PNG bytes, selection JSON
 export/reimport and persistence, keyboard/focus/deep links, curated palettes,
 preview-recipe save/reopen with failure-state preservation, and mobile layout
 with the provenance exception. It never uses a person's open

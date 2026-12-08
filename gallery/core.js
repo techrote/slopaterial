@@ -130,8 +130,10 @@
     if (document.asset_ids.length !== ids.size) throw new Error("Preview recipe selection must not contain duplicate asset IDs.");
     const preview = document.preview;
     const keys = ["schema_version", "primary_id", "companion_id", "stored_sha256", "repeats", "scale_percent", "fit_to_viewport", "background", "ink_opacity_percent", "seam_guides"];
+    const optionalKeys = ["ink_scale_percent", "ink_color"];
     if (!preview || typeof preview !== "object" || Array.isArray(preview) || preview.schema_version !== 1 ||
-      Object.keys(preview).length !== keys.length || keys.some(function (key) { return !Object.prototype.hasOwnProperty.call(preview, key); })) {
+      Object.keys(preview).some(function (key) { return !keys.includes(key) && !optionalKeys.includes(key); }) ||
+      keys.some(function (key) { return !Object.prototype.hasOwnProperty.call(preview, key); })) {
       throw new Error("Preview recipe must use the complete supported preview schema_version 1.");
     }
     const byId = new Map(assets.map(function (asset) { return [asset.id, asset]; }));
@@ -161,9 +163,20 @@
       !["paper", "white", "dark", "checker"].includes(preview.background)) {
       throw new Error("Preview recipe settings must use supported finite scales, repeats, ink strength and backdrop values.");
     }
+    if (Object.prototype.hasOwnProperty.call(preview, "ink_scale_percent") &&
+      (!Number.isInteger(preview.ink_scale_percent) || preview.ink_scale_percent < 25 || preview.ink_scale_percent > 400)) {
+      throw new Error("Preview recipe ink scale must be a finite integer from 25 through 400 percent.");
+    }
+    if (Object.prototype.hasOwnProperty.call(preview, "ink_color") && preview.ink_color !== null &&
+      (typeof preview.ink_color !== "string" || !/^#[0-9a-f]{6}$/i.test(preview.ink_color))) {
+      throw new Error("Preview recipe ink colour must be null for the source colour or a six-digit #RRGGBB value.");
+    }
     // Return fresh objects so the caller cannot later mutate validated input.
     const normalized = {};
     keys.forEach(function (key) { normalized[key] = key === "stored_sha256" ? Object.assign({}, sourceHashes) : preview[key]; });
+    optionalKeys.forEach(function (key) {
+      if (Object.prototype.hasOwnProperty.call(preview, key)) normalized[key] = key === "ink_color" && preview[key] !== null ? preview[key].toLowerCase() : preview[key];
+    });
     return { ids: ids, preview: normalized };
   }
 
@@ -175,7 +188,10 @@
     assets.forEach(function (asset) { hashes[asset.id] = asset.sha256; });
     document.preview = Object.assign({ schema_version: 1, primary_id: primary.id,
       companion_id: companion ? companion.id : null, stored_sha256: hashes }, settings);
-    parseRecipe(document, assets);
+    document.preview = parseRecipe(document, assets).preview;
+    // Default extensions are omitted so original version-1 recipes stay stable.
+    if (document.preview.ink_scale_percent === 100) delete document.preview.ink_scale_percent;
+    if (document.preview.ink_color === null) delete document.preview.ink_color;
     return document;
   }
 

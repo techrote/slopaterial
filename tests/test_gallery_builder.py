@@ -20,6 +20,8 @@ class GalleryBuilderTests(unittest.TestCase):
         (self.root / "gallery/index.html").write_text("<!doctype html><title>Test</title>", encoding="utf-8")
         self.pack = self.root / "roughref/test_pack"
         self.pack.mkdir(parents=True)
+        (self.root / "roughref/readme.md").write_text("# Rough reference stage\n", encoding="utf-8")
+        (self.pack / "README.md").write_text("# Synthetic gallery fixture\n", encoding="utf-8")
         self.rows = []
         for name, mode, size in (("surface", "RGB", (400, 200)), ("ink", "RGBA", (24, 24))):
             source = self.pack / f"{name}.png"
@@ -62,6 +64,21 @@ class GalleryBuilderTests(unittest.TestCase):
         build_gallery(self.root)
         self.assertEqual((self.root / "gallery/catalog.js").read_bytes(), before)
         self.assertTrue(build_gallery(self.root, check=True)["check"])
+
+    def test_browser_bundle_provenance_is_bound_to_exact_source_bytes(self):
+        build_gallery(self.root)
+        entries = self.index()["bundle"]["provenance"]
+        self.assertEqual({entry["path"] for entry in entries}, {
+            "roughref/test_pack/catalog.jsonl", "roughref/test_pack/README.md", "roughref/readme.md"})
+        for entry in entries:
+            data = (self.root / entry["path"]).read_bytes()
+            self.assertEqual(entry["bytes"], len(data))
+            self.assertEqual(entry["sha256"], hashlib.sha256(data).hexdigest())
+            self.assertEqual(entry["archive_path"], "provenance/" + entry["path"])
+            self.assertEqual(entry["packs"], ["test_pack"])
+        (self.pack / "README.md").write_text("# Updated notes\n", encoding="utf-8")
+        with self.assertRaisesRegex(GalleryError, "stale"):
+            build_gallery(self.root, check=True)
 
     def test_source_checksum_failure_is_detected_before_outputs_are_written(self):
         build_gallery(self.root)

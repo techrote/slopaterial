@@ -112,6 +112,9 @@ test("preview setting validation is strict about versions, unknown fields and fi
     ["ink_opacity_percent",NaN], ["ink_opacity_percent",-1], ["ink_opacity_percent",101],
     ["fit_to_viewport","false"], ["seam_guides",1], ["background","url(evil)"],
     ["schema_version",2], ["unknown_setting",1],
+    ["ink_scale_percent",24], ["ink_scale_percent",401], ["ink_scale_percent",NaN],
+    ["ink_scale_percent",50.5], ["ink_scale_percent",true], ["ink_scale_percent","50"],
+    ["ink_color","#fff"], ["ink_color","red"], ["ink_color","#00ff0080"], ["ink_color",42],
   ];
   for (const [key,value] of invalid) {
     const document=core.previewDocument(assets[0],assets[1],previewSettings);
@@ -121,6 +124,19 @@ test("preview setting validation is strict about versions, unknown fields and fi
   const document=core.previewDocument(assets[0],null,previewSettings);
   delete document.preview.seam_guides;
   assert.throws(()=>core.parseRecipe(document,assets),/complete supported/);
+});
+
+test("ink extensions keep old recipes stable and normalize explicit preview settings", () => {
+  const original = core.previewDocument(assets[0], assets[1], previewSettings);
+  const defaults = core.previewDocument(assets[0], assets[1], {...previewSettings, ink_scale_percent: 100, ink_color: null});
+  assert.deepEqual(defaults, original);
+  for (const scale of [25, 50, 100, 400]) {
+    const recipe = core.previewDocument(assets[1], assets[0], {...previewSettings, ink_scale_percent: scale, ink_color: "#F100A2"});
+    assert.equal(recipe.preview.ink_color, "#f100a2");
+    assert.equal(recipe.preview.ink_scale_percent ?? 100, scale);
+    assert.deepEqual(recipe.preview.stored_sha256, {"p2:grid": assets[1].sha256, "p2:brass": assets[0].sha256});
+    assert.deepEqual(core.parseRecipe(JSON.stringify(recipe), assets).preview, recipe.preview);
+  }
 });
 
 test("starter preview recipes are bound to the current embedded source catalog", () => {

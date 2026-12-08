@@ -14,7 +14,7 @@
 
 ## Interactive and machine-readable access
 
-The [offline browser](gallery/README.md) supplies search, repeat inspection, material/ink combinations and portable selections. The [catalog CLI](docs/catalog.md) normalizes all packs with stable namespaced IDs, explicit stage and source identity, and deterministic JSON. [Five working palettes](collections/README.md) supply composition roles and selection files. See the [practical material workflow](docs/using-materials.md) for using these sources in a drawing.
+The [offline browser](gallery/README.md) supplies search, repeat inspection, material/ink combinations, portable preview recipes and verified PNG bundles. The [catalog CLI](docs/catalog.md) normalizes all packs with stable namespaced IDs, explicit stage and source identity, and deterministic JSON. [Seven working palettes](collections/README.md) supply composition roles and selection files. [Source-bound review notes](reviews/README.md) expose observed scale and repeat caveats without changing source maturity. See the [practical material workflow](docs/using-materials.md) for using these sources in a drawing.
 
 ## Filtering and usage
 

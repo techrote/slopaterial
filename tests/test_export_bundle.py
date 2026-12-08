@@ -20,6 +20,7 @@ from export_bundle import (
     BundleError, checked_member, export_bundle, read_selection, read_selection_document,
     validate_preview, verify_bundle,
 )
+from catalog import load_reviews
 
 
 def sha(data):
@@ -119,6 +120,19 @@ class BundleTests(unittest.TestCase):
             stream.write(json.dumps(source_row) + "\n")
         return asset
 
+    def add_review_provenance(self):
+        document = {"schema_version": 1, "review_kind": "ai-assisted-visual", "review_date": "2026-12-08",
+                    "method": "Inspected a native corner repeat.", "limitations": "Only the stated crop was inspected.",
+                    "production_approved": False,
+                    "assets": [{"asset_id": self.asset["id"], "stored_sha256": self.asset["sha256"],
+                                "repeat_caveat": "A repeat boundary needs refinement.",
+                                "scale_caveat": "Fine lines soften when reduced."}]}
+        path = self.root / "reviews/fixture.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps(document), encoding="utf-8")
+        self.asset["review"] = load_reviews(self.root, assets=[self.asset])[0]
+        return path
+
     def recipe(self, companion=None):
         primary = self.asset
         sources = [primary] if companion is None else [companion, primary]
@@ -207,6 +221,34 @@ class BundleTests(unittest.TestCase):
             self.assertIs(type(document["preview"][field]), int)
         self.assertEqual(document["preview"]["ink_opacity_percent"], 0)
 
+    def test_optional_ink_scale_and_colour_survive_without_changing_sources(self):
+        companion = self.add_opaque_companion()
+        recipe = self.recipe(companion)
+        recipe["preview"].update(ink_scale_percent=50.0, ink_color="#A1B2C3")
+        export_bundle(self.root, self.output, [self.asset, companion], selection_metadata=recipe)
+        with zipfile.ZipFile(self.output) as archive:
+            preserved = json.loads(archive.read("selection.json"))["preview"]
+            self.assertEqual(preserved["ink_scale_percent"], 50)
+            self.assertIs(type(preserved["ink_scale_percent"]), int)
+            self.assertEqual(preserved["ink_color"], "#a1b2c3")
+            self.assertEqual(archive.read(self.path), self.raw)
+        self.assertTrue(verify_bundle(self.output)["preview_preserved"])
+
+    def test_ink_extensions_are_bounded_and_legacy_defaults_remain_implicit(self):
+        recipe = self.recipe()
+        parsed = validate_preview(recipe["preview"], recipe["asset_ids"])
+        self.assertNotIn("ink_scale_percent", parsed)
+        self.assertNotIn("ink_color", parsed)
+        for field, bad in (("ink_scale_percent", 24), ("ink_scale_percent", 401), ("ink_scale_percent", True),
+                           ("ink_scale_percent", 50.5), ("ink_color", "#abc"), ("ink_color", "red"),
+                           ("ink_color", 123456), ("ink_color", "#12345g")):
+            preview = {**recipe["preview"], field: bad}
+            with self.subTest(field=field, value=bad), self.assertRaises(BundleError):
+                validate_preview(preview, recipe["asset_ids"])
+        defaults = validate_preview({**recipe["preview"], "ink_scale_percent": 100, "ink_color": None}, recipe["asset_ids"])
+        self.assertEqual(defaults["ink_scale_percent"], 100)
+        self.assertIsNone(defaults["ink_color"])
+
     def test_rehashed_archive_cannot_change_recipe_source_binding(self):
         export_bundle(self.root, self.output, [self.asset], selection_metadata=self.recipe())
         def mutate(members, manifest):
@@ -222,6 +264,46 @@ class BundleTests(unittest.TestCase):
         with zipfile.ZipFile(self.output) as archive:
             self.assertEqual(json.loads(archive.read("selection.json")),
                              {"schema_version": 1, "title": "Legacy notes", "asset_ids": [self.asset["id"]]})
+
+    def test_review_sidecar_and_normalized_observations_survive_export(self):
+        review = self.add_review_provenance()
+        export_bundle(self.root, self.output, [self.asset])
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(archive.read("provenance/reviews/fixture.json"), review.read_bytes())
+            selected = json.loads(archive.read("catalog.json"))["assets"][0]
+            self.assertEqual(selected["review"], self.asset["review"])
+        self.assertTrue(verify_bundle(self.output)["verified"])
+
+    def test_changed_review_blocks_export_before_output_creation(self):
+        review = self.add_review_provenance()
+        review.write_text("Changed review", encoding="utf-8")
+        with self.assertRaisesRegex(BundleError, "Review sidecar SHA-256 mismatch"):
+            export_bundle(self.root, self.output, [self.asset])
+        self.assertFalse(self.output.exists())
+
+    def test_rehashed_sidecar_cannot_silently_change_catalogued_caveats(self):
+        self.add_review_provenance()
+        export_bundle(self.root, self.output, [self.asset])
+        def mutate(members, manifest):
+            path = "provenance/reviews/fixture.json"
+            self.change_json(members, path, lambda obj: obj["assets"][0].update(repeat_caveat="Different observations"))
+            checksum = sha(members[path])
+            self.change_json(members, "catalog.json", lambda obj: obj["assets"][0]["review"].update(sha256=checksum))
+        altered = self.rewrite_bundle(mutate)
+        with self.assertRaisesRegex(BundleError, "notes differ"):
+            verify_bundle(altered)
+
+    def test_review_cannot_be_rebound_to_another_stored_source(self):
+        self.add_review_provenance()
+        export_bundle(self.root, self.output, [self.asset])
+        def mutate(members, manifest):
+            path = "provenance/reviews/fixture.json"
+            self.change_json(members, path, lambda obj: obj["assets"][0].update(stored_sha256="0" * 64))
+            checksum = sha(members[path])
+            self.change_json(members, "catalog.json", lambda obj: obj["assets"][0]["review"].update(sha256=checksum, stored_sha256="0" * 64))
+        altered = self.rewrite_bundle(mutate)
+        with self.assertRaisesRegex(BundleError, "does not identify the selected stored PNG"):
+            verify_bundle(altered)
 
     def test_original_bytes_patterns_and_provenance_survive_export(self):
         result = export_bundle(self.root, self.output, [self.asset], include_pat=True)

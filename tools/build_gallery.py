@@ -21,6 +21,7 @@ from PIL import Image, UnidentifiedImageError
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.catalog import CatalogError, build_index, safe_asset_path
+from tools.export_bundle import BundleError, collect_provenance_sources
 
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +71,20 @@ def _preview_name(asset: dict) -> str:
 def _prepare(root: Path) -> tuple[dict, dict[str, bytes]]:
     index = build_index(root)
     index["gallery"] = {"preview_version": PREVIEW_VERSION, "preview_max_pixels": PREVIEW_SIZE, "source_pixels_modified": False}
+    # The browser cannot read sibling files through fetch() in local-file mode.
+    # Explicit folder selection supplies bytes; this inventory binds every read
+    # to the same provenance documents used by the Python bundle exporter.
+    provenance: dict[str, dict] = {}
+    for pack in index["packs"]:
+        pack_assets = [asset for asset in index["assets"] if asset["pack"] == pack["id"]]
+        for archive_path, source in collect_provenance_sources(root, pack_assets).items():
+            relative = archive_path.removeprefix("provenance/")
+            if relative not in provenance:
+                raw = source.read_bytes()
+                provenance[relative] = {"path": relative, "archive_path": archive_path,
+                                        "sha256": digest(raw), "bytes": len(raw), "packs": []}
+            provenance[relative]["packs"].append(pack["id"])
+    index["bundle"] = {"schema_version": 1, "provenance": [provenance[name] for name in sorted(provenance)]}
     previews: dict[str, bytes] = {}
     for asset in index["assets"]:
         source = safe_asset_path(root, asset["path"])
@@ -153,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     arguments = parser.parse_args(argv)
     try:
         result = build_gallery(arguments.root, check=arguments.check)
-    except (CatalogError, GalleryError, OSError, ValueError) as exc:
+    except (CatalogError, BundleError, GalleryError, OSError, ValueError) as exc:
         parser.exit(2, f"Gallery error: {exc}\n")
     action = "Verified" if arguments.check else "Built"
     print(f"{action} gallery: {result['assets']} textures in {result['packs']} collections; {result['preview_bytes']:,} thumbnail bytes, {result['catalog_bytes']:,} catalog bytes")

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from datetime import date
 import hashlib
 import json
 import math
@@ -25,6 +26,7 @@ from typing import Iterable, Sequence
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1
+MAX_REVIEW_BYTES = 1024 * 1024
 STAGES = ("roughref", "roughref/somewhatrefined", "mediumqual", "heavilyrefined")
 _HEX256 = re.compile(r"[0-9a-f]{64}\Z")
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
@@ -375,12 +377,15 @@ def _read_catalogs(root: Path | str) -> tuple[list[dict], list[dict]]:
 
 def load_catalog(root: Path | str = DEFAULT_ROOT) -> list[dict]:
     """Load and structurally validate all packs without decoding PNGs."""
-    return _read_catalogs(root)[0]
+    assets = _read_catalogs(root)[0]
+    _attach_reviews(root, assets)
+    return assets
 
 
 def build_index(root: Path | str = DEFAULT_ROOT) -> dict:
     """Return the reproducible schema-v1 envelope shared by CLI and gallery."""
     assets, sources = _read_catalogs(root)
+    _attach_reviews(root, assets)
     packs = []
     for source in sources:
         first = next(asset for asset in assets if asset["pack"] == source["pack"])
@@ -395,6 +400,94 @@ def build_index(root: Path | str = DEFAULT_ROOT) -> dict:
         "collections": load_collections(root, assets=assets),
         "assets": assets,
     }
+
+
+def validate_review_document(value: object, context: str = "review") -> dict:
+    """Validate review notes without accepting a quality grade or source change.
+
+    This filesystem-independent validator is also used by the bundle verifier.
+    Asset existence and current stored SHA bindings are checked by load_reviews.
+    """
+    fields = {"schema_version", "review_kind", "review_date", "method", "limitations", "production_approved", "assets"}
+    if not isinstance(value, dict) or set(value) != fields or type(value.get("schema_version")) is not int or value["schema_version"] != 1:
+        _fail("review must contain exactly the version 1 fields", context)
+    if value["review_kind"] != "ai-assisted-visual":
+        _fail("review_kind must explicitly identify an ai-assisted-visual review", context)
+    if value["production_approved"] is not False:
+        _fail("a review cannot grant production approval", context)
+    reviewed_on = _text(value["review_date"], "review_date", context)
+    try:
+        if date.fromisoformat(reviewed_on).isoformat() != reviewed_on:
+            raise ValueError("not a canonical ISO date")
+    except ValueError:
+        _fail("review_date must be a valid YYYY-MM-DD date", context)
+    for field in ("method", "limitations"):
+        _text(value[field], field, context)
+    entries = value["assets"]
+    if not isinstance(entries, list) or not entries:
+        _fail("review assets must be a nonempty list", context)
+    seen = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"asset_id", "stored_sha256", "repeat_caveat", "scale_caveat"}:
+            _fail("review asset entries must contain exact identity, stored SHA and both caveats", context)
+        identifier = _text(entry["asset_id"], "asset_id", context)
+        parts = identifier.split(":")
+        if len(parts) != 2 or any(not _IDENTIFIER.fullmatch(part) for part in parts):
+            _fail("review asset_id must be an exact namespaced ID", context)
+        if identifier.casefold() in seen:
+            _fail("duplicate review asset ID", context)
+        seen.add(identifier.casefold())
+        _digest(entry["stored_sha256"], "stored_sha256", context)
+        for field in ("repeat_caveat", "scale_caveat"):
+            _text(entry[field], field, context)
+    return value
+
+
+def load_reviews(root: Path | str = DEFAULT_ROOT, *, assets: Sequence[dict] | None = None) -> list[dict]:
+    """Read optional source-bound visual notes, with one active review per asset."""
+    root = Path(root).resolve()
+    folder = root / "reviews"
+    if not folder.exists():
+        return []
+    if not folder.is_dir() or not folder.resolve().is_relative_to(root):
+        _fail("reviews must be a directory inside the repository")
+    by_id = {asset["id"]: asset for asset in (_read_catalogs(root)[0] if assets is None else assets)}
+    results, seen, filenames = [], set(), set()
+    candidates = [path for path in folder.iterdir() if path.suffix.casefold() == ".json"]
+    for path in sorted(candidates, key=lambda item: item.name.casefold()):
+        relative = _relative_path(path.relative_to(root).as_posix(), "review path", "review")
+        context = relative.as_posix()
+        if path.suffix != ".json" or not _IDENTIFIER.fullmatch(path.stem) or path.name.casefold() in filenames:
+            _fail("review filenames must be unique portable identifiers", context)
+        filenames.add(path.name.casefold())
+        source = _contained_file(folder, PurePosixPath(path.name), context)
+        try:
+            with source.open("rb") as stream:
+                content = stream.read(MAX_REVIEW_BYTES + 1)
+            if len(content) > MAX_REVIEW_BYTES:
+                _fail("review exceeds the 1 MiB limit", context)
+            document = validate_review_document(_parse_json(content.decode("utf-8"), context), context)
+        except (OSError, UnicodeError) as exc:
+            _fail(f"cannot read review: {exc}", context)
+        shared = {field: value for field, value in document.items() if field != "assets"}
+        checksum = hashlib.sha256(content).hexdigest()
+        for entry in document["assets"]:
+            identifier = entry["asset_id"]
+            if identifier not in by_id:
+                _fail(f"review names an unknown asset: {identifier}", context)
+            if entry["stored_sha256"] != by_id[identifier]["sha256"]:
+                _fail(f"review stored SHA is stale or belongs to another source: {identifier}", context)
+            if identifier in seen:
+                _fail(f"multiple active reviews for {identifier}; supersede the existing record explicitly", context)
+            seen.add(identifier)
+            results.append({**shared, **entry, "source_path": context, "sha256": checksum})
+    return sorted(results, key=lambda review: review["asset_id"])
+
+
+def _attach_reviews(root: Path | str, assets: list[dict]) -> None:
+    reviews = {review["asset_id"]: review for review in load_reviews(root, assets=assets)}
+    for asset in assets:
+        asset["review"] = reviews.get(asset["id"])
 
 
 def load_collections(root: Path | str = DEFAULT_ROOT, *, assets: Sequence[dict] | None = None) -> list[dict]:
@@ -710,7 +803,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     sys.stdout.write(_json(item))
         elif args.command == "validate":
             collections = load_collections(args.root, assets=assets)
-            print(f"PASS: {len(assets)} catalog records and {len(collections)} collections; valid metadata and contained file paths. PNG bytes/pixels not checked.")
+            print(f"PASS: {len(assets)} catalog records, {len(collections)} collections and {sum(asset['review'] is not None for asset in assets)} source-bound reviews; valid metadata and contained file paths. PNG bytes/pixels not checked.")
         elif args.command == "stats":
             print(f"{len(assets)} assets; {sum(asset['has_alpha'] for asset in assets)} transparent overlays; {sum(bool(asset['pat']) for asset in assets)} reconstructible original PAT files")
             for field in ("pack", "stage", "category"):
