@@ -1,0 +1,2378 @@
+{
+  "schema_version": 1,
+  "method": "oklab-euclidean-v1",
+  "references": {
+    "direct_oklab": "https://bottosson.github.io/posts/oklab/",
+    "srgb_and_xyz_reference": "https://www.w3.org/TR/2026/CRD-css-color-4-20261207/#color-conversion-code",
+    "distance": "https://www.w3.org/TR/2026/CRD-css-color-4-20261207/#color-difference-OK"
+  },
+  "calculation": "Frozen independently with Python Decimal at 60-digit precision; no tools.color_match import. Direct vectors and full ranking use the 2021-01-25 author matrices. Secondary vectors use the W3C linear sRGB -> XYZ D65 -> LMS -> OKLab route with its higher-precision matrices.",
+  "coefficients": {
+    "srgb_divisor": 255,
+    "linear_threshold": 0.04045,
+    "linear_divisor": 12.92,
+    "nonlinear_offset": 0.055,
+    "nonlinear_divisor": 1.055,
+    "nonlinear_exponent": 2.4,
+    "linear_srgb_to_lms": [
+      [
+        0.4122214708,
+        0.5363325363,
+        0.0514459929
+      ],
+      [
+        0.2119034982,
+        0.6806995451,
+        0.1073969566
+      ],
+      [
+        0.0883024619,
+        0.2817188376,
+        0.6299787005
+      ]
+    ],
+    "lms_cuberoot_to_oklab": [
+      [
+        0.2104542553,
+        0.793617785,
+        -0.0040720468
+      ],
+      [
+        1.9779984951,
+        -2.428592205,
+        0.4505937099
+      ],
+      [
+        0.0259040371,
+        0.7827717662,
+        -0.808675766
+      ]
+    ],
+    "cube_root_exponent": "1 / 3",
+    "distance": "sqrt(dL*dL + da*da + db*db)",
+    "distance_quantization": "floor(distance * 1000000000 + 0.5) / 1000000000",
+    "tie_break": "ascending exact ASCII namespaced asset ID"
+  },
+  "vector_tolerance": 5e-13,
+  "xyz_reference_tolerance": 2e-07,
+  "vectors": [
+    {
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "oklab": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "xyz_reference_oklab": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "oklab": [
+        0.9999999934735461,
+        8.095307350269844e-11,
+        3.727390760779246e-08
+      ],
+      "xyz_reference_oklab": [
+        1.0000000000000002,
+        -5.690524940826115e-16,
+        1.76320494930427e-17
+      ]
+    },
+    {
+      "rgb": [
+        255,
+        0,
+        0
+      ],
+      "oklab": [
+        0.6279553606145516,
+        0.2248630610659742,
+        0.12584629853073512
+      ],
+      "xyz_reference_oklab": [
+        0.6279553639214313,
+        0.22486306842627407,
+        0.12584627733058493
+      ]
+    },
+    {
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "oklab": [
+        0.8664396115356695,
+        -0.23388757418790787,
+        0.17949847989672996
+      ],
+      "xyz_reference_oklab": [
+        0.8664396175234368,
+        -0.23388758093655782,
+        0.17949844516093758
+      ]
+    },
+    {
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "oklab": [
+        0.4520137183853429,
+        -0.03245698416876377,
+        -0.3115281476783751
+      ],
+      "xyz_reference_oklab": [
+        0.45201371817442365,
+        -0.03245697517079761,
+        -0.31152816567757774
+      ]
+    },
+    {
+      "rgb": [
+        255,
+        255,
+        0
+      ],
+      "oklab": [
+        0.9679827203267873,
+        -0.07136908036816816,
+        0.1985697546517952
+      ],
+      "xyz_reference_oklab": [
+        0.9679827267927991,
+        -0.07136908291823664,
+        0.19856971763168096
+      ]
+    },
+    {
+      "rgb": [
+        0,
+        255,
+        255
+      ],
+      "oklab": [
+        0.9053992300557675,
+        -0.14944393961066058,
+        -0.03939815774426161
+      ],
+      "xyz_reference_oklab": [
+        0.9053992360133607,
+        -0.14944394350822848,
+        -0.03939819215182223
+      ]
+    },
+    {
+      "rgb": [
+        255,
+        0,
+        255
+      ],
+      "oklab": [
+        0.7016738558717923,
+        0.2745662943193289,
+        -0.16915605926294267
+      ],
+      "xyz_reference_oklab": [
+        0.7016738591017413,
+        0.27456630572756274,
+        -0.1691560844613786
+      ]
+    },
+    {
+      "rgb": [
+        128,
+        128,
+        128
+      ],
+      "oklab": [
+        0.5998708017071176,
+        4.8561385419652574e-11,
+        2.235952898537193e-08
+      ],
+      "xyz_reference_oklab": [
+        0.5998708056221468,
+        -3.4135797806662805e-16,
+        1.0576951734161089e-17
+      ]
+    },
+    {
+      "rgb": [
+        10,
+        10,
+        10
+      ],
+      "oklab": [
+        0.14478795444392764,
+        1.1721029994901389e-11,
+        5.3968128718862736e-09
+      ],
+      "xyz_reference_oklab": [
+        0.1447879553888796,
+        -8.23919471271638e-17,
+        2.552908395413183e-18
+      ]
+    },
+    {
+      "rgb": [
+        11,
+        11,
+        11
+      ],
+      "oklab": [
+        0.149577115554618,
+        1.2108727308841659e-11,
+        5.575323621810021e-09
+      ],
+      "xyz_reference_oklab": [
+        0.14957711653082617,
+        -8.511723121955204e-17,
+        2.6373511216981423e-18
+      ]
+    },
+    {
+      "rgb": [
+        1,
+        2,
+        3
+      ],
+      "oklab": [
+        0.08230913712661998,
+        -0.003926063627585213,
+        -0.007010752932764556
+      ],
+      "xyz_reference_oklab": [
+        0.08230913764843992,
+        -0.003926063684542746,
+        -0.007010756004082936
+      ]
+    },
+    {
+      "rgb": [
+        12,
+        128,
+        244
+      ],
+      "oklab": [
+        0.6081704325061206,
+        -0.050571483390619454,
+        -0.18973795667973214
+      ],
+      "xyz_reference_oklab": [
+        0.6081704354846037,
+        -0.050571481649985296,
+        -0.18973797941191042
+      ]
+    },
+    {
+      "rgb": [
+        100,
+        138,
+        106
+      ],
+      "oklab": [
+        0.5958217409994503,
+        -0.05512833278739236,
+        0.03318044067460296
+      ],
+      "xyz_reference_oklab": [
+        0.595821745014004,
+        -0.05512833460500424,
+        0.03318041805268944
+      ]
+    },
+    {
+      "rgb": [
+        190,
+        203,
+        181
+      ],
+      "oklab": [
+        0.8260306693675276,
+        -0.022434214670360688,
+        0.024623270206631027
+      ],
+      "xyz_reference_oklab": [
+        0.8260306748342926,
+        -0.02243421554447119,
+        0.024623239232670676
+      ]
+    },
+    {
+      "rgb": [
+        246,
+        237,
+        217
+      ],
+      "oklab": [
+        0.9478496383261953,
+        0.0016469947245727995,
+        0.02810021053085288
+      ],
+      "xyz_reference_oklab": [
+        0.9478496445564639,
+        0.001646994537271719,
+        0.028100175146227094
+      ]
+    }
+  ],
+  "library": {
+    "snapshot_date": "2026-12-08",
+    "source_catalogs": [
+      {
+        "path": "mediumqual/material_texture_pack_02/catalog.jsonl",
+        "sha256": "4b0d35ccfcf8f8582dc046c0b0696fb023a01619da881d42ac7481fdf1b3aa4a",
+        "pack": "material_texture_pack_02",
+        "count": 46
+      },
+      {
+        "path": "roughref/material_texture_pack_01/catalog.jsonl",
+        "sha256": "d1827dfca6b158e1c3324b999825c5806a8c8298084a6e54f5934bb74174ba3c",
+        "pack": "material_texture_pack_01",
+        "count": 10
+      },
+      {
+        "path": "roughref/material_texture_pack_03/catalog.jsonl",
+        "sha256": "4432f6ba61305d28ed9ba2a11f77c9f82fecd39062f399a948c0049f939cda9c",
+        "pack": "material_texture_pack_03",
+        "count": 8
+      }
+    ],
+    "assets": [
+      {
+        "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+        "base_rgb": [
+          129,
+          132,
+          137
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+        "base_rgb": [
+          196,
+          211,
+          231
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+        "base_rgb": [
+          178,
+          183,
+          189
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+        "base_rgb": [
+          25,
+          25,
+          27
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+        "base_rgb": [
+          248,
+          241,
+          228
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+        "base_rgb": [
+          245,
+          243,
+          235
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+        "base_rgb": [
+          23,
+          23,
+          22
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+        "base_rgb": [
+          208,
+          206,
+          202
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+        "base_rgb": [
+          230,
+          209,
+          175
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+        "base_rgb": [
+          251,
+          237,
+          211
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_02:01_Satin_Brass",
+        "base_rgb": [
+          157,
+          135,
+          101
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:01_Sparse_Microdot",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:02_Dense_Halftone_Dot",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:02_Muted_Copper",
+        "base_rgb": [
+          151,
+          97,
+          77
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:03_45_Degree_Hatch",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:03_Satin_Nickel",
+        "base_rgb": [
+          164,
+          170,
+          168
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:04_45_Degree_Crosshatch",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:04_Dark_Titanium",
+        "base_rgb": [
+          69,
+          76,
+          83
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:05_Champagne_Anodised",
+        "base_rgb": [
+          163,
+          153,
+          132
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:05_Fine_Pinstripe",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:06_Fine_Scanline",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:06_Matte_Zinc",
+        "base_rgb": [
+          135,
+          139,
+          133
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+        "base_rgb": [
+          106,
+          121,
+          132
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:07_Technical_Square_Grid",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:08_Rhombus_Grid",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:08_Soft_Bronze",
+        "base_rgb": [
+          121,
+          95,
+          74
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:09_Offset_Dot_Grid",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:09_Walnut_Bakelite",
+        "base_rgb": [
+          89,
+          64,
+          52
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:10_Irregular_Stipple",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:10_Sage_Enamel",
+        "base_rgb": [
+          110,
+          119,
+          101
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+        "base_rgb": [
+          145,
+          83,
+          78
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:11_Tight_Chevrons",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+        "base_rgb": [
+          79,
+          101,
+          115
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:12_Small_Woven_Check",
+        "base_rgb": null,
+        "base_rgb_basis": null
+      },
+      {
+        "id": "material_texture_pack_02:13_Pearl_Ceramic",
+        "base_rgb": [
+          219,
+          219,
+          210
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:14_Smoke_Acrylic",
+        "base_rgb": [
+          39,
+          49,
+          56
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+        "base_rgb": [
+          211,
+          210,
+          201
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+        "base_rgb": [
+          50,
+          101,
+          106
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:17_Amber_Resin",
+        "base_rgb": [
+          168,
+          111,
+          65
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:18_Graphite_Polymer",
+        "base_rgb": [
+          66,
+          68,
+          70
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:19_Terracotta_Enamel",
+        "base_rgb": [
+          161,
+          110,
+          88
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:20_Olive_Polymer",
+        "base_rgb": [
+          98,
+          99,
+          79
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:21_Graphite_Neoprene",
+        "base_rgb": [
+          31,
+          33,
+          34
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+        "base_rgb": [
+          42,
+          43,
+          45
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+        "base_rgb": [
+          93,
+          100,
+          79
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:24_Slate_Canvas",
+        "base_rgb": [
+          75,
+          88,
+          102
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:25_Natural_Linen",
+        "base_rgb": [
+          191,
+          183,
+          163
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+        "base_rgb": [
+          54,
+          52,
+          49
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:27_Kraft_Board",
+        "base_rgb": [
+          178,
+          145,
+          112
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+        "base_rgb": [
+          173,
+          182,
+          185
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:29_Muted_Fibreboard",
+        "base_rgb": [
+          176,
+          156,
+          116
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:30_Fine_Cork",
+        "base_rgb": [
+          158,
+          132,
+          100
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+        "base_rgb": [
+          200,
+          196,
+          182
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:32_Cool_Microcement",
+        "base_rgb": [
+          136,
+          146,
+          146
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:33_Soft_Limestone",
+        "base_rgb": [
+          191,
+          184,
+          166
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_02:34_Graphite_Mineral",
+        "base_rgb": [
+          76,
+          77,
+          80
+        ],
+        "base_rgb_basis": "authored"
+      },
+      {
+        "id": "material_texture_pack_03:celadon_crazed_ceramic",
+        "base_rgb": [
+          190,
+          203,
+          181
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_03:charcoal_carbon_twill",
+        "base_rgb": [
+          37,
+          38,
+          43
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+        "base_rgb": [
+          246,
+          237,
+          217
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_03:muted_verdigris_copper",
+        "base_rgb": [
+          100,
+          138,
+          106
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_03:oxidized_blue_steel",
+        "base_rgb": [
+          55,
+          57,
+          56
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_03:russet_pebbled_leather",
+        "base_rgb": [
+          140,
+          67,
+          44
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_03:walnut_phenolic_fibre",
+        "base_rgb": [
+          66,
+          27,
+          8
+        ],
+        "base_rgb_basis": "approximate"
+      },
+      {
+        "id": "material_texture_pack_03:warm_grey_pressed_felt",
+        "base_rgb": [
+          148,
+          137,
+          125
+        ],
+        "base_rgb_basis": "approximate"
+      }
+    ],
+    "rankings": [
+      {
+        "target": "#648a6a",
+        "matches": [
+          {
+            "id": "material_texture_pack_03:muted_verdigris_copper",
+            "distance_oklab": 0.0
+          },
+          {
+            "id": "material_texture_pack_02:10_Sage_Enamel",
+            "distance_oklab": 0.054983109
+          },
+          {
+            "id": "material_texture_pack_02:06_Matte_Zinc",
+            "distance_oklab": 0.065359845
+          },
+          {
+            "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+            "distance_oklab": 0.069873361
+          },
+          {
+            "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+            "distance_oklab": 0.074744819
+          },
+          {
+            "id": "material_texture_pack_03:warm_grey_pressed_felt",
+            "distance_oklab": 0.075684093
+          },
+          {
+            "id": "material_texture_pack_02:01_Satin_Brass",
+            "distance_oklab": 0.079497696
+          },
+          {
+            "id": "material_texture_pack_02:32_Cool_Microcement",
+            "distance_oklab": 0.080053026
+          },
+          {
+            "id": "material_texture_pack_02:30_Fine_Cork",
+            "distance_oklab": 0.081662182
+          },
+          {
+            "id": "material_texture_pack_02:05_Champagne_Anodised",
+            "distance_oklab": 0.106796176
+          },
+          {
+            "id": "material_texture_pack_02:19_Terracotta_Enamel",
+            "distance_oklab": 0.109459114
+          },
+          {
+            "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+            "distance_oklab": 0.111430697
+          },
+          {
+            "id": "material_texture_pack_02:20_Olive_Polymer",
+            "distance_oklab": 0.112304147
+          },
+          {
+            "id": "material_texture_pack_02:17_Amber_Resin",
+            "distance_oklab": 0.11549923
+          },
+          {
+            "id": "material_texture_pack_02:27_Kraft_Board",
+            "distance_oklab": 0.117049799
+          },
+          {
+            "id": "material_texture_pack_02:08_Soft_Bronze",
+            "distance_oklab": 0.119194254
+          },
+          {
+            "id": "material_texture_pack_02:29_Muted_Fibreboard",
+            "distance_oklab": 0.12381577
+          },
+          {
+            "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+            "distance_oklab": 0.124345784
+          },
+          {
+            "id": "material_texture_pack_02:02_Muted_Copper",
+            "distance_oklab": 0.124742936
+          },
+          {
+            "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+            "distance_oklab": 0.134341641
+          },
+          {
+            "id": "material_texture_pack_02:03_Satin_Nickel",
+            "distance_oklab": 0.148471909
+          },
+          {
+            "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+            "distance_oklab": 0.154844231
+          },
+          {
+            "id": "material_texture_pack_02:24_Slate_Canvas",
+            "distance_oklab": 0.160009304
+          },
+          {
+            "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+            "distance_oklab": 0.184830024
+          },
+          {
+            "id": "material_texture_pack_02:34_Graphite_Mineral",
+            "distance_oklab": 0.187891528
+          },
+          {
+            "id": "material_texture_pack_03:russet_pebbled_leather",
+            "distance_oklab": 0.188639446
+          },
+          {
+            "id": "material_texture_pack_02:25_Natural_Linen",
+            "distance_oklab": 0.193007871
+          },
+          {
+            "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+            "distance_oklab": 0.193619951
+          },
+          {
+            "id": "material_texture_pack_02:04_Dark_Titanium",
+            "distance_oklab": 0.195346835
+          },
+          {
+            "id": "material_texture_pack_02:33_Soft_Limestone",
+            "distance_oklab": 0.195722045
+          },
+          {
+            "id": "material_texture_pack_02:09_Walnut_Bakelite",
+            "distance_oklab": 0.216542164
+          },
+          {
+            "id": "material_texture_pack_02:18_Graphite_Polymer",
+            "distance_oklab": 0.22020278
+          },
+          {
+            "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+            "distance_oklab": 0.230601906
+          },
+          {
+            "id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "distance_oklab": 0.232676344
+          },
+          {
+            "id": "material_texture_pack_03:oxidized_blue_steel",
+            "distance_oklab": 0.260842302
+          },
+          {
+            "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+            "distance_oklab": 0.263443603
+          },
+          {
+            "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+            "distance_oklab": 0.272203911
+          },
+          {
+            "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+            "distance_oklab": 0.276986369
+          },
+          {
+            "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+            "distance_oklab": 0.277602592
+          },
+          {
+            "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+            "distance_oklab": 0.281476061
+          },
+          {
+            "id": "material_texture_pack_02:14_Smoke_Acrylic",
+            "distance_oklab": 0.296681282
+          },
+          {
+            "id": "material_texture_pack_02:13_Pearl_Ceramic",
+            "distance_oklab": 0.298393389
+          },
+          {
+            "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+            "distance_oklab": 0.314024743
+          },
+          {
+            "id": "material_texture_pack_03:charcoal_carbon_twill",
+            "distance_oklab": 0.333705868
+          },
+          {
+            "id": "material_texture_pack_03:walnut_phenolic_fibre",
+            "distance_oklab": 0.336194259
+          },
+          {
+            "id": "material_texture_pack_02:21_Graphite_Neoprene",
+            "distance_oklab": 0.35553479
+          },
+          {
+            "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+            "distance_oklab": 0.356613078
+          },
+          {
+            "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+            "distance_oklab": 0.359613691
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+            "distance_oklab": 0.36903279
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+            "distance_oklab": 0.372313482
+          },
+          {
+            "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+            "distance_oklab": 0.387433968
+          },
+          {
+            "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+            "distance_oklab": 0.39662363
+          }
+        ]
+      },
+      {
+        "target": "#becbb5",
+        "matches": [
+          {
+            "id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "distance_oklab": 0.0
+          },
+          {
+            "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+            "distance_oklab": 0.022650617
+          },
+          {
+            "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+            "distance_oklab": 0.039331463
+          },
+          {
+            "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+            "distance_oklab": 0.043064951
+          },
+          {
+            "id": "material_texture_pack_02:33_Soft_Limestone",
+            "distance_oklab": 0.048371268
+          },
+          {
+            "id": "material_texture_pack_02:25_Natural_Linen",
+            "distance_oklab": 0.051175584
+          },
+          {
+            "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+            "distance_oklab": 0.059276379
+          },
+          {
+            "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+            "distance_oklab": 0.062722705
+          },
+          {
+            "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+            "distance_oklab": 0.065761676
+          },
+          {
+            "id": "material_texture_pack_02:13_Pearl_Ceramic",
+            "distance_oklab": 0.066957573
+          },
+          {
+            "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+            "distance_oklab": 0.067812867
+          },
+          {
+            "id": "material_texture_pack_02:03_Satin_Nickel",
+            "distance_oklab": 0.097620888
+          },
+          {
+            "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+            "distance_oklab": 0.124225017
+          },
+          {
+            "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+            "distance_oklab": 0.127899136
+          },
+          {
+            "id": "material_texture_pack_02:29_Muted_Fibreboard",
+            "distance_oklab": 0.133432936
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+            "distance_oklab": 0.136431319
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+            "distance_oklab": 0.139815837
+          },
+          {
+            "id": "material_texture_pack_02:05_Champagne_Anodised",
+            "distance_oklab": 0.142674181
+          },
+          {
+            "id": "material_texture_pack_02:27_Kraft_Board",
+            "distance_oklab": 0.157486144
+          },
+          {
+            "id": "material_texture_pack_02:32_Cool_Microcement",
+            "distance_oklab": 0.176815435
+          },
+          {
+            "id": "material_texture_pack_03:warm_grey_pressed_felt",
+            "distance_oklab": 0.192130218
+          },
+          {
+            "id": "material_texture_pack_02:06_Matte_Zinc",
+            "distance_oklab": 0.195853453
+          },
+          {
+            "id": "material_texture_pack_02:01_Satin_Brass",
+            "distance_oklab": 0.196254176
+          },
+          {
+            "id": "material_texture_pack_02:30_Fine_Cork",
+            "distance_oklab": 0.202514005
+          },
+          {
+            "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+            "distance_oklab": 0.217141675
+          },
+          {
+            "id": "material_texture_pack_03:muted_verdigris_copper",
+            "distance_oklab": 0.232676344
+          },
+          {
+            "id": "material_texture_pack_02:17_Amber_Resin",
+            "distance_oklab": 0.251221146
+          },
+          {
+            "id": "material_texture_pack_02:19_Terracotta_Enamel",
+            "distance_oklab": 0.25296747
+          },
+          {
+            "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+            "distance_oklab": 0.262653501
+          },
+          {
+            "id": "material_texture_pack_02:10_Sage_Enamel",
+            "distance_oklab": 0.2697979
+          },
+          {
+            "id": "material_texture_pack_02:02_Muted_Copper",
+            "distance_oklab": 0.292116371
+          },
+          {
+            "id": "material_texture_pack_02:08_Soft_Bronze",
+            "distance_oklab": 0.323594704
+          },
+          {
+            "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+            "distance_oklab": 0.32822875
+          },
+          {
+            "id": "material_texture_pack_02:20_Olive_Polymer",
+            "distance_oklab": 0.333372377
+          },
+          {
+            "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+            "distance_oklab": 0.335226541
+          },
+          {
+            "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+            "distance_oklab": 0.336117535
+          },
+          {
+            "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+            "distance_oklab": 0.356677226
+          },
+          {
+            "id": "material_texture_pack_03:russet_pebbled_leather",
+            "distance_oklab": 0.372053179
+          },
+          {
+            "id": "material_texture_pack_02:24_Slate_Canvas",
+            "distance_oklab": 0.375191569
+          },
+          {
+            "id": "material_texture_pack_02:34_Graphite_Mineral",
+            "distance_oklab": 0.407379404
+          },
+          {
+            "id": "material_texture_pack_02:04_Dark_Titanium",
+            "distance_oklab": 0.415347881
+          },
+          {
+            "id": "material_texture_pack_02:09_Walnut_Bakelite",
+            "distance_oklab": 0.433214952
+          },
+          {
+            "id": "material_texture_pack_02:18_Graphite_Polymer",
+            "distance_oklab": 0.441970418
+          },
+          {
+            "id": "material_texture_pack_03:oxidized_blue_steel",
+            "distance_oklab": 0.484728891
+          },
+          {
+            "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+            "distance_oklab": 0.500932668
+          },
+          {
+            "id": "material_texture_pack_02:14_Smoke_Acrylic",
+            "distance_oklab": 0.520981747
+          },
+          {
+            "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+            "distance_oklab": 0.538401958
+          },
+          {
+            "id": "material_texture_pack_03:walnut_phenolic_fibre",
+            "distance_oklab": 0.554830601
+          },
+          {
+            "id": "material_texture_pack_03:charcoal_carbon_twill",
+            "distance_oklab": 0.557920153
+          },
+          {
+            "id": "material_texture_pack_02:21_Graphite_Neoprene",
+            "distance_oklab": 0.580958158
+          },
+          {
+            "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+            "distance_oklab": 0.612871348
+          },
+          {
+            "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+            "distance_oklab": 0.622611171
+          }
+        ]
+      },
+      {
+        "target": "#f6edd9",
+        "matches": [
+          {
+            "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+            "distance_oklab": 0.0
+          },
+          {
+            "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+            "distance_oklab": 0.009798598
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+            "distance_oklab": 0.015461193
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+            "distance_oklab": 0.0234946
+          },
+          {
+            "id": "material_texture_pack_02:13_Pearl_Ceramic",
+            "distance_oklab": 0.061404279
+          },
+          {
+            "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+            "distance_oklab": 0.081818944
+          },
+          {
+            "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+            "distance_oklab": 0.08739545
+          },
+          {
+            "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+            "distance_oklab": 0.098530218
+          },
+          {
+            "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+            "distance_oklab": 0.105029309
+          },
+          {
+            "id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "distance_oklab": 0.124225017
+          },
+          {
+            "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+            "distance_oklab": 0.128519053
+          },
+          {
+            "id": "material_texture_pack_02:33_Soft_Limestone",
+            "distance_oklab": 0.164482395
+          },
+          {
+            "id": "material_texture_pack_02:25_Natural_Linen",
+            "distance_oklab": 0.167298344
+          },
+          {
+            "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+            "distance_oklab": 0.174771293
+          },
+          {
+            "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+            "distance_oklab": 0.181471788
+          },
+          {
+            "id": "material_texture_pack_02:03_Satin_Nickel",
+            "distance_oklab": 0.217176144
+          },
+          {
+            "id": "material_texture_pack_02:29_Muted_Fibreboard",
+            "distance_oklab": 0.249507206
+          },
+          {
+            "id": "material_texture_pack_02:05_Champagne_Anodised",
+            "distance_oklab": 0.262140174
+          },
+          {
+            "id": "material_texture_pack_02:27_Kraft_Board",
+            "distance_oklab": 0.271340679
+          },
+          {
+            "id": "material_texture_pack_02:32_Cool_Microcement",
+            "distance_oklab": 0.297978041
+          },
+          {
+            "id": "material_texture_pack_03:warm_grey_pressed_felt",
+            "distance_oklab": 0.311694184
+          },
+          {
+            "id": "material_texture_pack_02:01_Satin_Brass",
+            "distance_oklab": 0.314188906
+          },
+          {
+            "id": "material_texture_pack_02:06_Matte_Zinc",
+            "distance_oklab": 0.317093871
+          },
+          {
+            "id": "material_texture_pack_02:30_Fine_Cork",
+            "distance_oklab": 0.319820776
+          },
+          {
+            "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+            "distance_oklab": 0.337397656
+          },
+          {
+            "id": "material_texture_pack_03:muted_verdigris_copper",
+            "distance_oklab": 0.356613078
+          },
+          {
+            "id": "material_texture_pack_02:17_Amber_Resin",
+            "distance_oklab": 0.362828838
+          },
+          {
+            "id": "material_texture_pack_02:19_Terracotta_Enamel",
+            "distance_oklab": 0.36627711
+          },
+          {
+            "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+            "distance_oklab": 0.383686773
+          },
+          {
+            "id": "material_texture_pack_02:10_Sage_Enamel",
+            "distance_oklab": 0.39213038
+          },
+          {
+            "id": "material_texture_pack_02:02_Muted_Copper",
+            "distance_oklab": 0.405985726
+          },
+          {
+            "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+            "distance_oklab": 0.441165319
+          },
+          {
+            "id": "material_texture_pack_02:08_Soft_Bronze",
+            "distance_oklab": 0.442515382
+          },
+          {
+            "id": "material_texture_pack_02:20_Olive_Polymer",
+            "distance_oklab": 0.455107372
+          },
+          {
+            "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+            "distance_oklab": 0.457422578
+          },
+          {
+            "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+            "distance_oklab": 0.457676857
+          },
+          {
+            "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+            "distance_oklab": 0.47979253
+          },
+          {
+            "id": "material_texture_pack_03:russet_pebbled_leather",
+            "distance_oklab": 0.484603283
+          },
+          {
+            "id": "material_texture_pack_02:24_Slate_Canvas",
+            "distance_oklab": 0.496420699
+          },
+          {
+            "id": "material_texture_pack_02:34_Graphite_Mineral",
+            "distance_oklab": 0.528532294
+          },
+          {
+            "id": "material_texture_pack_02:04_Dark_Titanium",
+            "distance_oklab": 0.536725715
+          },
+          {
+            "id": "material_texture_pack_02:09_Walnut_Bakelite",
+            "distance_oklab": 0.552720969
+          },
+          {
+            "id": "material_texture_pack_02:18_Graphite_Polymer",
+            "distance_oklab": 0.563295041
+          },
+          {
+            "id": "material_texture_pack_03:oxidized_blue_steel",
+            "distance_oklab": 0.606210615
+          },
+          {
+            "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+            "distance_oklab": 0.622239136
+          },
+          {
+            "id": "material_texture_pack_02:14_Smoke_Acrylic",
+            "distance_oklab": 0.642672861
+          },
+          {
+            "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+            "distance_oklab": 0.659791706
+          },
+          {
+            "id": "material_texture_pack_03:walnut_phenolic_fibre",
+            "distance_oklab": 0.673566256
+          },
+          {
+            "id": "material_texture_pack_03:charcoal_carbon_twill",
+            "distance_oklab": 0.679240145
+          },
+          {
+            "id": "material_texture_pack_02:21_Graphite_Neoprene",
+            "distance_oklab": 0.702472571
+          },
+          {
+            "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+            "distance_oklab": 0.734273053
+          },
+          {
+            "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+            "distance_oklab": 0.744095205
+          }
+        ]
+      },
+      {
+        "target": "#373938",
+        "matches": [
+          {
+            "id": "material_texture_pack_03:oxidized_blue_steel",
+            "distance_oklab": 0.0
+          },
+          {
+            "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+            "distance_oklab": 0.017543377
+          },
+          {
+            "id": "material_texture_pack_02:14_Smoke_Acrylic",
+            "distance_oklab": 0.039788032
+          },
+          {
+            "id": "material_texture_pack_02:18_Graphite_Polymer",
+            "distance_oklab": 0.043504555
+          },
+          {
+            "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+            "distance_oklab": 0.053712911
+          },
+          {
+            "id": "material_texture_pack_02:09_Walnut_Bakelite",
+            "distance_oklab": 0.067913431
+          },
+          {
+            "id": "material_texture_pack_02:04_Dark_Titanium",
+            "distance_oklab": 0.072073343
+          },
+          {
+            "id": "material_texture_pack_03:charcoal_carbon_twill",
+            "distance_oklab": 0.073455048
+          },
+          {
+            "id": "material_texture_pack_02:34_Graphite_Mineral",
+            "distance_oklab": 0.078385777
+          },
+          {
+            "id": "material_texture_pack_03:walnut_phenolic_fibre",
+            "distance_oklab": 0.095465575
+          },
+          {
+            "id": "material_texture_pack_02:21_Graphite_Neoprene",
+            "distance_oklab": 0.096275773
+          },
+          {
+            "id": "material_texture_pack_02:24_Slate_Canvas",
+            "distance_oklab": 0.115756643
+          },
+          {
+            "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+            "distance_oklab": 0.128154145
+          },
+          {
+            "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+            "distance_oklab": 0.138078335
+          },
+          {
+            "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+            "distance_oklab": 0.141503875
+          },
+          {
+            "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+            "distance_oklab": 0.15182196
+          },
+          {
+            "id": "material_texture_pack_02:20_Olive_Polymer",
+            "distance_oklab": 0.153382361
+          },
+          {
+            "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+            "distance_oklab": 0.155644388
+          },
+          {
+            "id": "material_texture_pack_03:russet_pebbled_leather",
+            "distance_oklab": 0.168274192
+          },
+          {
+            "id": "material_texture_pack_02:08_Soft_Bronze",
+            "distance_oklab": 0.170441239
+          },
+          {
+            "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+            "distance_oklab": 0.191261782
+          },
+          {
+            "id": "material_texture_pack_02:10_Sage_Enamel",
+            "distance_oklab": 0.215652766
+          },
+          {
+            "id": "material_texture_pack_02:02_Muted_Copper",
+            "distance_oklab": 0.218879841
+          },
+          {
+            "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+            "distance_oklab": 0.226620748
+          },
+          {
+            "id": "material_texture_pack_02:19_Terracotta_Enamel",
+            "distance_oklab": 0.254781096
+          },
+          {
+            "id": "material_texture_pack_03:muted_verdigris_copper",
+            "distance_oklab": 0.260842302
+          },
+          {
+            "id": "material_texture_pack_02:17_Amber_Resin",
+            "distance_oklab": 0.267770267
+          },
+          {
+            "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+            "distance_oklab": 0.270311893
+          },
+          {
+            "id": "material_texture_pack_02:06_Matte_Zinc",
+            "distance_oklab": 0.289396137
+          },
+          {
+            "id": "material_texture_pack_02:30_Fine_Cork",
+            "distance_oklab": 0.292369751
+          },
+          {
+            "id": "material_texture_pack_03:warm_grey_pressed_felt",
+            "distance_oklab": 0.294890592
+          },
+          {
+            "id": "material_texture_pack_02:01_Satin_Brass",
+            "distance_oklab": 0.297622995
+          },
+          {
+            "id": "material_texture_pack_02:32_Cool_Microcement",
+            "distance_oklab": 0.309673654
+          },
+          {
+            "id": "material_texture_pack_02:27_Kraft_Board",
+            "distance_oklab": 0.342131499
+          },
+          {
+            "id": "material_texture_pack_02:05_Champagne_Anodised",
+            "distance_oklab": 0.34491704
+          },
+          {
+            "id": "material_texture_pack_02:29_Muted_Fibreboard",
+            "distance_oklab": 0.362928414
+          },
+          {
+            "id": "material_texture_pack_02:03_Satin_Nickel",
+            "distance_oklab": 0.390343543
+          },
+          {
+            "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+            "distance_oklab": 0.427922788
+          },
+          {
+            "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+            "distance_oklab": 0.43514581
+          },
+          {
+            "id": "material_texture_pack_02:25_Natural_Linen",
+            "distance_oklab": 0.439209152
+          },
+          {
+            "id": "material_texture_pack_02:33_Soft_Limestone",
+            "distance_oklab": 0.441850002
+          },
+          {
+            "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+            "distance_oklab": 0.477744201
+          },
+          {
+            "id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "distance_oklab": 0.484728891
+          },
+          {
+            "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+            "distance_oklab": 0.509629143
+          },
+          {
+            "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+            "distance_oklab": 0.51989135
+          },
+          {
+            "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+            "distance_oklab": 0.520451373
+          },
+          {
+            "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+            "distance_oklab": 0.529536544
+          },
+          {
+            "id": "material_texture_pack_02:13_Pearl_Ceramic",
+            "distance_oklab": 0.54675448
+          },
+          {
+            "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+            "distance_oklab": 0.606210615
+          },
+          {
+            "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+            "distance_oklab": 0.609287068
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+            "distance_oklab": 0.618083286
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+            "distance_oklab": 0.621305155
+          }
+        ]
+      },
+      {
+        "target": "#ff0000",
+        "matches": [
+          {
+            "id": "material_texture_pack_02:17_Amber_Resin",
+            "distance_oklab": 0.184106682
+          },
+          {
+            "id": "material_texture_pack_02:19_Terracotta_Enamel",
+            "distance_oklab": 0.19267592
+          },
+          {
+            "id": "material_texture_pack_02:02_Muted_Copper",
+            "distance_oklab": 0.200294604
+          },
+          {
+            "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+            "distance_oklab": 0.208762464
+          },
+          {
+            "id": "material_texture_pack_02:27_Kraft_Board",
+            "distance_oklab": 0.218554122
+          },
+          {
+            "id": "material_texture_pack_03:russet_pebbled_leather",
+            "distance_oklab": 0.219544699
+          },
+          {
+            "id": "material_texture_pack_02:30_Fine_Cork",
+            "distance_oklab": 0.220612905
+          },
+          {
+            "id": "material_texture_pack_02:01_Satin_Brass",
+            "distance_oklab": 0.225786531
+          },
+          {
+            "id": "material_texture_pack_02:29_Muted_Fibreboard",
+            "distance_oklab": 0.240036546
+          },
+          {
+            "id": "material_texture_pack_03:warm_grey_pressed_felt",
+            "distance_oklab": 0.241553719
+          },
+          {
+            "id": "material_texture_pack_02:05_Champagne_Anodised",
+            "distance_oklab": 0.248221108
+          },
+          {
+            "id": "material_texture_pack_02:08_Soft_Bronze",
+            "distance_oklab": 0.250925133
+          },
+          {
+            "id": "material_texture_pack_02:06_Matte_Zinc",
+            "distance_oklab": 0.260581749
+          },
+          {
+            "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+            "distance_oklab": 0.263403491
+          },
+          {
+            "id": "material_texture_pack_02:32_Cool_Microcement",
+            "distance_oklab": 0.270091541
+          },
+          {
+            "id": "material_texture_pack_02:10_Sage_Enamel",
+            "distance_oklab": 0.273791669
+          },
+          {
+            "id": "material_texture_pack_02:03_Satin_Nickel",
+            "distance_oklab": 0.283750611
+          },
+          {
+            "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+            "distance_oklab": 0.285650772
+          },
+          {
+            "id": "material_texture_pack_02:25_Natural_Linen",
+            "distance_oklab": 0.287995423
+          },
+          {
+            "id": "material_texture_pack_02:20_Olive_Polymer",
+            "distance_oklab": 0.288094826
+          },
+          {
+            "id": "material_texture_pack_02:33_Soft_Limestone",
+            "distance_oklab": 0.290714432
+          },
+          {
+            "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+            "distance_oklab": 0.295533672
+          },
+          {
+            "id": "material_texture_pack_03:muted_verdigris_copper",
+            "distance_oklab": 0.296672734
+          },
+          {
+            "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+            "distance_oklab": 0.303775331
+          },
+          {
+            "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+            "distance_oklab": 0.304319661
+          },
+          {
+            "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+            "distance_oklab": 0.314884734
+          },
+          {
+            "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+            "distance_oklab": 0.318419175
+          },
+          {
+            "id": "material_texture_pack_02:09_Walnut_Bakelite",
+            "distance_oklab": 0.319625543
+          },
+          {
+            "id": "material_texture_pack_02:24_Slate_Canvas",
+            "distance_oklab": 0.328914035
+          },
+          {
+            "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+            "distance_oklab": 0.332605098
+          },
+          {
+            "id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "distance_oklab": 0.332619711
+          },
+          {
+            "id": "material_texture_pack_02:34_Graphite_Mineral",
+            "distance_oklab": 0.33279776
+          },
+          {
+            "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+            "distance_oklab": 0.338874389
+          },
+          {
+            "id": "material_texture_pack_02:04_Dark_Titanium",
+            "distance_oklab": 0.344750617
+          },
+          {
+            "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+            "distance_oklab": 0.345573379
+          },
+          {
+            "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+            "distance_oklab": 0.348740641
+          },
+          {
+            "id": "material_texture_pack_02:18_Graphite_Polymer",
+            "distance_oklab": 0.356299001
+          },
+          {
+            "id": "material_texture_pack_02:13_Pearl_Ceramic",
+            "distance_oklab": 0.365084706
+          },
+          {
+            "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+            "distance_oklab": 0.365433527
+          },
+          {
+            "id": "material_texture_pack_03:oxidized_blue_steel",
+            "distance_oklab": 0.386287088
+          },
+          {
+            "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+            "distance_oklab": 0.39446465
+          },
+          {
+            "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+            "distance_oklab": 0.400512535
+          },
+          {
+            "id": "material_texture_pack_03:walnut_phenolic_fibre",
+            "distance_oklab": 0.401573247
+          },
+          {
+            "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+            "distance_oklab": 0.402134379
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+            "distance_oklab": 0.413933466
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+            "distance_oklab": 0.420512317
+          },
+          {
+            "id": "material_texture_pack_02:14_Smoke_Acrylic",
+            "distance_oklab": 0.42219818
+          },
+          {
+            "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+            "distance_oklab": 0.427272859
+          },
+          {
+            "id": "material_texture_pack_03:charcoal_carbon_twill",
+            "distance_oklab": 0.44353105
+          },
+          {
+            "id": "material_texture_pack_02:21_Graphite_Neoprene",
+            "distance_oklab": 0.462571012
+          },
+          {
+            "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+            "distance_oklab": 0.487862074
+          },
+          {
+            "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+            "distance_oklab": 0.495717341
+          }
+        ]
+      },
+      {
+        "target": "#000000",
+        "matches": [
+          {
+            "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+            "distance_oklab": 0.20422951
+          },
+          {
+            "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+            "distance_oklab": 0.214302175
+          },
+          {
+            "id": "material_texture_pack_02:21_Graphite_Neoprene",
+            "distance_oklab": 0.246087871
+          },
+          {
+            "id": "material_texture_pack_03:charcoal_carbon_twill",
+            "distance_oklab": 0.269800938
+          },
+          {
+            "id": "material_texture_pack_03:walnut_phenolic_fibre",
+            "distance_oklab": 0.284196132
+          },
+          {
+            "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+            "distance_oklab": 0.288862873
+          },
+          {
+            "id": "material_texture_pack_02:14_Smoke_Acrylic",
+            "distance_oklab": 0.307351124
+          },
+          {
+            "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+            "distance_oklab": 0.326064125
+          },
+          {
+            "id": "material_texture_pack_03:oxidized_blue_steel",
+            "distance_oklab": 0.342286172
+          },
+          {
+            "id": "material_texture_pack_02:18_Graphite_Polymer",
+            "distance_oklab": 0.385503513
+          },
+          {
+            "id": "material_texture_pack_02:09_Walnut_Bakelite",
+            "distance_oklab": 0.397780937
+          },
+          {
+            "id": "material_texture_pack_02:04_Dark_Titanium",
+            "distance_oklab": 0.413073626
+          },
+          {
+            "id": "material_texture_pack_02:34_Graphite_Mineral",
+            "distance_oklab": 0.420394753
+          },
+          {
+            "id": "material_texture_pack_02:24_Slate_Canvas",
+            "distance_oklab": 0.455439352
+          },
+          {
+            "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+            "distance_oklab": 0.476783419
+          },
+          {
+            "id": "material_texture_pack_03:russet_pebbled_leather",
+            "distance_oklab": 0.483296461
+          },
+          {
+            "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+            "distance_oklab": 0.491995006
+          },
+          {
+            "id": "material_texture_pack_02:20_Olive_Polymer",
+            "distance_oklab": 0.493854191
+          },
+          {
+            "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+            "distance_oklab": 0.495421962
+          },
+          {
+            "id": "material_texture_pack_02:08_Soft_Bronze",
+            "distance_oklab": 0.508137715
+          },
+          {
+            "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+            "distance_oklab": 0.519793516
+          },
+          {
+            "id": "material_texture_pack_02:02_Muted_Copper",
+            "distance_oklab": 0.551843082
+          },
+          {
+            "id": "material_texture_pack_02:10_Sage_Enamel",
+            "distance_oklab": 0.557036179
+          },
+          {
+            "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+            "distance_oklab": 0.568151055
+          },
+          {
+            "id": "material_texture_pack_02:19_Terracotta_Enamel",
+            "distance_oklab": 0.590369287
+          },
+          {
+            "id": "material_texture_pack_03:muted_verdigris_copper",
+            "distance_oklab": 0.599285927
+          },
+          {
+            "id": "material_texture_pack_02:17_Amber_Resin",
+            "distance_oklab": 0.599776131
+          },
+          {
+            "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+            "distance_oklab": 0.612481767
+          },
+          {
+            "id": "material_texture_pack_02:06_Matte_Zinc",
+            "distance_oklab": 0.631652271
+          },
+          {
+            "id": "material_texture_pack_02:30_Fine_Cork",
+            "distance_oklab": 0.631748906
+          },
+          {
+            "id": "material_texture_pack_03:warm_grey_pressed_felt",
+            "distance_oklab": 0.636681102
+          },
+          {
+            "id": "material_texture_pack_02:01_Satin_Brass",
+            "distance_oklab": 0.637192447
+          },
+          {
+            "id": "material_texture_pack_02:32_Cool_Microcement",
+            "distance_oklab": 0.651916199
+          },
+          {
+            "id": "material_texture_pack_02:27_Kraft_Board",
+            "distance_oklab": 0.681577315
+          },
+          {
+            "id": "material_texture_pack_02:05_Champagne_Anodised",
+            "distance_oklab": 0.686486039
+          },
+          {
+            "id": "material_texture_pack_02:29_Muted_Fibreboard",
+            "distance_oklab": 0.702875185
+          },
+          {
+            "id": "material_texture_pack_02:03_Satin_Nickel",
+            "distance_oklab": 0.732628777
+          },
+          {
+            "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+            "distance_oklab": 0.770166914
+          },
+          {
+            "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+            "distance_oklab": 0.777354853
+          },
+          {
+            "id": "material_texture_pack_02:25_Natural_Linen",
+            "distance_oklab": 0.781097918
+          },
+          {
+            "id": "material_texture_pack_02:33_Soft_Limestone",
+            "distance_oklab": 0.783819417
+          },
+          {
+            "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+            "distance_oklab": 0.819877245
+          },
+          {
+            "id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "distance_oklab": 0.826702042
+          },
+          {
+            "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+            "distance_oklab": 0.85188233
+          },
+          {
+            "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+            "distance_oklab": 0.862128832
+          },
+          {
+            "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+            "distance_oklab": 0.862313525
+          },
+          {
+            "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+            "distance_oklab": 0.870862542
+          },
+          {
+            "id": "material_texture_pack_02:13_Pearl_Ceramic",
+            "distance_oklab": 0.889001747
+          },
+          {
+            "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+            "distance_oklab": 0.94826751
+          },
+          {
+            "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+            "distance_oklab": 0.951164644
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+            "distance_oklab": 0.960257883
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+            "distance_oklab": 0.963553737
+          }
+        ]
+      },
+      {
+        "target": "#ffffff",
+        "matches": [
+          {
+            "id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+            "distance_oklab": 0.038074211
+          },
+          {
+            "id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+            "distance_oklab": 0.044127252
+          },
+          {
+            "id": "material_texture_pack_03:ivory_recycled_rag_paper",
+            "distance_oklab": 0.059262061
+          },
+          {
+            "id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+            "distance_oklab": 0.062082547
+          },
+          {
+            "id": "material_texture_pack_02:13_Pearl_Ceramic",
+            "distance_oklab": 0.111741793
+          },
+          {
+            "id": "material_texture_pack_02:15_Milk_Polycarbonate",
+            "distance_oklab": 0.138504216
+          },
+          {
+            "id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+            "distance_oklab": 0.140176781
+          },
+          {
+            "id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+            "distance_oklab": 0.141993825
+          },
+          {
+            "id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+            "distance_oklab": 0.148256247
+          },
+          {
+            "id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "distance_oklab": 0.177129679
+          },
+          {
+            "id": "material_texture_pack_02:31_Offwhite_Gypsum",
+            "distance_oklab": 0.181434812
+          },
+          {
+            "id": "material_texture_pack_02:33_Soft_Limestone",
+            "distance_oklab": 0.218183142
+          },
+          {
+            "id": "material_texture_pack_02:25_Natural_Linen",
+            "distance_oklab": 0.221358589
+          },
+          {
+            "id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+            "distance_oklab": 0.222945306
+          },
+          {
+            "id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+            "distance_oklab": 0.230172248
+          },
+          {
+            "id": "material_texture_pack_02:03_Satin_Nickel",
+            "distance_oklab": 0.267509578
+          },
+          {
+            "id": "material_texture_pack_02:29_Muted_Fibreboard",
+            "distance_oklab": 0.305533145
+          },
+          {
+            "id": "material_texture_pack_02:05_Champagne_Anodised",
+            "distance_oklab": 0.315888633
+          },
+          {
+            "id": "material_texture_pack_02:27_Kraft_Board",
+            "distance_oklab": 0.326832822
+          },
+          {
+            "id": "material_texture_pack_02:32_Cool_Microcement",
+            "distance_oklab": 0.348380704
+          },
+          {
+            "id": "material_texture_pack_03:warm_grey_pressed_felt",
+            "distance_oklab": 0.364363365
+          },
+          {
+            "id": "material_texture_pack_02:06_Matte_Zinc",
+            "distance_oklab": 0.368561747
+          },
+          {
+            "id": "material_texture_pack_02:01_Satin_Brass",
+            "distance_oklab": 0.369239396
+          },
+          {
+            "id": "material_texture_pack_02:30_Fine_Cork",
+            "distance_oklab": 0.374763629
+          },
+          {
+            "id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+            "distance_oklab": 0.387664121
+          },
+          {
+            "id": "material_texture_pack_03:muted_verdigris_copper",
+            "distance_oklab": 0.4092678
+          },
+          {
+            "id": "material_texture_pack_02:17_Amber_Resin",
+            "distance_oklab": 0.418797791
+          },
+          {
+            "id": "material_texture_pack_02:19_Terracotta_Enamel",
+            "distance_oklab": 0.42057161
+          },
+          {
+            "id": "material_texture_pack_02:07_Blue_Grey_Steel",
+            "distance_oklab": 0.433086391
+          },
+          {
+            "id": "material_texture_pack_02:10_Sage_Enamel",
+            "distance_oklab": 0.444690471
+          },
+          {
+            "id": "material_texture_pack_02:02_Muted_Copper",
+            "distance_oklab": 0.460060473
+          },
+          {
+            "id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+            "distance_oklab": 0.494133168
+          },
+          {
+            "id": "material_texture_pack_02:08_Soft_Bronze",
+            "distance_oklab": 0.496158785
+          },
+          {
+            "id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+            "distance_oklab": 0.506977627
+          },
+          {
+            "id": "material_texture_pack_02:20_Olive_Polymer",
+            "distance_oklab": 0.508023082
+          },
+          {
+            "id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+            "distance_oklab": 0.510249973
+          },
+          {
+            "id": "material_texture_pack_02:16_Deep_Teal_Resin",
+            "distance_oklab": 0.529314548
+          },
+          {
+            "id": "material_texture_pack_03:russet_pebbled_leather",
+            "distance_oklab": 0.538869822
+          },
+          {
+            "id": "material_texture_pack_02:24_Slate_Canvas",
+            "distance_oklab": 0.546158177
+          },
+          {
+            "id": "material_texture_pack_02:34_Graphite_Mineral",
+            "distance_oklab": 0.579658767
+          },
+          {
+            "id": "material_texture_pack_02:04_Dark_Titanium",
+            "distance_oklab": 0.587379921
+          },
+          {
+            "id": "material_texture_pack_02:09_Walnut_Bakelite",
+            "distance_oklab": 0.605599902
+          },
+          {
+            "id": "material_texture_pack_02:18_Graphite_Polymer",
+            "distance_oklab": 0.614535764
+          },
+          {
+            "id": "material_texture_pack_03:oxidized_blue_steel",
+            "distance_oklab": 0.657737009
+          },
+          {
+            "id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+            "distance_oklab": 0.674015869
+          },
+          {
+            "id": "material_texture_pack_02:14_Smoke_Acrylic",
+            "distance_oklab": 0.693464026
+          },
+          {
+            "id": "material_texture_pack_02:22_Charcoal_Vinyl",
+            "distance_oklab": 0.711174117
+          },
+          {
+            "id": "material_texture_pack_03:walnut_phenolic_fibre",
+            "distance_oklab": 0.726961382
+          },
+          {
+            "id": "material_texture_pack_03:charcoal_carbon_twill",
+            "distance_oklab": 0.730420721
+          },
+          {
+            "id": "material_texture_pack_02:21_Graphite_Neoprene",
+            "distance_oklab": 0.753945857
+          },
+          {
+            "id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+            "distance_oklab": 0.785742554
+          },
+          {
+            "id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+            "distance_oklab": 0.795782181
+          }
+        ]
+      }
+    ]
+  }
+}

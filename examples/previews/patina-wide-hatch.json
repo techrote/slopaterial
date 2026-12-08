@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "asset_ids": [
+    "material_texture_pack_03:muted_verdigris_copper",
+    "material_texture_pack_02:03_45_Degree_Hatch"
+  ],
+  "title": "Patina wide hatch",
+  "description": "Widely spaced dark green hatching over copper patina, keeping both weathering and technical marks visible.",
+  "notes": "Use the patina in a bounded panel. Its broad clouds remain recognisable in a large repeat; the hatch does not repair those motifs.",
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_03:muted_verdigris_copper",
+    "companion_id": "material_texture_pack_02:03_45_Degree_Hatch",
+    "stored_sha256": {
+      "material_texture_pack_03:muted_verdigris_copper": "6fad924cd5f0e8c2cc4a2fc5acad9997de14bf786a465f3f4f573205343437fe",
+      "material_texture_pack_02:03_45_Degree_Hatch": "182ea864e4e2ffb296450ab27ad20d288c0647968dc1178baebcb5a0e0775995"
+    },
+    "repeats": 2,
+    "scale_percent": 40,
+    "fit_to_viewport": true,
+    "background": "paper",
+    "ink_opacity_percent": 30,
+    "seam_guides": false,
+    "ink_scale_percent": 200,
+    "ink_color": "#203b37"
+  }
+}

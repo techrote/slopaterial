@@ -11,6 +11,27 @@ colour, a replacement for texture grain, or evidence of production acceptance.
 The exporter labels authored and approximate values separately and preserves
 every source image and maturity stage.
 
+## Ready-made palette files
+
+The offline gallery includes these `.gpl` downloads. Keep the full extracted
+repository when browsing; each file contains the same source comments, roles,
+ordered RGB values and selection digest as the command-line export.
+
+| Working palette | Colour swatches | Ink sources omitted |
+| --- | ---: | ---: |
+| [Amber signal](../gallery/palettes/amber-signal.gpl) | 5 | 1 |
+| [Celadon workbench](../gallery/palettes/celadon-workbench.gpl) | 5 | 1 |
+| [Cool instrument panel](../gallery/palettes/cool-instrument-panel.gpl) | 5 | 1 |
+| [Olive field equipment](../gallery/palettes/olive-field-equipment.gpl) | 5 | 1 |
+| [Patinated instrument](../gallery/palettes/patinated-instrument.gpl) | 5 | 1 |
+| [Technical drawing](../gallery/palettes/technical-drawing.gpl) | 2 | 4 |
+| [Warm workstation](../gallery/palettes/warm-workstation.gpl) | 5 | 1 |
+
+The gallery builder verifies the source PNG identities before creating these
+files. `python tools/build_gallery.py --check` compares the downloadable GPL
+bytes with the current collection and catalog values. Downloading a GPL reads
+that prepared colour file; it does not read or modify the original PNGs.
+
 ## Export a working collection
 
 From the repository root:

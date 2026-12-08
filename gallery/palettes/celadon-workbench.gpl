@@ -1,0 +1,44 @@
+GIMP Palette
+Name: Celadon workbench
+Columns: 0
+#
+# Slopaterial illustration colours; source images and maturity are unchanged.
+# Catalogued base colours are approximations, not measured material colours.
+# Authored and approximate base values are labeled separately.
+# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.
+# Transparency is unsupported. Assets without a base colour are skipped.
+# Format: https://developer.gimp.org/core/standards/gpl/
+# Selection SHA-256: c114ee5c0b0a94209c4078dbbd7af0d04c38c5af107e54f858763d581397bb58
+#
+# Asset: material_texture_pack_03:celadon_crazed_ceramic
+# Source: roughref/material_texture_pack_03/source_png/celadon_crazed_ceramic.png
+# Stored PNG SHA-256: b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3
+# Stage: roughref; colour basis: approximate
+190 203 181	Pale panel colour — Celadon crazed ceramic (approximate base)
+#
+# Asset: material_texture_pack_03:oxidized_blue_steel
+# Source: roughref/material_texture_pack_03/source_png/oxidized_blue_steel.png
+# Stored PNG SHA-256: 0a36aa48353a29733bcbf62f16b44b3bb452a5b2d5f29bf88023ceed071e9182
+# Stage: roughref; colour basis: approximate
+ 55  57  56	Dark structure — Oxidized blue steel (approximate base)
+#
+# Asset: material_texture_pack_03:warm_grey_pressed_felt
+# Source: roughref/material_texture_pack_03/source_png/warm_grey_pressed_felt.png
+# Stored PNG SHA-256: 5e334cfbd2c729d61cfa71b19ed730c6bc3b463cf32d7540be506ce26947a5da
+# Stage: roughref; colour basis: approximate
+148 137 125	Soft liner — Warm grey pressed felt (approximate base)
+#
+# Asset: material_texture_pack_02:01_Satin_Brass
+# Source: mediumqual/material_texture_pack_02/materials/metals/metals__01_Satin_Brass.png
+# Stored PNG SHA-256: e0bf0ef84a63a18635cd82388264b1d81549d45d4e1ed46ea7efebbf56194311
+# Stage: mediumqual; colour basis: authored
+157 135 101	Warm metal trim — Satin Brass (authored base)
+#
+# Asset: material_texture_pack_03:ivory_recycled_rag_paper
+# Source: roughref/material_texture_pack_03/source_png/ivory_recycled_rag_paper.png
+# Stored PNG SHA-256: 218fa945382d32c9442dac3d583bbbe782ff386b9b95dd531c33c3b0e72afaea
+# Stage: roughref; colour basis: approximate
+246 237 217	Drawing ground — Ivory recycled rag paper (approximate base)
+#
+# Selected assets omitted because no base colour is catalogued:
+# material_texture_pack_02:07_Technical_Square_Grid

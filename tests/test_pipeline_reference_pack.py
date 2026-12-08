@@ -127,6 +127,41 @@ class ReferencePackTests(unittest.TestCase):
         with self.assertRaisesRegex(ReferencePackError, "Duplicate JSON"):
             build_reference_catalog(self.root, self.pack_path)
 
+    def test_nonstandard_generation_numbers_never_replace_a_valid_catalog(self):
+        catalog_reference_pack(self.root, self.pack_path)
+        output = self.pack / "catalog.jsonl"
+        before = output.read_bytes()
+        original = deepcopy(self.metadata)
+        for number in (float("nan"), float("inf"), float("-inf")):
+            for nested in (False, True):
+                self.metadata = deepcopy(original)
+                if nested:
+                    self.metadata["assets"][0]["future_metadata"] = {"samples": [number]}
+                else:
+                    self.metadata["future_metadata"] = number
+                self.write_metadata()
+                with self.subTest(number=number, nested=nested), self.assertRaisesRegex(ReferencePackError, "Non-standard JSON number"):
+                    catalog_reference_pack(self.root, self.pack_path, replace=True)
+                self.assertEqual(output.read_bytes(), before)
+                self.assertEqual(self.source.read_bytes(), self.original)
+
+    def test_source_verifier_rejects_nonstandard_generation_numbers_after_rehashing(self):
+        row = build_reference_catalog(self.root, self.pack_path)[0]
+        asset = {
+            **row, "id": "material_texture_pack_03:" + row["id"], "source_id": row["id"],
+            "path": self.pack_path + "/" + row["path"], "source_sha256": row["sha256"],
+            "generation_metadata_path": self.pack_path + "/metadata/generation.json",
+        }
+        original = deepcopy(self.metadata)
+        for number in (float("nan"), float("inf"), float("-inf")):
+            self.metadata = deepcopy(original)
+            self.metadata["future_metadata"] = {"samples": [number]}
+            self.write_metadata()
+            asset["generation_metadata_sha256"] = hashlib.sha256(self.metadata_path.read_bytes()).hexdigest()
+            with self.subTest(number=number), self.assertRaisesRegex(IntegrityError, "Non-standard JSON number"):
+                verify_asset(self.root, asset)
+            self.assertEqual(self.source.read_bytes(), self.original)
+
     def test_maturity_promotion_original_rewrite_and_traversal_are_rejected(self):
         paths = (
             "mediumqual/material_texture_pack_03", "heavilyrefined/material_texture_pack_03",

@@ -18,6 +18,8 @@ The [offline browser](gallery/README.md) supplies search, repeat inspection, mat
 
 ## Filtering and usage
 
+When a query includes a target hex colour, use the [colour-matching workflow](docs/color-matching.md) to rank existing authored or approximate `base_rgb` values after the ordinary text and category filters. The distance is a retrieval aid, not a surface measurement or quality score. Ink records without a base colour are excluded only while a colour target is active.
+
 Choose a tile by composition intent, material family, colour, contrast and grain frequency. For GIMP, place material PNGs below separate black line drawings, use opaque black masks with white-painted reveals, and keep transparent graphic patterns above base fill layers. Object volume/shadow should be a separate layer. `catalog.jsonl` entries can be read directly by search/RAG tools; per-category `RAG.md` provides human-readable retrieval context.
 
 **Provenance:** Packs 01 and 02 were produced in user-directed Techrote IO line-art/material sessions, 2026-11-07; Pack 01 includes independently generated images; Pack 02 is algorithmically generated from established aesthetic direction. Pack 03 was generated through the built-in image tool during the 2026-12-08 library improvement session, with exact prompts recorded beside the sources. None is a measured PBR library. No licensing terms are created by these imports.

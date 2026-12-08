@@ -149,7 +149,8 @@ test("starter preview recipes are bound to the current embedded source catalog",
   for (const name of recipes) {
     const recipe = JSON.parse(fs.readFileSync(path.join(folder,name),"utf8"));
     const parsed = core.parseRecipe(recipe,realAssets);
-    assert.equal(parsed.ids.size,2,name);
-    assert.ok(parsed.preview.companion_id,name);
+    const used = [parsed.preview.primary_id, parsed.preview.companion_id].filter(Boolean);
+    assert.deepEqual(Array.from(parsed.ids).sort(), used.sort(), name);
+    assert.deepEqual(Object.keys(parsed.preview.stored_sha256).sort(), used, name);
   }
 });

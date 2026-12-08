@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "title": "Technical grid over checkerboard",
+  "asset_ids": [
+    "material_texture_pack_02:07_Technical_Square_Grid"
+  ],
+  "production_approved": false,
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_02:07_Technical_Square_Grid",
+    "companion_id": null,
+    "stored_sha256": {
+      "material_texture_pack_02:07_Technical_Square_Grid": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4"
+    },
+    "repeats": 3,
+    "scale_percent": 20,
+    "fit_to_viewport": false,
+    "background": "checker",
+    "ink_opacity_percent": 73,
+    "seam_guides": true,
+    "ink_scale_percent": 50,
+    "ink_color": null
+  }
+}

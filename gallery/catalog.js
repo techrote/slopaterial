@@ -4633,6 +4633,13 @@ window.SLOPATERIAL_CATALOG = {
         "material_texture_pack_02:02_Dense_Halftone_Dot"
       ],
       "description": "Amber and teal colour accents against dark acrylic and titanium, with pale ceramic and a dense halftone option.",
+      "gpl": {
+        "bytes": 2394,
+        "path": "palettes/amber-signal.gpl",
+        "sha256": "66ced5e016112dbb8c059d0e94deef9b0b3a8d1c06c202bcb9d1fdaa3571f518",
+        "skipped_count": 1,
+        "swatch_count": 5
+      },
       "id": "amber-signal",
       "notes": [
         "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
@@ -4686,6 +4693,13 @@ window.SLOPATERIAL_CATALOG = {
         "material_texture_pack_02:07_Technical_Square_Grid"
       ],
       "description": "Pale sage ceramic with charcoal steel, warm felt and restrained brass, set against ivory rag paper and a construction grid.",
+      "gpl": {
+        "bytes": 2404,
+        "path": "palettes/celadon-workbench.gpl",
+        "sha256": "fff9a444aae872705d304d252394db49c6af9e5171df5197248b99eefb87bc60",
+        "skipped_count": 1,
+        "swatch_count": 5
+      },
       "id": "celadon-workbench",
       "notes": [
         "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
@@ -4739,6 +4753,13 @@ window.SLOPATERIAL_CATALOG = {
         "material_texture_pack_02:06_Fine_Scanline"
       ],
       "description": "Blue-grey metal and cadet-blue panels with pale trim, slate fabric and restrained scanline ink.",
+      "gpl": {
+        "bytes": 2394,
+        "path": "palettes/cool-instrument-panel.gpl",
+        "sha256": "f01d83a7c7bb4929a96dc785d4aff73c261f68578a50d269a6280d63c82b417a",
+        "skipped_count": 1,
+        "swatch_count": 5
+      },
       "id": "cool-instrument-panel",
       "notes": [
         "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
@@ -4792,6 +4813,13 @@ window.SLOPATERIAL_CATALOG = {
         "material_texture_pack_02:03_45_Degree_Hatch"
       ],
       "description": "Olive polymer, sage paint and woven greens with dark fibre, cork and optional section hatching.",
+      "gpl": {
+        "bytes": 2377,
+        "path": "palettes/olive-field-equipment.gpl",
+        "sha256": "7a04bcb9ab6a6632cdbbccf6da368c0e21af991ecd60a76aa76d83c40e88bc24",
+        "skipped_count": 1,
+        "swatch_count": 5
+      },
       "id": "olive-field-equipment",
       "notes": [
         "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
@@ -4845,6 +4873,13 @@ window.SLOPATERIAL_CATALOG = {
         "material_texture_pack_02:09_Offset_Dot_Grid"
       ],
       "description": "Green copper patina, deep brown phenolic and russet grip accents balanced by cool nickel trim, pale label plates and optional offset dots.",
+      "gpl": {
+        "bytes": 2431,
+        "path": "palettes/patinated-instrument.gpl",
+        "sha256": "a2756ea62058968a9813d6b0fbe8a41c857f8afcd251309c095abbe59f458a9e",
+        "skipped_count": 1,
+        "swatch_count": 5
+      },
       "id": "patinated-instrument",
       "notes": [
         "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
@@ -4898,6 +4933,13 @@ window.SLOPATERIAL_CATALOG = {
         "material_texture_pack_02:04_45_Degree_Crosshatch"
       ],
       "description": "Two paper directions and four independent ink patterns for schematic fills, section marks and construction grids.",
+      "gpl": {
+        "bytes": 1584,
+        "path": "palettes/technical-drawing.gpl",
+        "sha256": "d56250d2edb7201606ba47d0fb4a8ad537e8ca9a7951232d1072ba3fcde882ad",
+        "skipped_count": 4,
+        "swatch_count": 2
+      },
       "id": "technical-drawing",
       "notes": [
         "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
@@ -4952,6 +4994,13 @@ window.SLOPATERIAL_CATALOG = {
         "material_texture_pack_02:01_Sparse_Microdot"
       ],
       "description": "A warm beige shell, brown controls and muted brass accents, grounded by dark rubber and ivory paper.",
+      "gpl": {
+        "bytes": 2445,
+        "path": "palettes/warm-workstation.gpl",
+        "sha256": "f38315ff458a7c47eaf08d8631988e5ccaabe34fcc4abc05974ecd7639339c5d",
+        "skipped_count": 1,
+        "swatch_count": 5
+      },
       "id": "warm-workstation",
       "notes": [
         "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",

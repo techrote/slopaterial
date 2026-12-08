@@ -17,7 +17,7 @@ Pass an executable explicitly when GIMP is outside `PATH`:
 python tools/verify_gimp.py --gimp /path/to/gimp-console-3.0 --json
 ```
 
-The command discovers `gimp-console`, `gimp-console-3.0`, `gimp-3.0`, or `gimp`
+The command discovers `gimp-console-3.0`, `gimp-3.0`, `gimp-console`, or `gimp`
 in that order. GIMP 2 is rejected with a clear error. Some GIMP distributions
 omit Python plug-ins; a successful process exit without a complete native
 batch response is an error. `--timeout 180` sets the native batch deadline in
@@ -66,10 +66,16 @@ all resource comparisons must pass; a reassuring log message alone is never
 accepted as proof.
 
 On 2026-12-08, the complete 64-source library passed this command in installed
-**GIMP 3.0.4** on Linux: 64 PNG patterns, 46 historical PAT patterns, and five
-GPL palettes with 22 ordered swatches. All full native pixel buffers matched.
-The [dated JSON evidence](verification/gimp-3.0.4-20261208.json) records the
-exact source hashes, expected and observed values, and native diagnostics.
+**GIMP 3.0.4** on Linux: 64 PNG patterns, 46 historical PAT patterns, and seven
+GPL palettes with 32 ordered swatches. All full native pixel buffers matched.
+The [complete dated evidence](verification/gimp-3.0.4-expanded-palettes-20261208.json)
+records source hashes, expected and observed values, and native diagnostics.
+
+The [earlier same-day report](verification/gimp-3.0.4-20261208.json) records
+five palettes and 22 swatches, before the two workshop collections were
+added. In that historical report, `source_sha256` names the stored PNG bytes.
+New reports use `stored_png_sha256` and `original_source_sha256` separately,
+so the pale-concrete lossless container re-encode stays explicit.
 That headless installation emitted Script-Fu/display and shutdown diagnostics;
 the Python resource probe completed and the GIMP process exited successfully.
 This is evidence for that engine and collection, rather than a claim about

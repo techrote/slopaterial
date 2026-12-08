@@ -320,13 +320,20 @@
   });
   function chooseRecipeFile() {
     const parent = $("detail-dialog").open ? $("detail-dialog") : document.body;
-    parent.append($("selection-file"));
-    $("selection-file").click();
+    // Each explicit request gets its own native picker. A previous cancelled
+    // chooser must not leave a reused file input unable to open again.
+    const previous = $("selection-file");
+    const input = document.createElement("input");
+    input.id = "selection-file"; input.type = "file";
+    input.accept = ".json,application/json"; input.hidden = true;
+    input.addEventListener("change", readRecipeFile);
+    previous.remove(); parent.append(input); input.click();
   }
   $("import-selection").addEventListener("click", chooseRecipeFile);
   $("open-recipe").addEventListener("click", chooseRecipeFile);
   $("open-preview").addEventListener("click", chooseRecipeFile);
-  $("selection-file").addEventListener("change", async function () {
+  async function readRecipeFile() {
+    if (this !== $("selection-file")) return;
     const file = this.files[0]; this.value = ""; if (!file) return;
     const request = ++importRequest;
     if (file.size > 1024 * 1024) { announce("Selection files must be smaller than 1 MB."); return; }
@@ -334,10 +341,10 @@
     try {
       incoming = core.parseRecipe(await file.text(), assets);
     } catch (error) {
-      if (request === importRequest) announce(error.message || "Could not read this selection or recipe file.");
+      if (request === importRequest && this === $("selection-file")) announce(error.message || "Could not read this selection or recipe file.");
       return;
     }
-    if (request !== importRequest) return;
+    if (request !== importRequest || this !== $("selection-file")) return;
     // All untrusted data is checked before changing the selection or view.
     const merged = new Set(saved);
     incoming.ids.forEach(function (id) { merged.add(id); });
@@ -351,7 +358,8 @@
       syncControls(); renderResults();
       announce("Opened " + incoming.ids.size + " texture IDs. Your existing selection was kept.");
     }
-  });
+  }
+  $("selection-file").addEventListener("change", readRecipeFile);
 
   function updateNavigation() {
     const current = activeAsset ? results.findIndex(function (asset) { return asset.id === activeAsset.id; }) : -1;

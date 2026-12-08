@@ -1,0 +1,29 @@
+GIMP Palette
+Name: Technical drawing
+Columns: 0
+#
+# Slopaterial illustration colours; source images and maturity are unchanged.
+# Catalogued base colours are approximations, not measured material colours.
+# Authored and approximate base values are labeled separately.
+# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.
+# Transparency is unsupported. Assets without a base colour are skipped.
+# Format: https://developer.gimp.org/core/standards/gpl/
+# Selection SHA-256: 2ab1b15026178fdbd320981b7ad82d88a2189814cab8765eac7459c80335a3d2
+#
+# Asset: material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture
+# Source: roughref/material_texture_pack_01/source_png/seamless_warm_ivory_drawing_paper_texture.png
+# Stored PNG SHA-256: 703779cb376626e54c74b10be4470f2d417993c1bbe7b0bc1bc3f9b2cd71b9d1
+# Stage: roughref; colour basis: approximate
+251 237 211	Warm paper option — Warm ivory drawing paper (approximate base)
+#
+# Asset: material_texture_pack_02:28_Blue_Grey_Rag_Paper
+# Source: mediumqual/material_texture_pack_02/materials/mineral/mineral__28_Blue_Grey_Rag_Paper.png
+# Stored PNG SHA-256: 4b9d5677620d0534e443e8e408555dcca99f6c9d14f613cc60a3f8f2d79eba0d
+# Stage: mediumqual; colour basis: authored
+173 182 185	Cool paper option — Blue Grey Rag Paper (authored base)
+#
+# Selected assets omitted because no base colour is catalogued:
+# material_texture_pack_02:07_Technical_Square_Grid
+# material_texture_pack_02:01_Sparse_Microdot
+# material_texture_pack_02:03_45_Degree_Hatch
+# material_texture_pack_02:04_45_Degree_Crosshatch

@@ -92,6 +92,47 @@ class GalleryBrowserSuite:
         self.page.screenshot(path=str(path), animations="disabled")
         return str(path)
 
+    def instrument_file_pickers(self):
+        # DOM observers do not intercept native file choosers. In particular,
+        # do not add a permanent Playwright filechooser listener here: that
+        # would change the native path this diagnostic is meant to observe.
+        self.page.add_init_script("""(() => {
+          const events = [], identities = new WeakMap();
+          let nextIdentity = 1;
+          const watched = new Set(['selection-file','source-folder','open-recipe','open-preview',
+            'import-selection','export-bundle','export-preview','choose-source-folder']);
+          const identity = element => {
+            if (!identities.has(element)) identities.set(element,nextIdentity++);
+            return identities.get(element);
+          };
+          const activation = () => navigator.userActivation ? {
+            active:navigator.userActivation.isActive,everActive:navigator.userActivation.hasBeenActive
+          } : null;
+          const describe = element => element ? {
+            id:element.id,identity:identity(element),connected:element.isConnected,
+            parent:element.parentElement && (element.parentElement.id || element.parentElement.tagName),
+            disabled:Boolean(element.disabled),files:element.files ? element.files.length : null
+          } : null;
+          for (const phase of ['capture','bubble']) {
+            for (const name of ['pointerdown','click','cancel','input','change']) {
+              document.addEventListener(name,event => {
+                const target=event.target;
+                if (!target || !watched.has(target.id)) return;
+                events.push({type:event.type,phase,trusted:event.isTrusted,prevented:event.defaultPrevented,
+                  at_ms:Math.round(performance.now()),target:describe(target),activation:activation(),
+                  dialog_open:Boolean(document.getElementById('detail-dialog')?.open),
+                  focused:document.activeElement && document.activeElement.id});
+                if (events.length>100) events.splice(0,events.length-100);
+              },phase==='capture');
+            }
+          }
+          window.__slopaterialPickerSnapshot=() => ({events:events.slice(),activation:activation(),
+            recipe:describe(document.getElementById('selection-file')),
+            folder:describe(document.getElementById('source-folder')),
+            dialog_open:Boolean(document.getElementById('detail-dialog')?.open),
+            focused:document.activeElement && document.activeElement.id});
+        })()""")
+
     def reset(self):
         self.page.goto(self.entry_url(), wait_until="load")
         self.page.wait_for_function("window.SLOPATERIAL_CATALOG && document.querySelectorAll('.material-card').length > 0")
@@ -604,15 +645,18 @@ class GalleryBrowserSuite:
                 context = None
                 errors = []
                 external = []
+                console_messages = []
                 result = {"browser": self.browser_name, "mode": mode, "offline": mode == "file", "test": name}
                 try:
                     context = self.browser.new_context(viewport={"width": 1440, "height": 1080}, accept_downloads=True, device_scale_factor=1, reduced_motion="reduce")
                     if mode == "file":
                         context.set_offline(True)
                     self.page = context.new_page()
+                    self.instrument_file_pickers()
                     self.page.set_default_timeout(self.timeout)
                     self.page.set_default_navigation_timeout(self.timeout)
                     self.page.on("pageerror", lambda error: errors.append(str(error)))
+                    self.page.on("console", lambda message: console_messages.append({"type": message.type, "text": message.text}) if message.type in ("warning", "error") and len(console_messages) < 20 else None)
                     self.page.on("request", lambda request: external.append(request.url) if not request.url.startswith(("file:", "data:", "blob:", self.base_url + "/")) else None)
                     self.reset()
                     outcome = method()
@@ -625,6 +669,13 @@ class GalleryBrowserSuite:
                         result["details"] = outcome
                 except Exception as exc:
                     result.update(status="failed", error=str(exc), traceback=traceback.format_exc())
+                    result["browser_errors"] = list(errors)
+                    result["browser_console"] = list(console_messages)
+                    result["external_requests"] = list(external)
+                    try:
+                        result["picker_state"] = self.page.evaluate("window.__slopaterialPickerSnapshot ? window.__slopaterialPickerSnapshot() : null")
+                    except Exception as diagnostic_error:
+                        result["picker_diagnostic_error"] = str(diagnostic_error)
                     try:
                         result["screenshot"] = self.screenshot("failed-" + name)
                     except Exception:

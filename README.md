@@ -73,12 +73,15 @@ Catalog search uses Python's standard library; no Pillow, NumPy or internet serv
 ```sh
 python tools/catalog.py search "brass"
 python tools/catalog.py search "paper -grid" --stage roughref
+python tools/catalog.py list --near-color "#648a6a" --limit 6
 python tools/catalog.py show material_texture_pack_02:01_Satin_Brass
 python tools/catalog.py collections
 python tools/catalog.py export --output dist/catalog.json
 ```
 
 Read [`RAG.md`](RAG.md) for semantic routing and [the catalog guide](docs/catalog.md) for filters, quoted phrases, exclusions, JSON output and the Python API. Asset IDs are namespaced by pack, so similarly named materials remain distinct.
+
+[Colour matching](docs/color-matching.md) ranks the supplied base colours near a target hex value using a fixed OKLab method. Authored and approximate colour values remain labelled; texture character and repeat quality still need visual inspection.
 
 ## Provenance and preservation
 

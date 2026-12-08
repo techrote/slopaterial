@@ -10,6 +10,8 @@ import unittest
 from PIL import Image
 
 from tools.build_gallery import GalleryError, build_gallery, serialize_index
+from tools.catalog import load_catalog, load_collections
+from tools.export_palette import build_palette
 
 
 class GalleryBuilderTests(unittest.TestCase):
@@ -45,6 +47,20 @@ class GalleryBuilderTests(unittest.TestCase):
     def index(self):
         script = (self.root / "gallery/catalog.js").read_text(encoding="utf-8")
         return json.loads(script.split(" = ", 1)[1].removesuffix(";\n"))
+
+    def add_collection(self, *, ink_only=False):
+        self.rows[0]["base_rgb"] = [52, 83, 62]
+        self.write_catalog()
+        identifiers = ["test_pack:ink"] if ink_only else ["test_pack:ink", "test_pack:surface"]
+        folder = self.root / "collections"
+        folder.mkdir(exist_ok=True)
+        document = {"schema_version": 1, "id": "test-palette", "title": "Café panel",
+                    "description": "A source-bound test palette", "production_approved": False,
+                    "asset_ids": identifiers,
+                    "roles": [{"asset_id": identifier, "role": "Linework" if identifier.endswith(":ink") else "Body",
+                               "usage": "A synthetic regression example"} for identifier in identifiers],
+                    "notes": ["No production acceptance is implied."]}
+        (folder / "test-palette.json").write_text(json.dumps(document, ensure_ascii=False) + "\n", encoding="utf-8")
 
     def test_build_preserves_source_bytes_alpha_and_aspect_ratio(self):
         originals = {row["path"]: (self.pack / row["path"]).read_bytes() for row in self.rows}
@@ -141,6 +157,65 @@ class GalleryBuilderTests(unittest.TestCase):
         self.assertNotIn("\u2028", data)
         self.assertIn("\\u003c/script\\u003e", data)
         self.assertIn("\\u2028", data)
+
+    def test_curated_gpl_download_matches_the_cli_renderer_and_retains_roles(self):
+        self.add_collection()
+        originals = {row["path"]: (self.pack / row["path"]).read_bytes() for row in self.rows}
+        report = build_gallery(self.root)
+        collection = self.index()["collections"][0]
+        download = collection["gpl"]
+        data = (self.root / "gallery" / download["path"]).read_bytes()
+        assets = {asset["id"]: asset for asset in load_catalog(self.root)}
+        source = load_collections(self.root)[0]
+        expected, _ = build_palette([assets[identifier] for identifier in source["asset_ids"]],
+                                    name=source["title"],
+                                    roles={role["asset_id"]: role["role"] for role in source["roles"]},
+                                    selection_metadata={"selection_sha256": source["sha256"]})
+        self.assertEqual(data, expected)
+        self.assertEqual(download["sha256"], hashlib.sha256(data).hexdigest())
+        self.assertEqual(download["bytes"], len(data))
+        self.assertEqual((download["swatch_count"], download["skipped_count"]), (1, 1))
+        self.assertEqual((report["palettes"], report["palette_swatches"]), (1, 1))
+        self.assertIn("Name: Café panel", data.decode("utf-8"))
+        self.assertIn("Body —", data.decode("utf-8"))
+        self.assertNotIn(b"\r", data)
+        self.assertTrue(build_gallery(self.root, check=True)["check"])
+        for name, original in originals.items():
+            self.assertEqual((self.pack / name).read_bytes(), original)
+
+    def test_changed_or_missing_gpl_download_fails_without_writing(self):
+        self.add_collection()
+        build_gallery(self.root)
+        path = self.root / "gallery" / self.index()["collections"][0]["gpl"]["path"]
+        path.write_bytes(b"changed palette\n")
+        with self.assertRaisesRegex(GalleryError, "palette is stale or changed"):
+            build_gallery(self.root, check=True)
+        self.assertEqual(path.read_bytes(), b"changed palette\n")
+        path.unlink()
+        with self.assertRaisesRegex(GalleryError, "missing or unsafe GIMP palette"):
+            build_gallery(self.root, check=True)
+        self.assertFalse(path.exists())
+
+    def test_ink_only_collection_does_not_invent_a_gpl_colour(self):
+        self.add_collection(ink_only=True)
+        report = build_gallery(self.root)
+        self.assertIsNone(self.index()["collections"][0]["gpl"])
+        self.assertEqual((report["palettes"], report["palette_swatches"], report["palette_bytes"]), (0, 0, 0))
+        self.assertFalse((self.root / "gallery/palettes").exists())
+        self.assertTrue(build_gallery(self.root, check=True)["check"])
+
+    def test_gpl_directory_symlink_is_rejected_before_writing(self):
+        self.add_collection()
+        target = self.root / "outside"
+        target.mkdir()
+        try:
+            (self.root / "gallery/palettes").symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("host does not permit symlinks")
+        with self.assertRaisesRegex(GalleryError, "symlink"):
+            build_gallery(self.root)
+        self.assertFalse((self.root / "gallery/catalog.js").exists())
+        self.assertFalse(any(target.iterdir()))
 
 
 if __name__ == "__main__":

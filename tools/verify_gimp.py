@@ -11,12 +11,8 @@ from datetime import datetime, timezone
 import hashlib
 import io
 import json
-import os
 from pathlib import Path
 import platform
-import re
-import shutil
-import subprocess
 import sys
 import tempfile
 import time
@@ -25,21 +21,17 @@ if __package__:
     from .catalog import load_catalog, load_collections, safe_asset_path
     from .export_palette import build_palette
     from .pattern_io import build_pat
+    from .gimp_runtime import (GimpRuntimeError as GimpVerificationError, find_gimp as _find_gimp,
+                               isolated_environment as _isolated_environment, run_batch)
 else:
     from catalog import load_catalog, load_collections, safe_asset_path
     from export_palette import build_palette
     from pattern_io import build_pat
+    from gimp_runtime import (GimpRuntimeError as GimpVerificationError, find_gimp as _find_gimp,
+                              isolated_environment as _isolated_environment, run_batch)
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBE = Path(__file__).resolve().with_name("_gimp_native_probe.py")
-
-
-class GimpVerificationError(ValueError):
-    """A native resource check failed or the required engine is unavailable."""
-
-    def __init__(self, message: str, diagnostics: dict | None = None):
-        super().__init__(message)
-        self.diagnostics = diagnostics or {}
 
 
 def _require(condition: bool, message: str) -> None:
@@ -49,38 +41,6 @@ def _require(condition: bool, message: str) -> None:
 
 def _digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
-
-
-def _isolated_environment(directory: Path) -> dict[str, str]:
-    """Do not inherit a personal GIMP profile, resource override, or cache."""
-    environment = os.environ.copy()
-    for name in ("GIMP3_DATADIR", "GIMP3_LOCALEDIR", "GIMP3_PLUGINDIR", "GIMP3_SYSCONFDIR",
-                 "GIMP_BATCH_INTERPRETER"):
-        environment.pop(name, None)
-    paths = {"GIMP3_DIRECTORY": "profile", "GIMP3_CACHEDIR": "cache", "GIMP3_TEMPDIR": "tmp",
-             "XDG_CONFIG_HOME": "config", "XDG_CACHE_HOME": "cache", "XDG_DATA_HOME": "data"}
-    for name, relative in paths.items():
-        path = directory / relative
-        path.mkdir(parents=True, exist_ok=True)
-        environment[name] = str(path)
-    environment.update(LC_ALL="C", PYTHONUTF8="1")
-    return environment
-
-
-def _find_gimp(executable: str | None, environment: dict[str, str]) -> tuple[str, str, str]:
-    candidates = [executable] if executable else ["gimp-console", "gimp-console-3.0", "gimp-3.0", "gimp"]
-    selected = next((path for name in candidates if (path := shutil.which(name))), None)
-    _require(selected is not None, "GIMP 3 was not found; install GIMP with its Python batch interpreter separately, or pass --gimp PATH")
-    try:
-        result = subprocess.run([selected, "--version"], env=environment, capture_output=True,
-                                text=True, encoding="utf-8", errors="replace", timeout=15, check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise GimpVerificationError("GIMP did not answer --version within 15 seconds") from exc
-    _require(result.returncode == 0, f"GIMP --version failed: {result.stderr.strip()}")
-    version = re.search(r"\bversion\s+(\d+\.\d+\.\d+(?:[-+][^\s]+)?)", result.stdout)
-    _require(version is not None and version[1].startswith("3."),
-             f"This optional check requires GIMP 3; engine reported {result.stdout.strip()!r}")
-    return str(Path(selected).resolve()), version[1], result.stdout.strip()
 
 
 def _prepare_resources(root: Path, directory: Path, assets: list[dict], collections: list[dict]) -> dict:
@@ -108,7 +68,8 @@ def _prepare_resources(root: Path, directory: Path, assets: list[dict], collecti
         png_name = f"slopaterial-png-{index:04d}.png"
         copy = pattern_directory / png_name
         copy.write_bytes(data)
-        common = {"asset_id": asset["id"], "source_path": asset["path"], "source_sha256": asset["sha256"],
+        common = {"asset_id": asset["id"], "source_path": asset["path"], "stored_png_sha256": asset["sha256"],
+                  "original_source_sha256": asset["source_sha256"],
                   "width": width, "height": height, "rgba_bytes": width * height * 4,
                   "rgba_sha256": rgba_sha256}
         expected_patterns.append({**common, "kind": "png", "name": png_name, "channels": source_channels})
@@ -143,38 +104,9 @@ def _prepare_resources(root: Path, directory: Path, assets: list[dict], collecti
 
 def _run_native(executable: str, directory: Path, environment: dict[str, str], expected: dict,
                 timeout: int) -> tuple[dict, dict]:
-    input_path, output_path = directory / "request.json", directory / "response.json"
-    input_path.write_text(json.dumps({"pattern_names": [item["name"] for item in expected["patterns"]],
-                                     "palette_names": [item["name"] for item in expected["palettes"]]},
-                                    ensure_ascii=False) + "\n", encoding="utf-8")
-    # Explicit files also prevent a system gimprc from adding other user paths.
-    gimprc = directory / "profile" / "gimprc"
-    gimprc.write_text('(pattern-path "${gimp_dir}/patterns")\n'
-                      '(palette-path "${gimp_dir}/palettes")\n', encoding="utf-8")
-    system_gimprc = directory / "system-gimprc"
-    system_gimprc.write_text("# Isolated Slopaterial native resource check.\n", encoding="utf-8")
-    environment = dict(environment, SLOPATERIAL_GIMP_PROBE=str(PROBE),
-                       SLOPATERIAL_GIMP_INPUT=str(input_path), SLOPATERIAL_GIMP_OUTPUT=str(output_path))
-    command = "import os, runpy; runpy.run_path(os.environ['SLOPATERIAL_GIMP_PROBE'], run_name='__main__')"
-    arguments = [executable, "--new-instance", "--no-interface", "--no-fonts", "--no-splash",
-                 "--console-messages", "--stack-trace-mode=never", "--system-gimprc", str(system_gimprc),
-                 "--gimprc", str(gimprc), "--batch-interpreter=python-fu-eval", "--batch", command, "--quit"]
-    try:
-        result = subprocess.run(arguments, env=environment, capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=timeout, check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise GimpVerificationError(f"GIMP native check exceeded {timeout} seconds") from exc
-    diagnostics = {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
-    if result.returncode != 0:
-        raise GimpVerificationError(f"GIMP exited with code {result.returncode}", diagnostics)
-    if not output_path.is_file():
-        raise GimpVerificationError("GIMP produced no native result; check that its python-fu-eval batch interpreter is available", diagnostics)
-    try:
-        _require(output_path.stat().st_size <= 10 * 1024 * 1024, "Native result exceeds 10 MiB")
-        response = json.loads(output_path.read_text(encoding="utf-8"))
-    except (UnicodeError, json.JSONDecodeError) as exc:
-        raise GimpVerificationError(f"GIMP produced invalid result JSON: {exc}", diagnostics) from exc
-    return response, diagnostics
+    request = {"pattern_names": [item["name"] for item in expected["patterns"]],
+               "palette_names": [item["name"] for item in expected["palettes"]]}
+    return run_batch(executable, directory, environment, request, PROBE, timeout=timeout)
 
 
 def validate_native_response(expected: dict, observed: dict, version: str) -> None:

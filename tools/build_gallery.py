@@ -22,6 +22,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.catalog import CatalogError, build_index, safe_asset_path
 from tools.export_bundle import BundleError, collect_provenance_sources
+from tools.export_palette import build_palette
 
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
@@ -68,7 +69,7 @@ def _preview_name(asset: dict) -> str:
     return hashlib.sha256(asset["id"].encode("utf-8")).hexdigest()[:24] + ".png"
 
 
-def _prepare(root: Path) -> tuple[dict, dict[str, bytes]]:
+def _prepare(root: Path) -> tuple[dict, dict[str, bytes], dict[str, bytes]]:
     index = build_index(root)
     index["gallery"] = {"preview_version": PREVIEW_VERSION, "preview_max_pixels": PREVIEW_SIZE, "source_pixels_modified": False}
     # The browser cannot read sibling files through fetch() in local-file mode.
@@ -114,18 +115,39 @@ def _prepare(root: Path) -> tuple[dict, dict[str, bytes]]:
         asset["preview_dimensions"] = preview_size
         asset["preview_pixels_sha256"] = pixel_digest
         asset["source_bytes"] = len(raw)
-    return index, previews
+    # Curated GPLs are small static downloads. Reuse the tested native-format
+    # renderer rather than duplicating it in JavaScript or requiring a server.
+    # The source loop above has already checked every stored PNG identity.
+    by_id = {asset["id"]: asset for asset in index["assets"]}
+    palettes: dict[str, bytes] = {}
+    for collection in index["collections"]:
+        assets = [by_id[identifier] for identifier in collection["asset_ids"]]
+        if not any(asset["base_rgb"] is not None for asset in assets):
+            collection["gpl"] = None
+            continue
+        data, result = build_palette(
+            assets, name=collection["title"],
+            roles={role["asset_id"]: role["role"] for role in collection["roles"]},
+            selection_metadata={"selection_sha256": collection["sha256"]},
+        )
+        filename = collection["id"] + ".gpl"
+        palettes[filename] = data
+        collection["gpl"] = {"path": "palettes/" + filename, "sha256": digest(data),
+                             "bytes": len(data), "swatch_count": result["swatch_count"],
+                             "skipped_count": result["skipped_count"]}
+    return index, previews, palettes
 
 
 def build_gallery(root: Path | str = DEFAULT_ROOT, *, check: bool = False) -> dict:
     root = Path(root).resolve()
     gallery = root / "gallery"
     previews_path = gallery / "previews"
-    if gallery.is_symlink() or previews_path.is_symlink():
+    palettes_path = gallery / "palettes"
+    if gallery.is_symlink() or previews_path.is_symlink() or palettes_path.is_symlink():
         raise GalleryError("gallery output directories must not be symlinks")
     if not (gallery / "index.html").is_file():
         raise GalleryError(f"missing gallery/index.html in {root}")
-    index, previews = _prepare(root)
+    index, previews, palettes = _prepare(root)
     data = serialize_index(index)
     target = gallery / "catalog.js"
     if target.is_symlink():
@@ -144,12 +166,22 @@ def build_gallery(root: Path | str = DEFAULT_ROOT, *, check: bool = False) -> di
                         raise GalleryError(f"derived preview pixels do not match source: {asset['preview']}")
             except (OSError, UnidentifiedImageError) as exc:
                 raise GalleryError(f"unreadable derived preview: {asset['preview']}") from exc
+        for name, expected in palettes.items():
+            palette = palettes_path / name
+            if palette.is_symlink() or not palette.is_file():
+                raise GalleryError(f"missing or unsafe GIMP palette: palettes/{name}")
+            if palette.read_bytes() != expected:
+                raise GalleryError(f"GIMP palette is stale or changed: palettes/{name}")
     else:
         # Validate every source before writing anything. Catalog is written last
         # so consumers never receive an index pointing at unfinished previews.
         previews_path.mkdir(parents=True, exist_ok=True)
         for name, contents in previews.items():
             _atomic_write(previews_path / name, contents)
+        if palettes:
+            palettes_path.mkdir(parents=True, exist_ok=True)
+            for name, contents in palettes.items():
+                _atomic_write(palettes_path / name, contents)
         _atomic_write(target, data)
     return {
         "assets": len(index["assets"]),
@@ -157,6 +189,9 @@ def build_gallery(root: Path | str = DEFAULT_ROOT, *, check: bool = False) -> di
         "source_bytes": sum(asset["source_bytes"] for asset in index["assets"]),
         "preview_bytes": sum(len(data) for data in previews.values()),
         "catalog_bytes": len(data),
+        "palettes": len(palettes),
+        "palette_swatches": sum(collection["gpl"]["swatch_count"] for collection in index["collections"] if collection["gpl"]),
+        "palette_bytes": sum(len(data) for data in palettes.values()),
         "check": check,
     }
 
@@ -171,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     except (CatalogError, BundleError, GalleryError, OSError, ValueError) as exc:
         parser.exit(2, f"Gallery error: {exc}\n")
     action = "Verified" if arguments.check else "Built"
-    print(f"{action} gallery: {result['assets']} textures in {result['packs']} collections; {result['preview_bytes']:,} thumbnail bytes, {result['catalog_bytes']:,} catalog bytes")
+    print(f"{action} gallery: {result['assets']} textures in {result['packs']} collections; {result['palettes']} GIMP palettes / {result['palette_swatches']} swatches; {result['preview_bytes']:,} thumbnail bytes, {result['catalog_bytes']:,} catalog bytes")
     return 0
 
 

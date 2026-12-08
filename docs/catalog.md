@@ -12,6 +12,7 @@ python tools/catalog.py search '"satin brass"'
 python tools/catalog.py search 'grid -dot' --alpha yes
 python tools/catalog.py list --category metals --stage mediumqual
 python tools/catalog.py list --tag tileable --tag alpha-ink --format paths
+python tools/catalog.py list --near-color "#648a6a" --limit 6
 python tools/catalog.py show material_texture_pack_02:01_Satin_Brass
 python tools/catalog.py stats
 python tools/catalog.py collections
@@ -43,15 +44,59 @@ generic category descriptions. Source descriptions remain unchanged.
 | `--tag` | Require an exact tag. Repeated tags must all be present. |
 | `--alpha yes` | Select RGBA overlays. `--alpha no` selects RGB fills. Default: `any`. |
 | `--limit N` | Return at most N matches. Zero means no results. |
-| `--sort` | `relevance` (default), `name`, `id`, `category`, or `stage`. |
-| `--format` | `table` (default), `json`, `jsonl`, or `paths`. |
+| `--near-color HEX` | Rank supplied base colours near `#RGB` or `#RRGGBB`; `--near-colour` is an alias. Missing base colours are omitted. |
+| `--sort` | `relevance` (default), `name`, `id`, `category`, or `stage`; with a colour target, omit this option or use `color`. |
+| `--format` | `table` (default), `json`, `jsonl`, `paths`, or the portable `selection` envelope. |
 
 An unknown category, kind, pack or tag reports the available choices and exits
-with status 2. A valid search with no matching assets exits with status 0, with
-an empty JSON array or no JSONL/path lines when that format is selected. Invalid
+with status 2. A valid search with no matching assets normally exits with status 0,
+with an empty JSON array or no JSONL/path lines when that format is selected.
+The `selection` format requires at least one match and exits with status 2 for
+an empty result. Invalid
 JSON, unsafe paths, inconsistent stage labels and malformed metadata also exit
 with status 2. `--root /path/to/slopaterial` goes **before** the subcommand when
 reading a different checkout.
+
+[Colour matching](color-matching.md) applies the existing query and filters
+first, ranks the supplied `base_rgb` values with the fixed
+`oklab-euclidean-v1` method, and then applies the limit. Its results retain the
+`authored` or `approximate` basis and add a `color_match` annotation only to
+fresh result copies. Original metadata and index exports are unchanged.
+An explicit conflicting sort is an error; `--sort color` without a target is
+also an error. This is a retrieval aid based on supplied colours, not a
+measurement of full-texture appearance or material quality.
+
+## Save search results as a portable selection
+
+`--format selection` writes the same schema-v1 ID envelope accepted by the
+gallery, ZIP exporter and GPL palette exporter. It retains the search result
+order, including nearest-colour order, without copying asset records into the
+selection. These redirection examples use a POSIX shell or Windows Command
+Prompt:
+
+```sh
+python tools/catalog.py search metal --near-color "#648a6a" --limit 6 --format selection > near-green.json
+python tools/export_bundle.py --selection near-green.json --output dist/near-green.zip
+python tools/export_palette.py --selection near-green.json --name "Near green" --output dist/near-green.gpl
+```
+
+Use the gallery's **Open recipe** control to load this JSON as a selection.
+It does not contain a preview composition. Optional `retrieval` metadata
+records the query, applied filters, sort, requested limit, and target/method
+when colour search is active. That context describes how the list was found;
+the gallery keeps its current browsing filters and sort. ZIP `selection.json`
+retains the context and declared ID order. GPL swatches use that order, skipping
+entries without a supplied base colour as described in the [palette guide](palettes.md).
+
+Selection output is UTF-8 JSON with a nonempty `asset_ids` array. An empty
+search, including `--limit 0`, reports a clear error, exits with status 2 and
+writes no JSON. Run the consuming command only after the search succeeds;
+shell redirection itself may create an empty file on failure. Use ordinary
+`--format json` when an empty array is the desired result.
+
+The format rejects more than 10,000 IDs or more than 1 MiB of serialized JSON,
+matching the existing consumers' limits. It never silently truncates a result.
+Unknown IDs added to a saved file are rejected by the import/export consumers.
 
 ## Exact identity and provenance
 
@@ -129,6 +174,7 @@ from tools.catalog import build_index, load_catalog, resolve_asset, select_asset
 root = Path("/path/to/slopaterial")
 assets = load_catalog(root)
 chosen = select_assets(assets, "brass", stages=["mediumqual"], alpha=False)
+nearby = select_assets(assets, "metal", near_color="#648a6a", limit=5)
 asset = resolve_asset(assets, "01_Satin_Brass")
 png = safe_asset_path(root, asset["path"])
 index = build_index(root)

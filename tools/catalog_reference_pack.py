@@ -64,6 +64,10 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
+def _reject_constant(value: str) -> None:
+    raise ReferencePackError(f"Non-standard JSON number in generation metadata: {value}")
+
+
 def _pack_directory(root: Path, pack_path: str | Path) -> tuple[Path, str]:
     value = pack_path.as_posix() if isinstance(pack_path, Path) else str(pack_path)
     path = PurePosixPath(value)
@@ -108,7 +112,7 @@ def _generation_metadata(pack: Path) -> tuple[dict, str]:
     _require(path.stat().st_size <= MAX_METADATA_BYTES, "Generation metadata exceeds the 16 MiB limit")
     try:
         data = path.read_bytes()
-        metadata = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
+        metadata = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object, parse_constant=_reject_constant)
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise ReferencePackError(f"Cannot read generation metadata: {exc}") from exc
     _require(isinstance(metadata, dict) and type(metadata.get("schema_version")) is int and metadata["schema_version"] == 1, "Generation metadata requires schema_version: 1")

@@ -53,6 +53,10 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict:
     return result
 
 
+def _reject_constant(value: str) -> None:
+    raise IntegrityError(f"Non-standard JSON number in generation metadata: {value}")
+
+
 def _image_bytes(root: Path, asset: dict) -> tuple[bytes, Path]:
     path = safe_asset_path(root, asset["path"])
     try:
@@ -78,7 +82,7 @@ def verify_generation_metadata(root: Path, asset: dict) -> bool:
     data = source.read_bytes()
     _require(sha256(data) == asset["generation_metadata_sha256"], f"{asset['path']}: generation metadata SHA-256 mismatch")
     try:
-        metadata = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
+        metadata = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object, parse_constant=_reject_constant)
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise IntegrityError(f"{asset['path']}: invalid generation metadata: {exc}") from exc
     _require(isinstance(metadata, dict) and type(metadata.get("schema_version")) is int and metadata["schema_version"] == 1, f"{asset['path']}: unsupported generation metadata schema")

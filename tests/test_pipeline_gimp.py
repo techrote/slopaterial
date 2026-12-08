@@ -88,24 +88,36 @@ class NativeIsolationTests(unittest.TestCase):
             directory = Path(temporary)
             environment = _isolated_environment(directory)
             fake = subprocess.CompletedProcess(["gimp"], 0, "batch command executed successfully", "")
-            with patch("verify_gimp.subprocess.run", return_value=fake), self.assertRaisesRegex(GimpVerificationError, "no native result"):
+            with patch("gimp_runtime.subprocess.run", return_value=fake), self.assertRaisesRegex(GimpVerificationError, "no native result"):
                 _run_native("gimp", directory, environment, {"patterns": [], "palettes": []}, 10)
             request = json.loads((directory / "request.json").read_text())
             self.assertEqual(set(request), {"pattern_names", "palette_names"})
 
     def test_engine_absence_unsupported_version_and_timeout_are_explicit(self):
-        with patch("verify_gimp.shutil.which", return_value=None), self.assertRaisesRegex(GimpVerificationError, "not found"):
+        with patch("gimp_runtime.shutil.which", return_value=None), self.assertRaisesRegex(GimpVerificationError, "not found"):
             _find_gimp(None, {})
         old = subprocess.CompletedProcess(["gimp"], 0, "GNU Image Manipulation Program version 2.10.38", "")
-        with patch("verify_gimp.shutil.which", return_value="/engine/gimp"), patch("verify_gimp.subprocess.run", return_value=old):
+        with patch("gimp_runtime.shutil.which", return_value="/engine/gimp"), patch("gimp_runtime.subprocess.run", return_value=old):
             with self.assertRaisesRegex(GimpVerificationError, "requires GIMP 3"):
                 _find_gimp("gimp", {})
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
             environment = _isolated_environment(directory)
-            with patch("verify_gimp.subprocess.run", side_effect=subprocess.TimeoutExpired("gimp", 1)):
+            with patch("gimp_runtime.subprocess.run", side_effect=subprocess.TimeoutExpired("gimp", 1)):
                 with self.assertRaisesRegex(GimpVerificationError, "exceeded 1 seconds"):
                     _run_native("gimp", directory, environment, {"patterns": [], "palettes": []}, 1)
+
+    def test_versioned_gimp_three_is_not_masked_by_generic_gimp_two(self):
+        binaries = {"gimp-console": "/engine/gimp-console", "gimp-console-3.0": "/engine/gimp-console-3.0"}
+        def version(arguments, **kwargs):
+            number = "3.0.4" if arguments[0].endswith("3.0") else "2.10.38"
+            return subprocess.CompletedProcess(arguments, 0, "GNU Image Manipulation Program version " + number, "")
+        with patch("gimp_runtime.shutil.which", side_effect=binaries.get), patch("gimp_runtime.subprocess.run", side_effect=version):
+            engine, number, _ = _find_gimp(None, {})
+            self.assertTrue(engine.endswith("gimp-console-3.0"))
+            self.assertEqual(number, "3.0.4")
+            with self.assertRaisesRegex(GimpVerificationError, "requires GIMP 3"):
+                _find_gimp("gimp-console", {})
 
     def test_staged_resources_are_exact_copies_and_bind_the_native_expectations(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -119,6 +131,7 @@ class NativeIsolationTests(unittest.TestCase):
             encoded_name = name.encode("utf-8") + b"\0"
             pat = struct.pack(">6I", 24 + len(encoded_name), 1, 2, 2, 4, 0x47504154) + encoded_name + pixels
             asset = {"id": "fixture:partial", "path": "partial.png", "sha256": hashlib.sha256(original).hexdigest(),
+                     "source_sha256": "a" * 64,
                      "dimensions": [2, 2], "mode": "RGBA", "pat": {"display_name": name, "sha256": hashlib.sha256(pat).hexdigest()}}
             expected = _prepare_resources(root, work, [asset], [])
             self.assertEqual(source.read_bytes(), original)
@@ -126,6 +139,8 @@ class NativeIsolationTests(unittest.TestCase):
             self.assertEqual((work / "profile/patterns/slopaterial-pat-0000.pat").read_bytes(), pat)
             self.assertEqual([item["rgba_sha256"] for item in expected["patterns"]], [hashlib.sha256(pixels).hexdigest()] * 2)
             self.assertEqual([item["channels"] for item in expected["patterns"]], [4, 4])
+            self.assertEqual(expected["patterns"][0]["stored_png_sha256"], hashlib.sha256(original).hexdigest())
+            self.assertEqual(expected["patterns"][0]["original_source_sha256"], "a" * 64)
             bad = dict(asset, sha256="0" * 64)
             with self.assertRaisesRegex(GimpVerificationError, "PNG SHA-256 mismatch"):
                 _prepare_resources(root, Path(temporary) / "second", [bad], [])

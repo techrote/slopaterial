@@ -10,8 +10,10 @@ Open a texture in the gallery, choose an optional companion layer, then adjust
 repeat, scale, background, ink size, colour, strength and seam guides. **Save preview recipe**
 downloads `slopaterial-preview-<source-id>.json`.
 
-The [starter recipes](../examples/previews/README.md) provide three complete
-source-bound examples: brass/grid, blue paper/crosshatch and ivory paper/stipple.
+The [starter recipes](../examples/previews/README.md) provide six complete
+source-bound examples: brass/grid, blue paper/crosshatch, ivory paper/stipple,
+graphite/light grid, celadon/soft stipple and patina/wide hatch. The latter three
+demonstrate independent ink size and colour.
 
 **Open recipe** in the header or inspector restores that composition and adds
 its textures to the current selection. The same opener accepts ordinary saved

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "asset_ids": [
+    "material_texture_pack_02:18_Graphite_Polymer",
+    "material_texture_pack_02:07_Technical_Square_Grid"
+  ],
+  "title": "Graphite light grid",
+  "description": "Light engineering marks over a quiet dark polymer. The grid is twice the material scale so fine linework stays legible.",
+  "notes": "Use a small instrument faceplate or label field. Check white-line contrast at final drawing size.",
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_02:18_Graphite_Polymer",
+    "companion_id": "material_texture_pack_02:07_Technical_Square_Grid",
+    "stored_sha256": {
+      "material_texture_pack_02:18_Graphite_Polymer": "b0a9e2fe750649939d8ca9beff5d3503182a254bb291db3ab6ecb08f0a277039",
+      "material_texture_pack_02:07_Technical_Square_Grid": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4"
+    },
+    "repeats": 2,
+    "scale_percent": 50,
+    "fit_to_viewport": true,
+    "background": "paper",
+    "ink_opacity_percent": 38,
+    "seam_guides": false,
+    "ink_scale_percent": 200,
+    "ink_color": "#f4efe3"
+  }
+}

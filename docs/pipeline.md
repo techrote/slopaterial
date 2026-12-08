@@ -4,6 +4,8 @@ For ordinary colour swatches, see [GIMP colour-palette exports](palettes.md).
 For a new generated-reference pack, see [reference-pack registration](reference-packs.md).
 To check actual pattern and palette loading in an installed GIMP 3, see
 [native GIMP qualification](native-gimp.md).
+To continue a source-bound gallery preview as layers, see
+[editable GIMP drawing setups](editable-drawings.md).
 
 The source PNGs and JSONL catalogs remain the authority. These commands verify
 their contents and create derived exports; they never modify texture pixels,

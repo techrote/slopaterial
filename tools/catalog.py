@@ -23,10 +23,17 @@ import tempfile
 import unicodedata
 from typing import Iterable, Sequence
 
+if __package__:
+    from .color_match import ColorMatchError, rank_by_color
+else:
+    from color_match import ColorMatchError, rank_by_color
+
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1
 MAX_REVIEW_BYTES = 1024 * 1024
+MAX_SELECTION_BYTES = 1024 * 1024
+MAX_SELECTION_ASSETS = 10000
 STAGES = ("roughref", "roughref/somewhatrefined", "mediumqual", "heavilyrefined")
 _HEX256 = re.compile(r"[0-9a-f]{64}\Z")
 _IDENTIFIER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
@@ -610,7 +617,8 @@ def select_assets(
     assets: Sequence[dict], query: str = "", *, stages: Iterable[str] | None = None,
     categories: Iterable[str] | None = None, packs: Iterable[str] | None = None,
     kinds: Iterable[str] | None = None, tags: Iterable[str] | None = None,
-    alpha: bool | None = None, limit: int | None = None, sort_by: str = "relevance",
+    alpha: bool | None = None, limit: int | None = None, sort_by: str | None = None,
+    near_color: object = None,
 ) -> list[dict]:
     """Filter and rank without changing assets; repeated tags are all required.
 
@@ -618,13 +626,21 @@ def select_assets(
     Category, stage, pack and kind selectors are ORed within their own group.
     Names and titles rank above generic descriptions, with explicit aliases
     for common UK/US spelling differences. An empty query selects all assets.
+    With near_color, filters run first, supplied base colours determine order,
+    and limit runs last. These results are copies annotated with color_match.
     """
     if limit is not None and (type(limit) is not int or limit < 0):
         _fail("limit must be a non-negative integer")
     if alpha is not None and type(alpha) is not bool:
         _fail("alpha must be true, false or null")
-    if sort_by not in ("relevance", "name", "id", "category", "stage"):
+    if sort_by is None:
+        sort_by = "color" if near_color is not None else "relevance"
+    if sort_by not in ("relevance", "name", "id", "category", "stage", "color"):
         _fail(f"unknown sort order {sort_by!r}")
+    if sort_by == "color" and near_color is None:
+        _fail("sort color requires --near-color (near_color in Python)")
+    if near_color is not None and sort_by != "color":
+        _fail("--near-color requires colour ordering; omit --sort or use --sort color")
     terms = _search_parts(query)
     filters = {"stage": _selection_values(stages), "category": _selection_values(categories), "pack": _selection_values(packs), "kind": _selection_values(kinds)}
     required_tags = _selection_values(tags)
@@ -644,6 +660,11 @@ def select_assets(
             score += match
         else:
             results.append((score, asset))
+    if near_color is not None:
+        try:
+            return rank_by_color([asset for _, asset in results], near_color, limit=limit)
+        except ColorMatchError as exc:
+            _fail(str(exc))
     def key(result: tuple[int, dict]) -> tuple:
         score, asset = result
         tie = (asset["title"].casefold(), asset["id"].casefold())
@@ -723,8 +744,17 @@ def _print_assets(assets: Sequence[dict], format_name: str) -> None:
             print("No matching assets.")
             return
         widths = [max(len(asset[field]) for asset in assets) for field in ("id", "stage", "category")]
+        color_search = "color_match" in assets[0]
+        if color_search:
+            match = assets[0]["color_match"]
+            print(f"Target {match['target_hex']}; {match['method']}. Lower distance is nearer.\n"
+                  "Uses authored/approximate base colours, not measured texture appearance.\n")
         for asset in assets:
-            print("  ".join(asset[field].ljust(width) for field, width in zip(("id", "stage", "category"), widths)) + f"  {asset['title']}")
+            suffix = ""
+            if color_search:
+                base_hex = "#" + "".join(f"{channel:02x}" for channel in asset["base_rgb"])
+                suffix = f"  {base_hex}  {asset['base_rgb_basis']}  d={asset['color_match']['distance_oklab']:.9f}"
+            print("  ".join(asset[field].ljust(width) for field, width in zip(("id", "stage", "category"), widths)) + suffix + f"  {asset['title']}")
         print(f"\n{len(assets)} asset(s); maturity labels do not imply production acceptance.")
 
 
@@ -736,7 +766,9 @@ def _add_filters(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--tag", action="append", help="require this tag; repeat for AND matching")
     parser.add_argument("--alpha", choices=("yes", "no", "any"), default="any", help="select transparent overlays or opaque fills")
     parser.add_argument("--limit", type=int, help="maximum number of results, including zero")
-    parser.add_argument("--sort", choices=("relevance", "name", "id", "category", "stage"), default="relevance")
+    parser.add_argument("--near-color", "--near-colour", metavar="#RGB", help="rank supplied base colours near #RGB or #RRGGBB; omits missing colours")
+    parser.add_argument("--sort", choices=("relevance", "name", "id", "category", "stage", "color"),
+                        help="default: relevance, or color with --near-color")
 
 
 def _select_cli(assets: list[dict], args: argparse.Namespace) -> list[dict]:
@@ -749,7 +781,38 @@ def _select_cli(assets: list[dict], args: argparse.Namespace) -> list[dict]:
                 _fail(f"unknown {argument}: {', '.join(unknown)}; available: {', '.join(sorted(known))}")
     return select_assets(assets, getattr(args, "query", "") or "", stages=args.stage, categories=args.category, packs=args.pack,
                          kinds=args.kind, tags=args.tag, alpha={"yes": True, "no": False, "any": None}[args.alpha],
-                         limit=args.limit, sort_by=args.sort)
+                         limit=args.limit, sort_by=args.sort, near_color=args.near_color)
+
+
+def _selection_cli(assets: Sequence[dict], args: argparse.Namespace) -> str:
+    """Serialize the existing portable selection format in retrieval order."""
+    if not assets:
+        _fail("selection output requires at least one matching asset; use --format json for an empty result")
+    if len(assets) > MAX_SELECTION_ASSETS:
+        _fail("selection exceeds the gallery's 10000-asset limit; narrow the filters or set --limit")
+    retrieval = {"sort": args.sort or ("color" if args.near_color is not None else "relevance")}
+    query = getattr(args, "query", "") or ""
+    if query:
+        retrieval["query"] = query
+    filters = {}
+    for name in ("stage", "category", "pack", "kind", "tag"):
+        values = getattr(args, name)
+        if values is not None:
+            filters[name] = sorted(_selection_values(values))
+    if args.alpha != "any":
+        filters["alpha"] = args.alpha == "yes"
+    if filters:
+        retrieval["filters"] = filters
+    if args.limit is not None:
+        retrieval["limit"] = args.limit
+    if args.near_color is not None:
+        match = assets[0]["color_match"]
+        retrieval["color_match"] = {key: match[key] for key in ("method", "target_rgb", "target_hex")}
+    document = {"schema_version": 1, "asset_ids": [asset["id"] for asset in assets], "retrieval": retrieval}
+    serialized = _json(document)
+    if len(serialized.encode("utf-8")) > MAX_SELECTION_BYTES:
+        _fail("selection exceeds the exporters' 1 MiB limit; shorten the query or narrow the results")
+    return serialized
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -761,7 +824,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if name == "search":
             command.add_argument("query", help="quote multiword queries in your shell")
         _add_filters(command)
-        command.add_argument("--format", choices=("table", "json", "jsonl", "paths"), default="table")
+        command.add_argument("--format", choices=("table", "json", "jsonl", "paths", "selection"), default="table")
     show = sub.add_parser("show", help="show one exact asset's metadata")
     show.add_argument("identifier")
     sub.add_parser("collections", help="list curated working palettes")
@@ -784,7 +847,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         assets = load_catalog(args.root)
         if args.command in ("list", "search"):
-            _print_assets(_select_cli(assets, args), args.format)
+            selected = _select_cli(assets, args)
+            if args.format == "selection":
+                sys.stdout.write(_selection_cli(selected, args))
+            else:
+                _print_assets(selected, args.format)
         elif args.command == "show":
             sys.stdout.write(_json(resolve_asset(assets, args.identifier)))
         elif args.command in ("collections", "collection"):
