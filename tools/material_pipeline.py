@@ -64,6 +64,41 @@ def _image_bytes(root: Path, asset: dict) -> tuple[bytes, Path]:
     return data, path
 
 
+def verify_generation_metadata(root: Path, asset: dict) -> bool:
+    """Bind a new generated reference to its recorded prompt and source file."""
+    fields = ("generation_metadata_path", "generation_metadata_sha256", "prompt_sha256", "generated_at", "generator")
+    if not any(asset.get(field) is not None for field in fields):
+        return False
+    _require(all(isinstance(asset.get(field), str) and asset[field] for field in fields), f"{asset['path']}: generation provenance fields must be provided together")
+    relative = asset["generation_metadata_path"]
+    path = PurePosixPath(relative)
+    _require(not path.is_absolute() and "\\" not in relative and ":" not in relative and not any(part in ("", ".", "..") for part in relative.split("/")), f"{asset['path']}: unsafe generation metadata path")
+    source = (root / relative).resolve()
+    _require(source.is_relative_to(root.resolve()) and source.is_file(), f"{asset['path']}: generation metadata escapes repository or is missing")
+    data = source.read_bytes()
+    _require(sha256(data) == asset["generation_metadata_sha256"], f"{asset['path']}: generation metadata SHA-256 mismatch")
+    try:
+        metadata = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object)
+    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise IntegrityError(f"{asset['path']}: invalid generation metadata: {exc}") from exc
+    _require(isinstance(metadata, dict) and type(metadata.get("schema_version")) is int and metadata["schema_version"] == 1, f"{asset['path']}: unsupported generation metadata schema")
+    records = metadata.get("assets")
+    _require(isinstance(records, list) and all(isinstance(record, dict) for record in records), f"{asset['path']}: generation metadata must list asset objects")
+    matches = [record for record in records if record.get("id") == asset["source_id"]]
+    _require(len(matches) == 1, f"{asset['path']}: generation record is missing or duplicated")
+    record = matches[0]
+    _require(record.get("filename") == PurePosixPath(asset["path"]).name, f"{asset['path']}: generation record names a different PNG")
+    _require(record.get("generator") == asset["generator"] and record.get("generated_at") == asset["generated_at"], f"{asset['path']}: generator or generation date differs from its record")
+    prompt = record.get("prompt")
+    _require(isinstance(prompt, str) and bool(prompt.strip()), f"{asset['path']}: generation prompt is missing")
+    try:
+        prompt_data = prompt.encode("utf-8")
+    except UnicodeError as exc:
+        raise IntegrityError(f"{asset['path']}: generation prompt is not valid UTF-8") from exc
+    _require(sha256(prompt_data) == asset["prompt_sha256"], f"{asset['path']}: generation prompt SHA-256 mismatch")
+    return True
+
+
 def verify_asset(root: Path, asset: dict) -> dict:
     """Check stored PNG bytes, decoded shape/mode, and lossless provenance."""
     from PIL import Image, UnidentifiedImageError
@@ -84,12 +119,14 @@ def verify_asset(root: Path, asset: dict) -> dict:
                 _require(asset["source_sha256"] == asset["sha256"], f"{asset['path']}: changed source bytes require decoded pixel provenance")
     except (OSError, UnidentifiedImageError, Image.DecompressionBombError) as exc:
         raise IntegrityError(f"{asset['path']}: cannot decode PNG: {exc}") from exc
+    generation_verified = verify_generation_metadata(Path(root).resolve(), asset)
     return {
         "id": asset["id"], "path": asset["path"], "bytes": len(data),
         "sha256": asset["sha256"], "source_sha256": asset["source_sha256"],
         "dimensions": asset["dimensions"], "mode": asset["mode"],
         "source_byte_identical": asset["sha256"] == asset["source_sha256"],
         "decoded_rgb_sha256": asset.get("decoded_rgb_sha256"),
+        "generation_metadata_verified": generation_verified,
     }
 
 

@@ -30,7 +30,6 @@
   let isFitted = true;
   let repeats = 2;
   let companionId = "";
-  let suppressCloseHash = false;
 
   try {
     const stored = localStorage.getItem(storageKey);
@@ -67,6 +66,14 @@
     $("toast").textContent = message;
     $("toast").hidden = false;
     toastTimer = setTimeout(function () { $("toast").hidden = true; }, 5000);
+  }
+
+  function downloadJson(document, filename) {
+    const blob = new Blob([JSON.stringify(document, null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = window.document.createElement("a"); link.href = url; link.download = filename;
+    window.document.body.append(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   }
 
   function persistSelection() {
@@ -139,7 +146,8 @@
     if (active) {
       $("palette-title").textContent = active.title;
       $("palette-description").textContent = active.description;
-      $("palette-notes").textContent = (active.notes || []).join(" ");
+      const practicalNotes = (active.notes || []).slice(1);
+      $("palette-notes").textContent = practicalNotes[practicalNotes.length - 1] || "";
       $("download-palette").href = core.sourceUrl(active.source_path);
       $("download-palette").download = active.id + ".json";
       $("add-palette").disabled = active.asset_ids.every(function (id) { return saved.has(id); });
@@ -272,6 +280,14 @@
     palette.asset_ids.forEach(function (id) { saved.add(id); });
     persistSelection(); renderResults(); announce(palette.title + " added to your selection.");
   });
+  $("download-palette").addEventListener("click", function (event) {
+    const palette = palettesById.get(state.palette); if (!palette) return;
+    event.preventDefault();
+    const recipe = {};
+    ["schema_version", "id", "title", "description", "asset_ids", "roles", "notes", "production_approved"].forEach(function (key) { recipe[key] = palette[key]; });
+    downloadJson(recipe, palette.id + ".json");
+    announce(palette.title + " palette recipe saved.");
+  });
   $("saved-button").addEventListener("click", function () {
     state.savedOnly = !state.savedOnly;
     renderResults();
@@ -286,11 +302,7 @@
     saved.clear(); persistSelection(); renderResults(); announce("Selection cleared. Source textures are unchanged.");
   });
   $("export-selection").addEventListener("click", function () {
-    const blob = new Blob([JSON.stringify(core.selectionDocument(saved), null, 2) + "\n"], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a"); link.href = url; link.download = "slopaterial-selection.json";
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    downloadJson(core.selectionDocument(saved), "slopaterial-selection.json");
     announce("Selection JSON saved. Use it with tools/export_bundle.py to collect the source files.");
   });
   $("import-selection").addEventListener("click", function () { $("selection-file").click(); });
@@ -324,6 +336,12 @@
     return row;
   }
 
+  function closeInspector() {
+    state.asset = "";
+    updateHash();
+    $("detail-dialog").close();
+  }
+
   function openAsset(id, trigger) {
     const asset = byId.get(id);
     if (!asset) return;
@@ -344,7 +362,14 @@
     $("detail-badges").replaceChildren(text("span", core.STAGES[asset.stage] || pretty(asset.stage), "badge" + (asset.stage === "roughref" ? " rough" : "")), text("span", "Not production-approved", "badge"));
     $("download-source").href = core.sourceUrl(asset.path);
     $("download-source").download = asset.path.split("/").pop();
+    $("source-integrity-note").textContent = location.protocol === "file:" ? "Original stored PNG. If your browser opens it in a new tab, use Save image as. Preview settings do not change the source." : "Downloads are the original stored source files. Preview settings do not change them.";
     $("detail-provenance").textContent = asset.provenance || "See the source collection README for provenance.";
+    $("generation-details").hidden = !asset.generation_metadata_path;
+    if (asset.generation_metadata_path) {
+      $("generation-source").href = core.sourceUrl(asset.generation_metadata_path);
+      $("generation-tool").textContent = [asset.generator, asset.generated_at].filter(Boolean).join(" · ");
+      $("generation-prompt-sha").textContent = asset.prompt_sha256 ? "Prompt SHA-256: " + asset.prompt_sha256 : "";
+    }
     $("detail-path").value = asset.path;
     $("detail-sha").value = asset.sha256;
     const reencoded = asset.source_sha256 && asset.source_sha256 !== asset.sha256;
@@ -362,7 +387,7 @@
       const button = text("button", tag); button.type = "button";
       button.addEventListener("click", function () {
         state.query = tag; controls.query.value = tag;
-        $("detail-dialog").close(); renderResults(); controls.query.focus();
+        closeInspector(); renderResults(); controls.query.focus();
       });
       $("detail-tags").append(button);
     });
@@ -464,12 +489,12 @@
   $("previous-asset").addEventListener("click", function () { navigateAsset(-1); });
   $("next-asset").addEventListener("click", function () { navigateAsset(1); });
   $("save-detail").addEventListener("click", function () { if (activeAsset) toggleSaved(activeAsset.id); });
-  $("close-detail").addEventListener("click", function () { $("detail-dialog").close(); });
+  $("close-detail").addEventListener("click", closeInspector);
+  $("detail-dialog").addEventListener("cancel", function (event) { event.preventDefault(); closeInspector(); });
   $("detail-dialog").addEventListener("close", function () {
+    if ($("detail-dialog").open) return;
     const lastId = activeAsset && activeAsset.id;
     activeAsset = null;
-    if (!suppressCloseHash) { state.asset = ""; updateHash(); }
-    suppressCloseHash = false;
     if ($("toast").parentNode === $("detail-dialog")) { $("toast").hidden = true; document.body.append($("toast")); }
     if (opener && opener.isConnected) opener.focus({ preventScroll: true });
     else {
@@ -499,12 +524,25 @@
     dialog.addEventListener("click", function (event) {
       if (event.target !== dialog) return;
       const rect = dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+        if (dialog === $("detail-dialog")) closeInspector(); else dialog.close();
+      }
     });
   });
 
   document.addEventListener("keydown", function (event) {
     const editing = /INPUT|SELECT|TEXTAREA/.test(event.target.tagName) || event.target.isContentEditable;
+    const modal = $("detail-dialog").open ? $("detail-dialog") : $("guide-dialog").open ? $("guide-dialog") : null;
+    if (event.key === "Tab" && modal) {
+      const controls = Array.from(modal.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]"))
+        .filter(function (element) { return !element.disabled && element.tabIndex >= 0 && element.getClientRects().length; });
+      const first = controls[0]; const last = controls[controls.length - 1];
+      if (first && event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+      } else if (last && !event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    }
     if (event.key === "/" && !editing && !$("detail-dialog").open && !$("guide-dialog").open && !event.ctrlKey && !event.metaKey) { event.preventDefault(); controls.query.focus(); }
     if ($("detail-dialog").open && !editing && !event.altKey && !event.ctrlKey && !event.metaKey) {
       if (event.key === "ArrowLeft") { event.preventDefault(); navigateAsset(-1); }
@@ -514,7 +552,7 @@
   window.addEventListener("hashchange", function () {
     state = core.readHash(location.hash); syncControls(); renderResults();
     if (state.asset && byId.has(state.asset)) openAsset(state.asset);
-    else if ($("detail-dialog").open) { suppressCloseHash = true; $("detail-dialog").close(); }
+    else if ($("detail-dialog").open) closeInspector();
   });
   window.addEventListener("resize", function () { if ($("detail-dialog").open && isFitted) fitPreview(); });
 

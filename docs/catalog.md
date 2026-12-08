@@ -93,7 +93,7 @@ python tools/catalog.py export --output exports/catalog.json
 python tools/catalog.py validate
 ```
 
-Export is deterministic: it contains no clock time, machine-specific absolute
+Export is deterministic: it contains no export-time timestamp, machine-specific absolute
 paths or source rewriting. Repeating the same export leaves identical bytes.
 It refuses a different existing output unless `--force` is supplied, refuses
 symlink output files, and always refuses output under the authoritative maturity
@@ -111,6 +111,7 @@ these field groups:
 | Retrieval | `description`, `tags` |
 | PNG | `path` (repository-relative), `source_path` (pack-relative), `dimensions`, `mode`, `has_alpha`, `base_rgb`, `base_rgb_basis` |
 | Provenance | `quality`, `production_approved`, `provenance`, `sha256`, `source_sha256`, `decoded_rgb_sha256`, `transport_note` |
+| Recorded generation | Nullable `generation_metadata_path` (repository-relative), `generation_metadata_sha256`, `prompt_sha256`, `generated_at`, `generator` |
 | Original GIMP pattern | `pat`: null, or `filename`, `display_name`, `sha256`, `rebuild` (repository-relative) |
 | Recorded repeat diagnostics | `seam`: `left_right_mae`, `top_bottom_mae`, `left_right_ratio`, `top_bottom_ratio`, nullable `mean_interior_left_right` and `mean_interior_top_bottom`, `assessment` |
 
@@ -138,6 +139,15 @@ Source PNGs must stay within their own pack even through symlinks. Original
 packs retain their 10/46 entry counts; add future work in a separately named
 pack. New catalogs are discovered beneath the existing maturity folders and
 must carry their own provenance.
+
+New reference packs can supply a consistent `pack_title` on every source row.
+When generation records are present, their JSON path must remain inside the
+pack and all five generation fields must be supplied together. The timestamp
+is the recorded source-generation date, not the time an index is exported.
+Selection bundles preserve the referenced generation JSON, verify its exact
+checksum, and match each selected source to its recorded prompt, generator and
+date. Basic catalog loading checks metadata structure and containment; it does
+not substitute for the integrity verifier's content checks.
 
 `load_collections(root, assets=assets)` validates the optional curated palettes
 in [`collections/`](../collections/README.md). Each collection contains exact

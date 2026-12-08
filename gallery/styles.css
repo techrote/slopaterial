@@ -20,3 +20,4 @@ dialog{border:1px solid #c4cec0;border-radius:14px;color:var(--ink);background:v
 .results-context{display:flex;align-items:center;justify-content:flex-end;gap:15px}.results-context .quiet-button{font-size:10px;min-height:30px;padding:6px 8px;white-space:nowrap;border-color:var(--line)}
 @media(max-width:800px){.results-context{gap:10px;max-width:72%}.results-context p{max-width:none}.results-toolbar{align-items:center}}
 @media(max-width:520px){.results-context{gap:6px;max-width:67%}.results-context p{font-size:8px;text-align:right}.results-context .quiet-button{font-size:8px;padding:5px;min-height:28px}.results-toolbar h2{min-width:75px}}
+.detail-header>div:first-child{min-width:0}.detail-header h2,.detail-description,.source-details p{overflow-wrap:anywhere}

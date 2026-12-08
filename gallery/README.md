@@ -8,7 +8,8 @@ PNG links remain valid.
 
 ## Browse and inspect
 
-- Search material names, colours, descriptions and tags. Every word must match;
+- Search material names, colours, descriptions and tags. Partial words are useful
+  while typing (for example, `brus` finds brushed surfaces). Every word must match;
   quoted phrases stay together and `-word` excludes a term.
   Common spelling variants such as `gray` / `grey`, `aluminum` / `aluminium`
   and `fiber` / `fibre` find the same materials.
@@ -24,12 +25,19 @@ PNG links remain valid.
 - Preview backgrounds, scale and ink strength do not change PNG downloads.
   Downloads link directly to the canonical source file and the inspector shows
   its stored SHA-256, original provenance and any import re-encode exception.
+  Some browsers ignore forced downloads for local `file://` links; in that case
+  the PNG opens in a separate tab and **Save image as** keeps the same source.
 
 The card images are derived 320-pixel previews, not replacement source assets.
 Fine grain and linework should be judged in the full source inspector. Numerical
 seam ratios help find suspicious joins but do not certify visual quality.
 `roughref` remains unverified; `mediumqual` remains a candidate. No production
 promotion, license or PBR measurement is implied.
+
+For new generated references, **Provenance & source identity** also links the
+recorded generation prompt and metadata when supplied by that source catalog.
+The original prompt checksum, generator and generation date stay visible; this
+record does not imply that the pixels can be deterministically regenerated.
 
 ## Working palettes
 
@@ -42,8 +50,9 @@ different palette resets those search filters so all of its members are shown.
 An active palette includes its intended use and notes. The inspector describes
 each texture's suggested role within that palette. **Add palette to selection**
 adds the complete combination, including members hidden by your current search.
-**Save palette JSON** downloads the authoritative selection recipe from
-`collections/`, which works directly with the bundle exporter. These are
+**Save palette JSON** writes the catalog's palette recipe, which works directly
+with the bundle exporter. Its information comes from the source recipe in
+`collections/`; JSON formatting may differ. These are
 curatorial suggestions and do not change a source's maturity or provenance.
 
 ## Working selections
@@ -107,3 +116,38 @@ Left/right arrow keys move between matching textures when focus is not in an
 editing control. Repeat zoom areas support normal keyboard scrolling. Reduced
 motion preferences disable hover movement. Mobile layout keeps the preview
 above source information and avoids horizontal page scrolling.
+
+## Optional browser regression suite
+
+The application has no runtime dependencies. Its optional browser tests install
+separately from the core Python tools:
+
+```sh
+python -m pip install -r requirements-browser.txt
+python -m playwright install chromium firefox
+python tests/browser_gallery.py --browser chromium --browser firefox
+```
+
+The runner starts an isolated temporary localhost server and new disposable
+browser contexts. Each engine runs the same scenarios over HTTP and directly
+from `file://` with networking disabled from the start: browsing and filters,
+source-scale repeats, mixed-size layers, exact source PNG bytes, selection JSON
+export/reimport and persistence, keyboard/focus/deep links, curated palettes,
+and mobile layout with the provenance exception. It never uses a person's open
+browser session. It also rejects unexpected external network requests and page
+JavaScript errors.
+
+Reports and screenshots go to `build/browser-check/` by default. Use
+`--output /path/to/evidence` for a different destination. The JSON report records
+browser and Playwright versions, the SHA-256 of the tested gallery files, each
+scenario's outcome and any failure detail. Source files changing during the run
+fail qualification. Missing requested browsers fail by default;
+`--allow-missing-browsers` explicitly records them as skipped for local diagnosis.
+Optional `--chromium-executable` and `--firefox-executable` accept compatible
+installed engines; use a matching Playwright build for Firefox.
+
+Some local-file browsers open PNGs in their image viewer instead of respecting
+the anchor's `download` attribute. The suite accepts this documented path only
+for `file://`, verifies the image tab's exact canonical source URL and response
+SHA-256, and keeps the inspector open. HTTP downloads are checked as downloads.
+Selections and palette JSON use Blob downloads in both modes.

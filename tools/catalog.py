@@ -238,6 +238,24 @@ def _normalize_row(raw: dict, root: Path, catalog_relative: PurePosixPath, line_
     if base_rgb is not None and (not isinstance(base_rgb, list) or len(base_rgb) != 3 or any(type(channel) is not int or not 0 <= channel <= 255 for channel in base_rgb)):
         _fail("base_rgb must be null or three integer channels from 0 to 255", context)
     metadata = _PACK_METADATA.get(pack, {})
+    default_pack_title = metadata.get("title", re.sub(r"^material_texture_pack_(\d+)$", r"Texture Pack \1", pack).replace("_", " "))
+    pack_title = _text(raw.get("pack_title", default_pack_title), "pack_title", context)
+    if "title" in metadata and pack_title != metadata["title"]:
+        _fail("original pack title must remain unchanged", context)
+    generation_fields = ("generation_metadata_path", "generation_metadata_sha256", "prompt_sha256", "generated_at", "generator")
+    generation = dict.fromkeys(generation_fields)
+    if any(field in raw for field in generation_fields):
+        metadata_path = _relative_path(raw.get("generation_metadata_path"), "generation_metadata_path", context)
+        if metadata_path.suffix.lower() != ".json":
+            _fail("generation_metadata_path must name a JSON file", context)
+        _contained_file(root.joinpath(*pack_path.parts), metadata_path, context)
+        generation = {
+            "generation_metadata_path": (pack_path / metadata_path).as_posix(),
+            "generation_metadata_sha256": _digest(raw.get("generation_metadata_sha256"), "generation_metadata_sha256", context),
+            "prompt_sha256": _digest(raw.get("prompt_sha256"), "prompt_sha256", context),
+            "generated_at": _text(raw.get("generated_at"), "generated_at", context),
+            "generator": _text(raw.get("generator"), "generator", context),
+        }
     provenance = _text(raw.get("provenance", metadata.get("provenance")), "provenance", context)
     try:
         seam = normalize_seam(raw.get("seam"), stage)
@@ -268,7 +286,7 @@ def _normalize_row(raw: dict, root: Path, catalog_relative: PurePosixPath, line_
         "source_id": source_id,
         "title": title,
         "pack": pack,
-        "pack_title": metadata.get("title", re.sub(r"^material_texture_pack_(\d+)$", r"Texture Pack \1", pack).replace("_", " ")),
+        "pack_title": pack_title,
         "pack_path": pack_path.as_posix(),
         "catalog_path": catalog_relative.as_posix(),
         "stage": stage,
@@ -292,6 +310,7 @@ def _normalize_row(raw: dict, root: Path, catalog_relative: PurePosixPath, line_
         "pat": pat,
         "seam": seam,
         "provenance": provenance,
+        **generation,
     }
 
 
@@ -323,11 +342,15 @@ def _read_catalogs(root: Path | str) -> tuple[list[dict], list[dict]]:
             _fail(f"cannot read UTF-8 catalog: {exc}", relative.as_posix())
         count = 0
         pat_names = set()
+        pack_title = None
         for number, line in enumerate(lines, 1):
             if not line.strip():
                 continue
             raw = _parse_json(line, f"{relative}:{number}")
             asset = _normalize_row(raw, root, relative, number)
+            if pack_title is not None and asset["pack_title"] != pack_title:
+                _fail("pack_title must be consistent across all rows", f"{relative}:{number}")
+            pack_title = asset["pack_title"]
             if asset["id"].casefold() in identifiers:
                 _fail(f"duplicate asset id {asset['id']}", f"{relative}:{number}")
             if asset["path"].casefold() in source_paths:
@@ -581,7 +604,13 @@ def _write_index(path: Path, serialized: str, root: Path, force: bool) -> None:
         with tempfile.NamedTemporaryFile(dir=destination.parent, prefix=f".{destination.name}.", suffix=".tmp", delete=False) as handle:
             temporary = Path(handle.name)
             handle.write(content)
-        os.replace(temporary, destination)
+        if force:
+            os.replace(temporary, destination)
+        else:
+            try:
+                os.link(temporary, destination)
+            except FileExistsError:
+                _fail(f"output appeared during export and was left untouched: {destination}")
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)

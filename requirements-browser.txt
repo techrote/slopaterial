@@ -1,0 +1,3 @@
+# Optional browser regression dependencies; browsing the gallery needs none.
+# Install browser engines separately: python -m playwright install chromium firefox
+playwright>=1.52,<2

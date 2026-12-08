@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Optional real-browser regressions for Slopaterial's static material gallery.
+
+Install separately from the core tools:
+    python -m pip install playwright
+    python -m playwright install chromium firefox
+    python tests/browser_gallery.py --browser chromium --browser firefox
+
+Runs fresh isolated browser contexts against both file:// (offline from the
+start) and a temporary localhost HTTP server. It never controls a user's
+existing browser session, publishes a site, or modifies source assets.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+import functools
+import hashlib
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import importlib.metadata
+from pathlib import Path
+import re
+import shutil
+import sys
+import tempfile
+import threading
+import time
+import traceback
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.catalog import build_index
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+
+@contextmanager
+def local_server(root: Path):
+    handler = functools.partial(QuietHandler, directory=str(root))
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+class GalleryBrowserSuite:
+    def __init__(self, root: Path, browser, browser_name: str, base_url: str, output: Path, timeout: int):
+        self.root = root
+        self.browser = browser
+        self.browser_name = browser_name
+        self.base_url = base_url
+        self.output = output
+        self.timeout = timeout
+        self.index = build_index(root)
+        self.assets = self.index["assets"]
+        self.by_id = {asset["id"]: asset for asset in self.assets}
+        self.material = self.find_asset("01_Satin_Brass")
+        self.ink = self.find_asset("07_Technical_Square_Grid")
+        self.rough = next(asset for asset in self.assets if asset["stage"] == "roughref" and asset["dimensions"][0] != self.ink["dimensions"][0])
+        self.results = []
+        self.mode = ""
+        self.page = None
+        self.expect = None
+
+    def find_asset(self, source_id: str):
+        matches = [asset for asset in self.assets if asset["source_id"] == source_id]
+        if len(matches) != 1:
+            raise ValueError(f"Regression fixture asset is missing or ambiguous: {source_id}")
+        return matches[0]
+
+    def entry_url(self):
+        if self.mode == "file":
+            return (self.root / "gallery/index.html").as_uri()
+        return self.base_url + "/gallery/index.html"
+
+    def screenshot(self, name: str):
+        path = self.output / f"{self.browser_name}-{self.mode}-{name}.png"
+        self.page.screenshot(path=str(path), animations="disabled")
+        return str(path)
+
+    def reset(self):
+        self.page.goto(self.entry_url(), wait_until="load")
+        self.page.wait_for_function("window.SLOPATERIAL_CATALOG && document.querySelectorAll('.material-card').length > 0")
+        self.expect(self.page.locator("#result-count")).to_have_text(str(len(self.assets)))
+
+    def inspect(self, asset):
+        self.page.get_by_role("button", name="Inspect " + asset["title"], exact=True).click()
+        self.expect(self.page.locator("#detail-dialog")).to_be_visible()
+        self.expect(self.page.locator("#detail-title")).to_have_text(asset["title"])
+
+    def source_image_loaded(self):
+        self.expect(self.page.locator("#preview-error")).to_be_hidden()
+        self.page.wait_for_function("""() => {
+          const background = getComputedStyle(document.getElementById('base-layer')).backgroundImage;
+          const ink = getComputedStyle(document.getElementById('ink-layer')).backgroundImage;
+          return background !== 'none' || ink !== 'none';
+        }""")
+        self.page.evaluate("""async () => {
+          const layers = ['base-layer', 'ink-layer'];
+          await Promise.all(layers.map(id => {
+            const background = getComputedStyle(document.getElementById(id)).backgroundImage;
+            if (background === 'none') return Promise.resolve();
+            const source = background.slice(4, -1).replace(/^["']|["']$/g, '');
+            return new Promise((resolve, reject) => {
+              const image = new Image();
+              image.onload = () => image.naturalWidth ? resolve() : reject(new Error('Empty image'));
+              image.onerror = () => reject(new Error('Source layer could not decode: ' + source));
+              image.src = source;
+            });
+          }));
+        }""")
+
+    def no_page_overflow(self):
+        dimensions = self.page.evaluate("({width: innerWidth, scroll: document.documentElement.scrollWidth})")
+        assert dimensions["scroll"] <= dimensions["width"] + 1, dimensions
+
+    def test_initial_library(self):
+        self.expect(self.page.locator(".material-card")).to_have_count(len(self.assets))
+        self.expect(self.page.locator("#collection-total")).to_have_text(str(len(self.assets)))
+        first = self.page.locator(".card-image img").first
+        self.expect(first).to_be_visible()
+        self.page.wait_for_function("document.querySelector('.card-image img').complete && document.querySelector('.card-image img').naturalWidth > 0")
+        self.no_page_overflow()
+        self.screenshot("library")
+
+    def test_search_filters_and_empty_state(self):
+        search = self.page.get_by_role("searchbox", name="Search materials")
+        search.fill("brass")
+        assert 0 < int(self.page.locator("#result-count").inner_text()) < len(self.assets)
+        self.expect(self.page.get_by_role("button", name="Inspect " + self.material["title"], exact=True)).to_be_visible()
+        search.fill("aluminum")
+        assert 0 < int(self.page.locator("#result-count").inner_text()) < len(self.assets)
+        aluminium = self.find_asset("seamless_brushed_aluminium_texture")
+        self.expect(self.page.get_by_role("button", name="Inspect " + aluminium["title"], exact=True)).to_be_visible()
+        search.fill("no-such-surface-93742")
+        self.expect(self.page.locator("#result-count")).to_have_text("0")
+        self.expect(self.page.locator("#empty-results")).to_be_visible()
+        self.page.get_by_role("button", name="Show all textures", exact=True).click()
+        self.page.get_by_role("combobox", name="Type", exact=True).select_option("overlay")
+        self.expect(self.page.locator("#result-count")).to_have_text(str(sum(asset["has_alpha"] for asset in self.assets)))
+        self.page.get_by_role("button", name="Reset filters", exact=True).click()
+        self.page.get_by_role("combobox", name="Collection", exact=True).select_option(self.material["pack"])
+        self.page.get_by_role("combobox", name="Family", exact=True).select_option("metals")
+        expected = [asset for asset in self.assets if asset["pack"] == self.material["pack"] and asset["category"] == "metals"]
+        self.expect(self.page.locator("#result-count")).to_have_text(str(len(expected)))
+        self.page.get_by_role("combobox", name="Maturity", exact=True).select_option("roughref")
+        self.expect(self.page.locator("#result-count")).to_have_text("0")
+
+    def test_repeat_scale_layers_and_source_download(self):
+        self.inspect(self.material)
+        self.page.get_by_role("combobox", name="Ink overlay", exact=True).select_option(self.ink["id"])
+        self.page.get_by_role("button", name="100%", exact=True).click()
+        expected = self.material["dimensions"][0] * 2
+        self.expect(self.page.locator("#preview-stage")).to_have_css("width", f"{expected}px")
+        self.page.get_by_role("button", name="3 × 3", exact=True).click()
+        self.expect(self.page.locator("#preview-stage")).to_have_css("width", f"{self.material['dimensions'][0] * 3}px")
+        self.page.get_by_label("Seam guides", exact=True).check()
+        self.expect(self.page.locator("#seam-guides")).to_be_visible()
+        strength = self.page.locator("#ink-opacity")
+        strength.focus()
+        strength.press("Home")
+        self.expect(self.page.locator("#ink-layer")).to_have_css("opacity", "0")
+        strength.press("End")
+        self.expect(self.page.locator("#ink-layer")).to_have_css("opacity", "1")
+        self.page.get_by_role("button", name="Fit", exact=True).click()
+        self.source_image_loaded()
+        self.screenshot("repeat-inspector")
+        downloads, popups = [], []
+        self.page.on("download", lambda download: downloads.append(download))
+        self.page.on("popup", lambda popup: popups.append(popup))
+        self.page.get_by_role("link", name=re.compile("Download source PNG")).click()
+        deadline = time.monotonic() + self.timeout / 1000
+        while not downloads and not popups and time.monotonic() < deadline:
+            self.page.wait_for_timeout(50)
+        if downloads:
+            download = downloads[0]
+            raw = Path(download.path()).read_bytes()
+            assert download.suggested_filename == Path(self.material["path"]).name
+            access = "download"
+        elif popups and self.mode == "file":
+            popup = popups[0]
+            popup.wait_for_load_state("load")
+            assert popup.url == (self.root / self.material["path"]).as_uri(), popup.url
+            response = popup.reload(wait_until="load")
+            assert response, "The source image tab did not return its file response"
+            raw = response.body()
+            popup.close()
+            access = "original source opened in a separate image tab; local browser ignores forced download"
+        else:
+            raise AssertionError("The source link produced neither a PNG download nor a local image tab")
+        assert hashlib.sha256(raw).hexdigest() == self.material["sha256"], "Browser source PNG bytes differ from the canonical stored source"
+        self.expect(self.page.locator("#detail-sha")).to_have_value(self.material["sha256"])
+        return {"source_access": access, "source_sha256": self.material["sha256"]}
+
+    def test_different_tile_sizes_preserve_source_pixel_scale(self):
+        self.inspect(self.rough)
+        self.page.get_by_role("combobox", name="Ink overlay", exact=True).select_option(self.ink["id"])
+        self.page.get_by_role("button", name="100%", exact=True).click()
+        self.expect(self.page.locator("#base-layer")).to_have_css("background-size", f"{self.rough['dimensions'][0]}px {self.rough['dimensions'][1]}px")
+        self.expect(self.page.locator("#ink-layer")).to_have_css("background-size", f"{self.ink['dimensions'][0]}px {self.ink['dimensions'][1]}px")
+        self.expect(self.page.locator("#seam-assessment")).to_contain_text("Unverified reference")
+        self.page.get_by_role("button", name="Close texture inspector", exact=True).click()
+        self.inspect(self.ink)
+        self.page.get_by_role("combobox", name="Base material", exact=True).select_option(self.material["id"])
+        self.page.get_by_role("combobox", name="Paper / backdrop", exact=True).select_option("checker")
+        self.expect(self.page.locator("#preview-stage")).to_have_class(re.compile("checker"))
+        self.source_image_loaded()
+
+    def test_selection_export_reimport_and_reload(self):
+        self.page.get_by_role("button", name="Add " + self.material["title"] + " to selection", exact=True).click()
+        self.page.get_by_role("button", name="Add " + self.ink["title"] + " to selection", exact=True).click()
+        self.expect(self.page.locator("#saved-count")).to_have_text("2")
+        self.page.get_by_role("searchbox", name="Search materials").fill("graphite")
+        self.expect(self.page.locator("#saved-count")).to_have_text("2")
+        self.page.get_by_role("button", name="Reset filters", exact=True).click()
+        self.page.get_by_role("button", name=re.compile(r"^Selection 2$")).click()
+        self.expect(self.page.locator("#result-count")).to_have_text("2")
+        with self.page.expect_download() as downloaded:
+            self.page.get_by_role("button", name="Save selection JSON", exact=True).click()
+        download = downloaded.value
+        expected_ids = sorted([self.material["id"], self.ink["id"]])
+        data = json.loads(Path(download.path()).read_text(encoding="utf-8"))
+        assert data == {"schema_version": 1, "asset_ids": expected_ids}, data
+        assert download.suggested_filename == "slopaterial-selection.json"
+        with tempfile.TemporaryDirectory() as temporary:
+            selection = Path(temporary) / "selection.json"
+            selection.write_text(json.dumps(data), encoding="utf-8")
+            self.page.get_by_role("button", name="Clear selection", exact=True).click()
+            self.expect(self.page.locator("#saved-count")).to_have_text("0")
+            self.page.locator("#selection-file").set_input_files(selection)
+            self.expect(self.page.locator("#saved-count")).to_have_text("2")
+            bad = Path(temporary) / "unknown.json"
+            bad.write_text(json.dumps({"schema_version": 1, "asset_ids": ["missing:asset"]}), encoding="utf-8")
+            self.page.locator("#selection-file").set_input_files(bad)
+            self.expect(self.page.locator("#toast")).to_contain_text("unknown asset")
+            self.expect(self.page.locator("#saved-count")).to_have_text("2")
+        self.page.reload(wait_until="load")
+        self.expect(self.page.locator("#saved-count")).to_have_text("2")
+        self.expect(self.page.locator("#result-count")).to_have_text("2")
+
+    def test_keyboard_dialog_focus_and_deep_link(self):
+        self.page.locator("body").click(position={"x": 2, "y": 2})
+        self.page.keyboard.press("/")
+        self.expect(self.page.get_by_role("searchbox", name="Search materials")).to_be_focused()
+        self.page.get_by_role("searchbox", name="Search materials").fill("brass")
+        self.inspect(self.material)
+        for _ in range(34):
+            self.page.keyboard.press("Tab")
+            assert self.page.evaluate("document.getElementById('detail-dialog').contains(document.activeElement)"), "Keyboard focus escaped the modal inspector"
+        view_url = self.page.url
+        assert "asset=" in view_url and "q=brass" in view_url, view_url
+        self.page.keyboard.press("Escape")
+        self.expect(self.page.locator("#detail-dialog")).to_be_hidden()
+        self.expect(self.page.get_by_role("button", name="Inspect " + self.material["title"], exact=True)).to_be_focused()
+        self.page.goto(view_url, wait_until="load")
+        self.expect(self.page.locator("#detail-dialog")).to_be_visible()
+        self.expect(self.page.locator("#detail-title")).to_have_text(self.material["title"])
+
+    def test_palette_roles_and_complete_selection(self):
+        palettes = self.index.get("collections", [])
+        if not palettes:
+            return {"skip": "No curated palettes in this checkout"}
+        palette = palettes[0]
+        self.page.get_by_role("button", name=f"Browse {palette['title']} palette, {len(palette['asset_ids'])} textures", exact=True).click()
+        self.expect(self.page.locator("#result-count")).to_have_text(str(len(palette["asset_ids"])))
+        self.expect(self.page.locator("#palette-description")).to_have_text(palette["description"])
+        first = self.by_id[palette["asset_ids"][0]]
+        self.inspect(first)
+        self.expect(self.page.locator("#palette-role")).to_contain_text(palette["title"])
+        self.page.keyboard.press("Escape")
+        self.page.get_by_role("searchbox", name="Search materials").fill(first["title"])
+        self.page.get_by_role("button", name="Add palette to selection", exact=True).click()
+        self.expect(self.page.locator("#saved-count")).to_have_text(str(len(palette["asset_ids"])))
+        with self.page.expect_download() as downloaded:
+            self.page.get_by_role("link", name="Save palette JSON ↓", exact=True).click()
+        recipe = json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))
+        assert recipe["asset_ids"] == palette["asset_ids"]
+
+    def test_mobile_layout_and_provenance(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.no_page_overflow()
+        self.screenshot("mobile-library")
+        exception = next(asset for asset in self.assets if asset["source_sha256"] != asset["sha256"])
+        self.inspect(exception)
+        self.page.get_by_text("Provenance & source identity", exact=True).click()
+        self.expect(self.page.locator("#reencode-note")).to_be_visible()
+        self.expect(self.page.locator("#reencode-note")).to_contain_text(exception["source_sha256"])
+        dialog_size = self.page.locator("#detail-dialog").evaluate("element => ({client: element.clientWidth,scroll:element.scrollWidth})")
+        assert dialog_size["scroll"] <= dialog_size["client"] + 1, dialog_size
+        self.no_page_overflow()
+        self.page.locator("#detail-title").scroll_into_view_if_needed()
+        self.screenshot("mobile-inspector")
+
+    def run(self, expect):
+        self.expect = expect
+        tests = [
+            self.test_initial_library, self.test_search_filters_and_empty_state,
+            self.test_repeat_scale_layers_and_source_download,
+            self.test_different_tile_sizes_preserve_source_pixel_scale,
+            self.test_selection_export_reimport_and_reload,
+            self.test_keyboard_dialog_focus_and_deep_link,
+            self.test_palette_roles_and_complete_selection, self.test_mobile_layout_and_provenance,
+        ]
+        for mode in ("file", "http"):
+            self.mode = mode
+            for method in tests:
+                name = method.__name__.removeprefix("test_")
+                start = time.perf_counter()
+                context = None
+                errors = []
+                external = []
+                result = {"browser": self.browser_name, "mode": mode, "offline": mode == "file", "test": name}
+                try:
+                    context = self.browser.new_context(viewport={"width": 1440, "height": 1080}, accept_downloads=True, device_scale_factor=1, reduced_motion="reduce")
+                    if mode == "file":
+                        context.set_offline(True)
+                    self.page = context.new_page()
+                    self.page.set_default_timeout(self.timeout)
+                    self.page.set_default_navigation_timeout(self.timeout)
+                    self.page.on("pageerror", lambda error: errors.append(str(error)))
+                    self.page.on("request", lambda request: external.append(request.url) if not request.url.startswith(("file:", "data:", "blob:", self.base_url + "/")) else None)
+                    self.reset()
+                    outcome = method()
+                    if errors:
+                        raise AssertionError("Browser JavaScript errors: " + " | ".join(errors))
+                    if external:
+                        raise AssertionError("Unexpected external network requests: " + ", ".join(external))
+                    result.update({"status": "skipped", "reason": outcome["skip"]} if outcome and outcome.get("skip") else {"status": "passed"})
+                    if outcome and not outcome.get("skip"):
+                        result["details"] = outcome
+                except Exception as exc:
+                    result.update(status="failed", error=str(exc), traceback=traceback.format_exc())
+                    try:
+                        result["screenshot"] = self.screenshot("failed-" + name)
+                    except Exception:
+                        pass
+                finally:
+                    result["seconds"] = round(time.perf_counter() - start, 3)
+                    if context:
+                        context.close()
+                self.results.append(result)
+                print(f"{result['status'].upper():7} {self.browser_name:8} {mode:4} {name} ({result['seconds']:.2f}s)", flush=True)
+                if result["status"] == "failed":
+                    print(result["error"], flush=True)
+                    if context is None:
+                        return self.results
+        return self.results
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--browser", choices=("chromium", "firefox"), action="append", help="repeat to test both; defaults to chromium")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/browser-check", help="JSON report and screenshots directory")
+    parser.add_argument("--timeout", type=int, default=10000, help="per-action timeout in milliseconds")
+    parser.add_argument("--chromium-executable", type=Path, help="use an installed Chromium instead of Playwright's bundled browser")
+    parser.add_argument("--firefox-executable", type=Path, help="use a Playwright-compatible Firefox executable instead of the default bundle")
+    parser.add_argument("--allow-missing-browsers", action="store_true", help="record unavailable engines as skipped; default is a failure")
+    arguments = parser.parse_args(argv)
+    try:
+        from playwright.sync_api import sync_playwright, expect
+    except ImportError:
+        parser.exit(2, "Optional browser tests require playwright: python -m pip install playwright\nThen install engines with: python -m playwright install chromium firefox\n")
+    root = arguments.root.resolve()
+    output = arguments.output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    browsers = list(dict.fromkeys(arguments.browser or ["chromium"]))
+    source_paths = [root / "gallery" / name for name in ("index.html", "app.js", "core.js", "styles.css", "catalog.js")]
+    source_hashes = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in source_paths}
+    report = {"schema_version": 1, "suite": "Slopaterial static gallery", "playwright_version": importlib.metadata.version("playwright"), "source_sha256": source_hashes, "results": [], "browsers": {}}
+    with local_server(root) as base_url, sync_playwright() as playwright:
+        for name in browsers:
+            engine = getattr(playwright, name)
+            launch_options = {"headless": True}
+            if name == "chromium":
+                explicit = arguments.chromium_executable
+                if explicit:
+                    launch_options["executable_path"] = str(explicit)
+                elif not Path(engine.executable_path).is_file() and shutil.which("chromium"):
+                    launch_options["executable_path"] = shutil.which("chromium")
+            elif name == "firefox" and arguments.firefox_executable:
+                launch_options["executable_path"] = str(arguments.firefox_executable)
+            try:
+                browser = engine.launch(**launch_options)
+            except Exception as exc:
+                status = "skipped" if arguments.allow_missing_browsers else "failed"
+                report["results"].append({"browser": name, "test": "launch", "status": status, "error": str(exc)})
+                print(f"{status.upper()} {name} unavailable: {exc}", flush=True)
+                continue
+            try:
+                report["browsers"][name] = browser.version
+                suite = GalleryBrowserSuite(root, browser, name, base_url, output, arguments.timeout)
+                report["results"].extend(suite.run(expect))
+            finally:
+                browser.close()
+    if any(hashlib.sha256(path.read_bytes()).hexdigest() != source_hashes[path.relative_to(root).as_posix()] for path in source_paths):
+        report["results"].append({"test": "stable_source_identity", "status": "failed", "error": "Gallery files changed during browser qualification; rerun against one source state"})
+    report["passed"] = sum(result["status"] == "passed" for result in report["results"])
+    report["failed"] = sum(result["status"] == "failed" for result in report["results"])
+    report["skipped"] = sum(result["status"] == "skipped" for result in report["results"])
+    (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Browser regressions: {report['passed']} passed, {report['failed']} failed, {report['skipped']} skipped. Report: {output / 'report.json'}")
+    return 1 if report["failed"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

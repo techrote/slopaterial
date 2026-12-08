@@ -1,5 +1,8 @@
 # Source verification and GIMP pattern exports
 
+For ordinary colour swatches, see [GIMP colour-palette exports](palettes.md).
+For a new generated-reference pack, see [reference-pack registration](reference-packs.md).
+
 The source PNGs and JSONL catalogs remain the authority. These commands verify
 their contents and create derived exports; they never modify texture pixels,
 move assets between maturity folders, or declare production acceptance.

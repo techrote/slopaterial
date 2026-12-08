@@ -245,6 +245,10 @@ class HistoricalIntegrityTests(unittest.TestCase):
                     rebuild = fixture / asset["pat"]["rebuild"]
                     rebuild.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(ROOT / asset["pat"]["rebuild"], rebuild)
+                if asset.get("generation_metadata_path"):
+                    generation = fixture / asset["generation_metadata_path"]
+                    generation.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / asset["generation_metadata_path"], generation)
             for path in ROOT.glob("**/catalog.jsonl"):
                 if path.parts[len(ROOT.parts)] not in ("roughref", "mediumqual", "heavilyrefined"):
                     continue

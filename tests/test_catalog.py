@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -114,7 +115,7 @@ class RepositoryCatalogTests(unittest.TestCase):
         self.assertEqual(sum(source["count"] for source in first["source_catalogs"]), len(self.assets))
         encoded = json.dumps(first, sort_keys=True)
         self.assertNotIn(str(ROOT), encoded)
-        self.assertNotIn("generated_at", encoded)
+        self.assertNotIn("generated_at", first)  # Source generation dates belong to assets, never export-time metadata.
 
     def test_invalid_query_and_cli_filter_report_errors(self):
         with self.assertRaisesRegex(catalog.CatalogError, "search query"):
@@ -179,6 +180,35 @@ class CatalogFixtureTests(unittest.TestCase):
         self.assertEqual(assets[0]["pack_title"], "Texture Pack 03")
         self.assertEqual(assets[0]["seam"]["assessment"], "unverified-reference")
         self.assertFalse(assets[0]["production_approved"])
+
+    def test_new_pack_can_supply_one_consistent_display_title(self):
+        (self.pack / "other.png").write_bytes(b"other")
+        title = "Workshop surface references"
+        first = dict(self.row, pack_title=title)
+        second = dict(self.row, id="other", path="other.png", pack_title=title)
+        self.write(first, second)
+        self.assertEqual({asset["pack_title"] for asset in catalog.load_catalog(self.root)}, {title})
+        second["pack_title"] = "Conflicting title"
+        self.write(first, second)
+        with self.assertRaisesRegex(catalog.CatalogError, "consistent"):
+            catalog.load_catalog(self.root)
+
+    def test_generation_metadata_is_normalized_with_contained_path(self):
+        metadata = self.pack / "metadata" / "generation.json"
+        metadata.parent.mkdir()
+        metadata.write_text('{"schema_version":1}\n', encoding="utf-8")
+        fields = dict(generation_metadata_path="metadata/generation.json", generation_metadata_sha256=hashlib.sha256(metadata.read_bytes()).hexdigest(),
+                      prompt_sha256="d" * 64, generated_at="2026-12-08", generator="Recorded generator")
+        self.write(dict(self.row, **fields))
+        asset = catalog.load_catalog(self.root)[0]
+        self.assertEqual(asset["generation_metadata_path"], "roughref/fixture_pack/metadata/generation.json")
+        self.assertEqual(asset["generation_metadata_sha256"], fields["generation_metadata_sha256"])
+        for bad in (dict(fields, generation_metadata_path="../../outside.json"),
+                    dict(fields, prompt_sha256="invalid"), dict(fields, generated_at=None)):
+            with self.subTest(bad=bad):
+                self.write(dict(self.row, **bad))
+                with self.assertRaises(catalog.CatalogError):
+                    catalog.load_catalog(self.root)
 
     def test_pack_names_are_case_insensitively_unique(self):
         other = self.root / "mediumqual" / "FIXTURE_PACK"
@@ -323,6 +353,21 @@ class CatalogFixtureTests(unittest.TestCase):
         self.assertEqual(destination.read_text(encoding="utf-8"), "unrelated\n")
         self.assertEqual(catalog.main(args + ["--force"]), 0)
         self.assertEqual(destination.read_bytes(), original)
+
+    def test_concurrent_catalog_output_is_not_clobbered(self):
+        destination = self.root / "catalog.json"
+        import os
+        actual_link = os.link
+
+        def race(source, target):
+            Path(target).write_bytes(b"concurrent owner data")
+            return actual_link(source, target)
+
+        with patch("tools.catalog.os.link", side_effect=race), redirect_stderr(io.StringIO()):
+            result = catalog.main(["--root", str(self.root), "export", "--output", str(destination)])
+        self.assertEqual(result, 2)
+        self.assertEqual(destination.read_bytes(), b"concurrent owner data")
+        self.assertFalse(list(self.root.glob(".*.tmp")))
 
     def test_export_symlinks_are_rejected(self):
         destination = self.root / "catalog.json"

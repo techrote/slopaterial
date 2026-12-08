@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 if not exist "%~dp0gallery\index.html" (
     echo The material browser is missing. Extract the complete Slopaterial archive first.
     pause

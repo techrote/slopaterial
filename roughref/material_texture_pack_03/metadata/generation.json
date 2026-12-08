@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "title": "Workshop Surface References",
+  "generation_date": "2026-12-08",
+  "tool": "OpenAI built-in image generation",
+  "asset_status": "roughref; first generated references; no seamless or production acceptance",
+  "assets": [
+    {
+      "id": "oxidized_blue_steel",
+      "filename": "oxidized_blue_steel.png",
+      "category": "metals",
+      "kind": "weathered-metal",
+      "description": "Dark blue-grey oxidized steel with fine abrasion and sparse muted russet speckling; a restrained industrial surface reference.",
+      "tags": [
+        "metals",
+        "steel",
+        "oxidized",
+        "weathered",
+        "blue-grey",
+        "charcoal",
+        "industrial",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: square 2D material reference tile for Slopaterial, a library of restrained retro-workstation and industrial illustration fills.\nPrimary request: create one close-up, flat, unlit surface texture of very dark oxidized steel with fine blue-grey abrasion and tiny sparse burnt-umber oxidation flecks. Quiet mid-frequency mottling with fine tactile grain; distinctly weathered steel but no deep gouges.\nComposition: full-bleed square texture only, orthographic straight-on, uniform texture density and average brightness over the whole field; design opposite edges to meet in a seamless repeated tile. Aim for 1024 by 1024 pixels.\nPalette: charcoal blue-grey steel, restrained graphite highlights, small muted russet flecks, low-to-moderate contrast suitable under black technical line art.\nConstraints: only a continuous material surface. No objects, plate borders, bolts, seams, text, symbols, watermark, frame, perspective, cast shadows, central spotlight, vignette or baked directional lighting. Avoid large distinctive motifs that create obvious repetition. Keep it a colour surface reference, not a normal map or PBR chart.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    },
+    {
+      "id": "celadon_crazed_ceramic",
+      "filename": "celadon_crazed_ceramic.png",
+      "category": "coatings",
+      "kind": "ceramic",
+      "description": "Pale celadon ceramic glaze with fine irregular hairline crazing and subtle mineral speckles; quiet cool surface for technical illustration.",
+      "tags": [
+        "coatings",
+        "ceramic",
+        "celadon",
+        "sage",
+        "glaze",
+        "crazed",
+        "pale",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: one square, full-bleed 2D colour surface reference for a restrained retro-industrial illustration material library.\nPrimary request: A pale celadon ceramic glaze, desaturated light sage-grey, with a delicate irregular network of fine muted hairline crazing and sparse tiny mineral speckles. The hairline cracks are subtle, varying organically rather than a geometric grid. A single continuous glazed surface, no ceramic tile borders or grout. The finish has diffuse ceramic depth but no glossy hotspots. Keep most of the field light and quiet.\nComposition: orthographic straight-on, full frame continuous material texture, aim for 1024 by 1024 pixels. Uniform average brightness, scale and texture density; make opposite edges connect in a seamless repeat. Suitable as a subdued layer under technical black line art.\nConstraints: no text, watermark, frames, borders, objects, symbols, perspective, cast shadows, central focus, vignette or directional lighting; no large distinctive motifs. This is a colour surface reference, not a normal or roughness map.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    },
+    {
+      "id": "walnut_phenolic_fibre",
+      "filename": "walnut_phenolic_fibre.png",
+      "category": "coatings",
+      "kind": "phenolic-laminate",
+      "description": "Deep walnut-brown phenolic laminate with fine pressed paper fibres and restrained amber flecks; vintage instrument enclosure reference.",
+      "tags": [
+        "coatings",
+        "phenolic",
+        "laminate",
+        "bakelite",
+        "walnut",
+        "brown",
+        "amber",
+        "retro",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: one square, full-bleed 2D colour surface reference for a restrained retro-industrial illustration material library.\nPrimary request: Deep walnut-brown paper phenolic laminate, like an unpolished vintage electrical instrument enclosure surface seen very close up. Tightly pressed short paper fibres and tiny muted amber flecks embedded in warm chocolate resin. Subtle fine fibrous flow with mostly even low-contrast density. The whole image is a continuous sheet surface; no object, no cut edge, no circuit traces, no holes. Distinct from timber: no wood rings or wood grain.\nComposition: orthographic straight-on, full frame continuous material texture, aim for 1024 by 1024 pixels. Uniform average brightness, scale and texture density; make opposite edges connect in a seamless repeat. Suitable as a subdued layer under technical black line art.\nConstraints: no text, watermark, frames, borders, objects, symbols, perspective, cast shadows, central focus, vignette or directional lighting; no large distinctive motifs. This is a colour surface reference, not a normal or roughness map.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    },
+    {
+      "id": "warm_grey_pressed_felt",
+      "filename": "warm_grey_pressed_felt.png",
+      "category": "soft",
+      "kind": "felt",
+      "description": "Warm grey pressed wool felt with small interlocked fibres and subtle tonal flecks; a matte lining and acoustic-pad surface reference.",
+      "tags": [
+        "soft",
+        "felt",
+        "wool",
+        "fibres",
+        "warm-grey",
+        "matte",
+        "lining",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: one square full-bleed 2D colour surface reference for restrained retro-industrial illustration.\nPrimary request: A close-up colour surface of warm grey industrial pressed wool felt. Tiny individual short interlocked fibres form a dense matte matted surface with subtle cream, taupe and charcoal flecks. Restrained irregular fibre entanglement, evenly distributed, quiet low contrast. This is felt, not a knitted or woven fabric: no rows, stitches, loops or grid.\nComposition: orthographic straight-on, continuous material covering the entire frame, aim for 1024 by 1024 pixels. Keep texture scale, average brightness and density uniform across the field. Opposite edges should connect as a seamless repeat. Suitable as a calm surface fill underneath technical line art.\nConstraints: no objects, edge borders, text, symbols, watermark, perspective, directional illumination, cast shadows, spotlight or vignette. Avoid large distinctive motifs and baked shading. This is a colour material reference, not a PBR data map.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    },
+    {
+      "id": "russet_pebbled_leather",
+      "filename": "russet_pebbled_leather.png",
+      "category": "soft",
+      "kind": "leather",
+      "description": "Desaturated russet-brown pebbled leather with fine irregular grain and subtle worn high points; a restrained grip and upholstery reference.",
+      "tags": [
+        "soft",
+        "leather",
+        "pebbled",
+        "russet",
+        "brown",
+        "grain",
+        "grip",
+        "upholstery",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: one square full-bleed 2D colour surface reference for restrained retro-industrial illustration.\nPrimary request: A continuous desaturated russet-brown pebbled leather surface, seen straight on close up. Fine small irregular softly rounded grain cells, light wear on their high points, restrained natural variation. Tactile and supple but not shiny, low-to-moderate contrast, autumn-brown and muted terracotta. No wrinkles, folds, cuts, seams, stitching, decorative tooling or recognizable objects.\nComposition: orthographic straight-on, continuous material covering the entire frame, aim for 1024 by 1024 pixels. Keep texture scale, average brightness and density uniform across the field. Opposite edges should connect as a seamless repeat. Suitable as a calm surface fill underneath technical line art.\nConstraints: no objects, edge borders, text, symbols, watermark, perspective, directional illumination, cast shadows, spotlight or vignette. Avoid large distinctive motifs and baked shading. This is a colour material reference, not a PBR data map.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    },
+    {
+      "id": "ivory_recycled_rag_paper",
+      "filename": "ivory_recycled_rag_paper.png",
+      "category": "paper",
+      "kind": "rag-paper",
+      "description": "Soft ivory recycled rag paper with scattered long pale fibres and restrained warm flecks; a quiet technical-drawing ground.",
+      "tags": [
+        "paper",
+        "rag",
+        "recycled",
+        "ivory",
+        "fibres",
+        "drawing",
+        "stationery",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: one square full-bleed 2D colour surface reference for a restrained retro-industrial illustration material library.\nPrimary request: Soft pale ivory recycled cotton rag paper as a continuous flat sheet surface. Subtle long pale fibres lie within a fine matte paper tooth, scattered minute warm-grey and muted oat flecks, clean enough for technical drawings. Quiet and delicate, with occasional fibrous strands but no heavy speckles or crumpling. No deckled edges, folds, creases, holes, lines or stains.\nComposition: orthographic straight-on, material fills the entire square frame, aim for 1024 by 1024 pixels. Uniform texture density and average brightness throughout; design opposite edges to connect in a seamless repeated tile.\nConstraints: no objects, borders, frames, text, symbols, watermark, perspective, directional lighting, cast shadows, central spotlight or vignette. No large distinctive motifs. Colour surface reference only, not a normal or roughness data map.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    },
+    {
+      "id": "muted_verdigris_copper",
+      "filename": "muted_verdigris_copper.png",
+      "category": "metals",
+      "kind": "patinated-metal",
+      "description": "Muted teal-green copper patina with fine granular variation and restrained brown metal traces; aged industrial metal reference.",
+      "tags": [
+        "metals",
+        "copper",
+        "verdigris",
+        "patina",
+        "teal",
+        "green",
+        "weathered",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: one square full-bleed 2D colour surface reference for a restrained retro-industrial illustration material library.\nPrimary request: An evenly aged copper surface with muted teal-green verdigris patina. Fine granular mineral bloom, quiet cloudlets of desaturated blue-green and sage, sparse small reddish-brown traces of underlying copper. Small and mid-scale textural variation only, uniform patina coverage without dramatic patches. Restrained, sophisticated low-contrast colour suitable beneath black line art. No flaking plates, bright polished regions, deep cracks or distinct stains.\nComposition: orthographic straight-on, material fills the entire square frame, aim for 1024 by 1024 pixels. Uniform texture density and average brightness throughout; design opposite edges to connect in a seamless repeated tile.\nConstraints: no objects, borders, frames, text, symbols, watermark, perspective, directional lighting, cast shadows, central spotlight or vignette. No large distinctive motifs. Colour surface reference only, not a normal or roughness data map.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    },
+    {
+      "id": "charcoal_carbon_twill",
+      "filename": "charcoal_carbon_twill.png",
+      "category": "soft",
+      "kind": "composite-weave",
+      "description": "Matte charcoal carbon-fibre twill with small diagonal tow bundles and restrained graphite contrast; a composite-panel surface reference.",
+      "tags": [
+        "soft",
+        "carbon",
+        "fibre",
+        "twill",
+        "woven",
+        "composite",
+        "charcoal",
+        "graphite",
+        "2d-material",
+        "reference",
+        "not-verified-seamless"
+      ],
+      "prompt": "Use case: stylized-concept\nAsset type: one square full-bleed 2D colour material surface reference for restrained technical illustration.\nPrimary request: a continuous matte charcoal carbon-fibre twill surface seen orthographically straight on. Closely spaced small diagonal interlaced tow bundles with delicate longitudinal fibre threads within each bundle. A regular fine two-over-two twill structure, restrained graphite and dark blue-grey tones. The material should remain quiet enough to sit below technical line art; no shiny clearcoat and no dramatic contrast. Subtle tactile weave, consistently sized across the image.\nComposition: continuous material covering the square frame, aim for 1024 by 1024 pixels. A flat unlit surface. Repeat the weave so opposite edges match in both directions and the pattern continues evenly. No perspective or distortion.\nConstraints: no objects, body panels, cut edges, borders, logos, letters, symbols, watermarks, scratches, wrinkles, dents, highlights, gradients, shadows, spotlight or vignette. No reflection of a room or light source. Colour surface reference only, not a normal-map/PBR chart.",
+      "generated_at": "2026-12-08",
+      "generator": "OpenAI built-in image generation tool"
+    }
+  ]
+}

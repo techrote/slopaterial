@@ -73,6 +73,30 @@ class BundleTests(unittest.TestCase):
                 archive.writestr(name, data)
         return altered
 
+    def add_generation_provenance(self):
+        # Generated references use canonical source_png filenames.
+        old = self.root / self.path
+        self.path = f"{self.pack}/source_png/sample.png"
+        (self.root / self.path).parent.mkdir()
+        old.rename(self.root / self.path)
+        self.asset["path"] = self.path
+        self.source_row["path"] = "source_png/sample.png"
+        self.prompt = "A restrained surface reference.\nKeep the texture flat."
+        metadata = {"schema_version": 1, "title": "Test references", "assets": [
+            {"id": "sample", "filename": "sample.png", "prompt": self.prompt,
+             "generated_at": "2026-12-08", "generator": "Recorded test generator"}
+        ]}
+        path = self.root / self.pack / "metadata/generation.json"
+        path.parent.mkdir()
+        path.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+        fields = {"generation_metadata_path": "metadata/generation.json", "generation_metadata_sha256": sha(path.read_bytes()),
+                  "prompt_sha256": sha(self.prompt.encode()), "generated_at": "2026-12-08", "generator": "Recorded test generator"}
+        self.source_row.update(fields)
+        self.asset.update(fields)
+        self.asset["generation_metadata_path"] = f"{self.pack}/metadata/generation.json"
+        (self.root / self.pack / "catalog.jsonl").write_text(json.dumps(self.source_row) + "\n", encoding="utf-8")
+        return path
+
     @staticmethod
     def change_json(members, path, change):
         value = json.loads(members[path])
@@ -232,6 +256,33 @@ class BundleTests(unittest.TestCase):
                     info.external_attr = 0o120777 << 16
                 archive.writestr(info, original.read(info.filename))
         with self.assertRaisesRegex(BundleError, "regular file"):
+            verify_bundle(altered)
+
+    def test_generation_prompts_and_records_survive_export_byte_for_byte(self):
+        metadata = self.add_generation_provenance()
+        export_bundle(self.root, self.output, [self.asset])
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(archive.read(f"provenance/{self.pack}/metadata/generation.json"), metadata.read_bytes())
+        self.assertTrue(verify_bundle(self.output)["verified"])
+
+    def test_changed_generation_record_blocks_export_before_output_creation(self):
+        metadata = self.add_generation_provenance()
+        metadata.write_text("changed\n", encoding="utf-8")
+        with self.assertRaisesRegex(BundleError, "Generation metadata SHA-256 mismatch"):
+            export_bundle(self.root, self.output, [self.asset])
+        self.assertFalse(self.output.exists())
+
+    def test_generation_prompt_is_bound_to_source_record_beyond_file_hash(self):
+        self.add_generation_provenance()
+        export_bundle(self.root, self.output, [self.asset])
+        def mutate(members, manifest):
+            generation_path = f"provenance/{self.pack}/metadata/generation.json"
+            self.change_json(members, generation_path, lambda obj: obj["assets"][0].update(prompt="A different prompt"))
+            new_hash = sha(members[generation_path])
+            self.change_json(members, f"provenance/{self.pack}/catalog.jsonl", lambda obj: obj.update(generation_metadata_sha256=new_hash))
+            self.change_json(members, "catalog.json", lambda obj: obj["assets"][0].update(generation_metadata_sha256=new_hash))
+        altered = self.rewrite_bundle(mutate)
+        with self.assertRaisesRegex(BundleError, "Generation prompt differs"):
             verify_bundle(altered)
 
     def test_archive_tampering_is_detected(self):

@@ -201,6 +201,12 @@ def export_bundle(root: Path, output: Path, assets: list[dict], *, include_pat: 
         if original_manifest.exists():
             relative = original_manifest.relative_to(root).as_posix()
             notes[f"provenance/{relative}"] = checked_source(root, relative)
+        generation_path = asset.get("generation_metadata_path")
+        if generation_path is not None:
+            source = checked_source(root, generation_path)
+            if digest(source.read_bytes()) != asset.get("generation_metadata_sha256"):
+                raise BundleError(f"Generation metadata SHA-256 mismatch: {asset['id']}")
+            notes[f"provenance/{generation_path}"] = source
 
     skipped_pat = [asset["id"] for asset in assets if include_pat and asset.get("pat") is None]
     selected_catalog = []
@@ -469,6 +475,44 @@ def _verify_asset_provenance(archive: zipfile.ZipFile, by_path: dict[str, dict],
             raise BundleError(f"Catalog {normalized_key} differs from source provenance: {identifier}")
     if asset.get("decoded_rgb_sha256") != raw.get("decoded_rgb_sha256"):
         raise BundleError(f"Catalog decoded pixel checksum differs from source provenance: {identifier}")
+    generation_fields = ("generation_metadata_path", "generation_metadata_sha256", "prompt_sha256", "generated_at", "generator")
+    if any(raw.get(field) is not None for field in generation_fields):
+        raw_metadata_path = raw.get("generation_metadata_path")
+        if not isinstance(raw_metadata_path, str):
+            raise BundleError(f"Invalid generation metadata path: {identifier}")
+        checked_member(raw_metadata_path)
+        metadata_path = f"{pack_path}/{raw_metadata_path}"
+        if asset.get("generation_metadata_path") != metadata_path:
+            raise BundleError(f"Generation metadata path differs from source provenance: {identifier}")
+        for field in generation_fields[1:]:
+            if not isinstance(raw.get(field), str) or not raw[field] or asset.get(field) != raw[field]:
+                raise BundleError(f"Catalog {field} differs from source provenance: {identifier}")
+        if not SHA256_RE.fullmatch(raw["generation_metadata_sha256"]) or not SHA256_RE.fullmatch(raw["prompt_sha256"]):
+            raise BundleError(f"Invalid generation metadata checksum: {identifier}")
+        metadata_name = f"provenance/{metadata_path}"
+        record = by_path.get(metadata_name)
+        if not record or record["role"] != "provenance" or record["sha256"] != raw["generation_metadata_sha256"]:
+            raise BundleError(f"Generation metadata is missing or differs from its recorded checksum: {identifier}")
+        if archive.getinfo(metadata_name).file_size > MAX_SELECTION_BYTES:
+            raise BundleError(f"Generation metadata exceeds 1 MiB: {identifier}")
+        metadata = schema_v1(strict_json(archive.read(metadata_name), metadata_name), "Generation metadata")
+        generation_records = metadata.get("assets")
+        if not isinstance(generation_records, list) or any(not isinstance(item, dict) or not isinstance(item.get("id"), str) for item in generation_records):
+            raise BundleError(f"Malformed generation asset records: {identifier}")
+        generation_ids = [item["id"] for item in generation_records]
+        if len({item.casefold() for item in generation_ids}) != len(generation_ids):
+            raise BundleError(f"Duplicate generation asset identities: {identifier}")
+        generated = next((item for item in generation_records if item["id"] == source_id), None)
+        if generated is None or not isinstance(generated.get("filename"), str) or raw_path != f"source_png/{generated['filename']}":
+            raise BundleError(f"Generation record does not identify the source PNG: {identifier}")
+        prompt = generated.get("prompt")
+        if not isinstance(prompt, str) or not prompt.strip() or digest(prompt.encode("utf-8")) != raw["prompt_sha256"]:
+            raise BundleError(f"Generation prompt differs from its recorded checksum: {identifier}")
+        for field in ("generated_at", "generator"):
+            if generated.get(field) != raw[field]:
+                raise BundleError(f"Generation {field} differs from source provenance: {identifier}")
+    elif any(asset.get(field) is not None for field in generation_fields):
+        raise BundleError(f"Catalog invents generation provenance: {identifier}")
     pat = asset.get("pat")
     pat_fields = ("pat_filename", "pat_display_name", "pat_sha256")
     if any(field in raw for field in pat_fields):

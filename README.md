@@ -1,10 +1,97 @@
-# Slopaterial — material references and fill textures
+# Slopaterial
 
-This repository sorts art references **by maturity**, rather than exclusively by material type. Existing folder-stage README files remain authoritative:
+**Material references, surface fills and transparent ink for illustration.**
 
-- [`roughref/`](roughref/readme.md): rough first outputs, experimental references. Contains [Texture Pack 01](roughref/material_texture_pack_01/README.md) (10 generated reference tiles).
-- [`roughref/somewhatrefined/`](roughref/somewhatrefined/readme.md): multiple refinement passes not yet assessed for production. Do not automatically move imported work here.
-- [`mediumqual/`](mediumqual/readme.md): plausible drafts that could be refined for production. Contains [Texture Pack 02](mediumqual/material_texture_pack_02/README.md) (34 materials + 12 ink patterns).
-- [`heavilyrefined/`](heavilyrefined/readme.md): almost production-ready assets only, following independent acceptance. None of these imported packs is marked heavily refined.
+64 texture sources: **52 opaque surfaces**, **12 transparent ink patterns**, and **five curated working palettes**. Browse the library, inspect repeats, try ink over a material, and collect the original files for your drawing.
 
-**Start with [`RAG.md`](RAG.md) to locate assets semantically.** Packs store canonical source PNGs. Pack 02 includes a lossless deterministic GIMP `.pat` re-builder, original source manifest, SHA-256 per file, seam metrics, and category-level RAG indexes. All 56 texture pixel arrays are preserved. 55 PNG files are byte-for-byte identical to their source files; one pale-concrete PNG was losslessly re-encoded without changing any pixel values. Original and stored checksums are recorded for that exception. Material images are 2D colour fills, not item atlases or physically calibrated surface maps.
+## Open the material browser
+
+1. Download and extract the **complete repository ZIP**, or clone the repository. Keep its folders together.
+2. On **Windows**, double-click [`000BROWSE.bat`](000BROWSE.bat). On any desktop, open [`gallery/index.html`](gallery/index.html) in a browser. Linux and macOS also have [`000BROWSE.sh`](000BROWSE.sh).
+3. Search for a material or choose a working palette. Open a texture to inspect its repeat and provenance.
+
+**Browsing needs no installation, Python, server, account, or network connection.** The checked-in browser and thumbnails work directly from an extracted folder. GitHub's file viewer displays the HTML source; download and extract the files to run the browser.
+
+The browser includes:
+
+- Search, material-family and maturity filters, and light-to-dark sorting.
+- Native-pixel zoom, 1×1 / 2×2 / 3×3 repeats, seam guides, and transparent ink over material or paper.
+- Original PNG downloads, source checksums, generation provenance, and recorded repeat diagnostics.
+- Saved selections that persist in your browser, portable selection JSON, and five reusable [working palettes](collections/README.md).
+
+Preview controls change only the display. Source downloads retain the stored PNG bytes. See the [browser guide](gallery/README.md) and [practical material workflow](docs/using-materials.md).
+
+For the transparent ink sources, the [pattern guide](docs/pattern-guide.md) lists exact native repeat periods and practical scale and contrast advice.
+
+## What's in the library
+
+| Pack | Stage | Contents | Useful for |
+|---|---|---|---|
+| [Texture Pack 01](roughref/material_texture_pack_01/README.md) | Rough reference | 10 generated 1254×1254 RGB surfaces | Retro beige plastic, paper, aluminium, rubber, concrete and optical colour |
+| [Texture Pack 02](mediumqual/material_texture_pack_02/README.md) | Medium-quality candidate | 34 material fills + 12 transparent ink patterns, 1024×1024 | Periodically generated surfaces, technical hatching, grids and exact original GIMP PAT reconstruction |
+| [Workshop Surface References / Pack 03](roughref/material_texture_pack_03/README.md) | Rough reference | 8 generated 1254×1254 RGB surfaces | Oxidized steel, ceramic, phenolic fibre, felt, leather, rag paper, copper patina and carbon twill |
+
+The folder-stage notes remain authoritative: [`roughref`](roughref/readme.md), [`roughref/somewhatrefined`](roughref/somewhatrefined/readme.md), [`mediumqual`](mediumqual/readme.md), and [`heavilyrefined`](heavilyrefined/readme.md). New generated references start in `roughref`. No asset has been promoted to production readiness by these tools.
+
+These are **2D colour fills**, not measured normal, roughness, displacement or other PBR maps. A small seam score is a useful diagnostic, not a guarantee of an attractive repeat. Check the material at your intended scale.
+
+## Collect a selection or a palette
+
+You can download individual PNGs in the browser without Python. To collect several originals in one verified ZIP, install **Python 3.10 or later** and the optional image-tool dependencies:
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+Save a selection from the browser, then run from the repository folder:
+
+```sh
+python tools/export_bundle.py --selection slopaterial-selection.json --output dist/my-materials.zip
+python tools/export_bundle.py --verify dist/my-materials.zip
+```
+
+Or export an existing palette and its available original GIMP patterns:
+
+```sh
+python tools/export_bundle.py --selection collections/warm-workstation.json --include-pat --output dist/warm-workstation.zip
+python tools/export_palette.py --collection warm-workstation --output dist/warm-workstation.gpl
+```
+
+The ZIP keeps original PNG bytes, maturity labels, source catalogs, and recorded generation prompts. `--include-pat` rebuilds only patterns with original PAT checksum evidence: all 46 Pack 02 patterns qualify. Pack 01 and Pack 03 PNGs remain usable directly as GIMP patterns. The GPL file contains the palette's catalogued base colours; it is a starting colour palette, not a measured material calibration. See [exports and verification](docs/pipeline.md) and [GIMP colour palettes](docs/palettes.md).
+
+Existing unrelated outputs are protected. Choose another filename or explicitly use `--replace` for supported exporters when replacing an earlier result is intended.
+
+## Search from scripts
+
+Catalog search uses Python's standard library; no Pillow, NumPy or internet service is required.
+
+```sh
+python tools/catalog.py search "brass"
+python tools/catalog.py search "paper -grid" --stage roughref
+python tools/catalog.py show material_texture_pack_02:01_Satin_Brass
+python tools/catalog.py collections
+python tools/catalog.py export --output dist/catalog.json
+```
+
+Read [`RAG.md`](RAG.md) for semantic routing and [the catalog guide](docs/catalog.md) for filters, quoted phrases, exclusions, JSON output and the Python API. Asset IDs are namespaced by pack, so similarly named materials remain distinct.
+
+## Provenance and preservation
+
+The original **56 imported textures are unchanged** by this development work. Of those initial files, 55 were imported byte-for-byte from their historical sources; pale concrete was already losslessly re-encoded during the original import. Its original checksum, stored checksum and decoded RGB checksum are retained separately.
+
+The eight workshop references retain the built-in generator's original delivered PNG bytes. Their exact prompts, delivered dimensions, source SHA-256 values and generation records are committed with the pack. The [reference-pack intake tool](docs/reference-packs.md) measures and catalogs these files without altering them. No new blanket licensing terms are asserted by the import or export tools.
+
+## Verification and contributions
+
+```sh
+python tools/verify_import.py
+python mediumqual/material_texture_pack_02/tools/verify_assets.py
+python tools/catalog_reference_pack.py roughref/material_texture_pack_03 --check
+python tools/build_gallery.py --check
+python -m unittest discover -s tests -v
+node --test tests/test_gallery_core.cjs
+```
+
+Validation remains active under `python -O`. CI runs source, catalog, PAT, bundle and gallery checks on Windows and Linux. Its portable artifact is an archive of the exact tested source commit; extract it and open the Windows launcher or `gallery/index.html`.
+
+After a deliberate catalog or palette change, run `python tools/build_gallery.py` and commit the regenerated index and derived previews. Original PNGs are never resized by that command. Browser automation is an optional extra described in [the browser guide](gallery/README.md). New reference submissions should follow [the reference-pack workflow](docs/reference-packs.md).
