@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Browse Slopaterial material references and transparent ink patterns. Inspect repeats, combine layers, and download original PNG textures.">
+  <title>Slopaterial — material library</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="catalog.js" defer></script>
+  <script src="core.js" defer></script>
+  <script src="bundle.js" defer></script>
+  <script src="bundle-ui.js" defer></script>
+  <script src="ink.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to materials</a>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Slopaterial library home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>slopaterial<span class="brand-caption">MATERIAL REFERENCE LIBRARY</span></span></a>
+    <nav class="header-actions" aria-label="Library tools">
+      <button id="open-recipe" class="quiet-button" type="button">Open recipe</button>
+      <button id="guide-button" class="quiet-button" type="button">How to use</button>
+      <button id="saved-button" class="button outline-button" type="button" aria-pressed="false">Selection <span id="saved-count" class="count-badge">0</span></button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy"><p class="eyebrow">SURFACES, GRAIN &amp; LINEWORK</p><h1 id="page-title">Find the right surface.</h1><p class="intro-text">Material fills and transparent ink for your next drawing. Try a repeat, layer a pattern, and take the original texture with you.</p></div>
+      <div class="collection-note"><span class="collection-total" id="collection-total">—</span><span>source textures<br><strong id="collection-subtitle">Your material workbench.</strong></span></div>
+    </section>
+
+    <section id="palette-section" class="palette-section" aria-labelledby="palette-heading" hidden>
+      <div class="palette-heading"><h2 id="palette-heading">Working palettes</h2><p>A few useful starting combinations.</p><button id="clear-palette" class="quiet-button" type="button" hidden>Show all materials</button></div>
+      <div id="palette-list" class="palette-list"></div>
+      <div id="palette-detail" class="palette-detail" hidden>
+        <div><h3 id="palette-title"></h3><p id="palette-description"></p><p id="palette-notes" class="small muted"></p><p id="palette-colour-note" class="small muted" hidden></p></div>
+        <div class="palette-actions"><button id="add-palette" class="button outline-button" type="button">Add palette to selection</button><a id="download-palette-gpl" class="quiet-button" aria-describedby="palette-colour-note" target="_blank" rel="noopener" download hidden>Download GIMP colours ↓</a><a id="download-palette" class="quiet-button" download>Save palette JSON ↓</a></div>
+      </div>
+    </section>
+
+    <section class="filter-bar" aria-label="Find materials">
+      <div class="search-row"><label class="search-field" for="search"><span class="search-icon" aria-hidden="true"></span><span class="sr-only">Search materials</span><input id="search" type="search" placeholder="Search brass, paper, blue, crosshatch…" autocomplete="off" maxlength="2000"><kbd aria-hidden="true">/</kbd></label><button id="reset-filters" class="quiet-button" type="button">Reset filters</button></div>
+      <div class="filter-row">
+        <label>Collection<select id="filter-pack"><option value="">All collections</option></select></label>
+        <label>Family<select id="filter-category"><option value="">All families</option></select></label>
+        <label>Type<select id="filter-kind"><option value="">Materials &amp; ink</option><option value="material">Opaque materials</option><option value="overlay">Transparent ink</option></select></label>
+        <label>Maturity<select id="filter-stage"><option value="">All stages</option></select></label>
+        <label>Sort by<select id="sort"><option value="relevance">Best match / name</option><option value="name">Name</option><option value="pack">Collection</option><option value="category">Family</option><option value="brightness">Light to dark</option><option id="color-sort-option" value="color" disabled hidden>Nearest base colour</option></select></label>
+      </div>
+      <div class="color-match-row" role="group" aria-label="Find nearby base colours"><label class="color-match-toggle"><input id="match-color" type="checkbox">Match base colour</label><div class="color-match-inputs"><label class="sr-only" for="target-color">Choose target base colour</label><input id="target-color" type="color" value="#b4a48b" aria-describedby="target-color-help" disabled><label class="sr-only" for="target-color-hex">Target colour hex</label><input id="target-color-hex" type="text" value="#b4a48b" placeholder="#RRGGBB" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="target-color-help target-color-error" aria-invalid="false" disabled></div><p id="target-color-help">Matches the catalogued base colour. Texture variation and display calibration are not compared.</p><p id="target-color-error" class="color-match-error" role="status" aria-live="polite" hidden></p></div>
+    </section>
+
+    <section id="selection-panel" class="selection-panel" aria-labelledby="selection-heading" hidden>
+      <div><h2 id="selection-heading">Your selection</h2><p id="selection-summary">Keep a small working palette as you browse.</p></div>
+      <div class="selection-actions"><button id="export-bundle" class="button" type="button">Download PNG ZIP</button><button id="export-selection" class="button outline-button" type="button">Save selection JSON</button><button id="import-selection" class="quiet-button" type="button">Open selection or recipe</button><button id="clear-selection" class="quiet-button" type="button">Clear selection</button><input id="selection-file" type="file" accept=".json,application/json" hidden></div>
+      <div class="bundle-controls"><p id="bundle-guidance">The ZIP includes unchanged PNGs, source notes and checksums. Selection JSON keeps just the asset IDs.</p><div class="bundle-source-choice"><button id="choose-source-folder" class="quiet-button" type="button">Choose source folder</button><span id="bundle-folder" class="small muted"></span><input id="source-folder" type="file" webkitdirectory multiple hidden></div><div class="bundle-progress-row"><progress id="bundle-progress" max="1" value="0" aria-label="Verified source files" hidden></progress><button id="cancel-bundle" class="quiet-button" type="button" hidden>Cancel export</button><a id="bundle-download" class="quiet-button" download="slopaterial-selection.zip" hidden>Download ZIP again ↓</a></div><p id="bundle-status" role="status" aria-live="polite"></p></div>
+    </section>
+
+    <section class="results-section" aria-labelledby="results-heading">
+      <div class="results-toolbar"><h2 id="results-heading"><span id="result-count">—</span> <span id="result-noun">textures</span></h2><div class="results-context"><p id="result-detail" class="muted" role="status" aria-live="polite">Original PNG sources, with maturity and provenance retained.</p><button id="save-visible" class="quiet-button" type="button">Select visible</button></div></div>
+      <div id="results" class="material-grid" tabindex="-1"></div>
+      <div id="empty-results" class="empty-state" hidden><span aria-hidden="true">◌</span><h3>No matching textures</h3><p id="empty-message">Try a broader phrase or clear a filter.</p><button id="empty-reset" class="button" type="button">Show all textures</button></div>
+      <noscript><div class="notice"><strong>This browser needs JavaScript.</strong> Source textures and catalog files remain available in <a href="../roughref/material_texture_pack_01/">Texture Pack 01</a>, <a href="../mediumqual/material_texture_pack_02/">Texture Pack 02</a> and <a href="../roughref/material_texture_pack_03/">Texture Pack 03</a>.</div></noscript>
+      <p id="load-error" class="notice" hidden></p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p><strong>Reference is a starting point.</strong> These are illustrated 2D fills. Test at your working scale; maturity labels do not grant production approval or a license.</p><a href="../README.md">Repository guide ↗</a></footer>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+    <div class="detail-header"><div><p id="detail-eyebrow" class="eyebrow"></p><h2 id="detail-title" tabindex="-1"></h2></div><div class="detail-navigation"><button id="previous-asset" class="icon-button" type="button" aria-label="Previous matching texture">←</button><button id="next-asset" class="icon-button" type="button" aria-label="Next matching texture">→</button><button id="close-detail" class="icon-button close-button" type="button" aria-label="Close texture inspector">×</button></div></div>
+    <div class="detail-body">
+      <section class="preview-panel" aria-label="Texture repeat preview">
+        <div class="preview-toolbar"><div class="segmented" role="group" aria-label="Repeat arrangement"><button type="button" data-repeats="1" aria-pressed="false">1 × 1</button><button type="button" data-repeats="2" aria-pressed="true">2 × 2</button><button type="button" data-repeats="3" aria-pressed="false">3 × 3</button></div><div class="preview-view-actions"><button id="fit-preview" class="quiet-button" type="button">Fit</button><button id="actual-preview" class="quiet-button" type="button">100%</button></div></div>
+        <div id="preview-scroll" class="preview-scroll" tabindex="0" role="region" aria-label="Scrollable texture preview"><div id="preview-stage" class="preview-stage"><div id="base-layer" class="preview-layer"></div><div id="ink-layer" class="preview-layer"><canvas id="ink-tint" class="ink-tint" aria-hidden="true" hidden></canvas></div><div id="seam-guides" class="seam-guides" hidden></div></div><p id="preview-error" class="preview-error" hidden>Preview could not load. Check that the source PNGs are still beside this gallery.</p></div>
+        <div class="preview-scale"><label for="preview-zoom">Scale <output id="zoom-value" for="preview-zoom">25%</output></label><input id="preview-zoom" type="range" min="5" max="150" step="1" value="25"><label class="checkbox-label"><input id="show-guides" type="checkbox">Seam guides</label></div>
+        <div class="composition-controls"><label id="companion-label"><span id="companion-title">Ink overlay</span><select id="companion-layer"><option value="">None</option></select></label><label>Paper / backdrop<select id="background"><option value="paper">Warm paper</option><option value="white">White</option><option value="dark">Dark graphite</option><option value="checker">Transparency grid</option></select></label><label class="opacity-label" for="ink-scale">Ink size <output id="ink-scale-value" for="ink-scale">100%</output><input id="ink-scale" type="range" min="25" max="400" step="1" value="100" aria-describedby="ink-preview-note"></label><label class="opacity-label" for="ink-opacity">Ink strength <output id="ink-opacity-value" for="ink-opacity">100%</output><input id="ink-opacity" type="range" min="0" max="100" step="1" value="100"></label><div class="ink-colour-controls"><label>Ink colour<select id="ink-colour-mode" aria-describedby="ink-preview-note"><option value="source">Source colour</option><option value="#ffffff">White</option><option value="#29312e">Dark graphite</option><option value="custom">Custom colour</option></select></label><label id="ink-custom-label" hidden>Custom ink colour<input id="ink-colour" type="color" value="#c65d3b"><output id="ink-colour-value" for="ink-colour">#c65d3b</output></label></div><div class="ink-preview-note"><p id="ink-preview-note">Ink size changes linework relative to material grain. Colour replaces ink RGB while keeping its transparency. Source downloads stay unchanged.</p><button id="reset-ink" class="quiet-button" type="button">Reset ink</button></div></div>
+        <p class="preview-caption" id="preview-caption">Preview uses the original PNG. Scaling can soften fine linework; use 100% to inspect source pixels.</p>
+        <div class="preview-recipes"><button id="export-preview" class="button" type="button">Download recipe PNG ZIP</button><button id="save-preview" class="button outline-button" type="button">Save preview recipe</button><button id="open-preview" class="quiet-button" type="button">Open recipe</button><p>Keep the layers, view settings and source identities together.</p></div>
+        <section id="preview-bundle-host" class="preview-bundle-host" aria-label="Preview source download" hidden><p class="small muted">Includes this preview’s source textures and recipe. Your selection stays unchanged. Closing the inspector cancels an unfinished recipe export.</p></section>
+      </section>
+      <aside class="detail-info" aria-label="Texture information">
+        <div id="detail-badges" class="badge-row"></div><p id="detail-description" class="detail-description"></p><p id="palette-role" class="palette-role" hidden></p>
+        <dl class="facts"><div><dt>Dimensions</dt><dd id="detail-dimensions"></dd></div><div><dt>Format</dt><dd id="detail-format"></dd></div><div><dt>Collection</dt><dd id="detail-pack"></dd></div></dl>
+        <div class="detail-actions"><a id="download-source" class="button" download target="_blank" rel="noopener">Download source PNG <span aria-hidden="true">↓</span></a><button id="save-detail" class="button outline-button" type="button" aria-pressed="false">Add to selection</button></div>
+        <p id="source-integrity-note" class="small muted">Downloads are the original stored source files. Preview settings do not change them.</p>
+        <h3 class="detail-section-title">Repeat assessment</h3><p id="seam-assessment" class="small"></p><dl id="seam-metrics" class="facts seam-facts"></dl><p class="small muted seam-note">Ratios retain each collection’s original calculation. Measurement conventions differ between collections; use the visual repeat for comparison.</p>
+        <section id="visual-review" class="visual-review" aria-labelledby="review-heading" hidden><h3 id="review-heading" class="detail-section-title">AI-assisted visual review</h3><p id="review-context" class="small muted"></p><p id="review-repeat" class="small"></p><p id="review-scale" class="small"></p><details><summary>Review method &amp; limits</summary><p id="review-method" class="small muted"></p><p id="review-limitations" class="small muted"></p><a id="review-source" class="small" target="_blank" rel="noopener">Open source-bound review record ↗</a></details></section>
+        <details class="source-details"><summary>Provenance &amp; source identity</summary><p id="detail-provenance" class="small"></p><div id="generation-details" hidden><p id="generation-tool" class="small muted"></p><a id="generation-source" class="small" target="_blank" rel="noopener">Open recorded generation prompt &amp; metadata ↗</a><p id="generation-prompt-sha" class="small muted"></p></div><label class="source-label">Repository path<input id="detail-path" type="text" readonly spellcheck="false"></label><button id="copy-path" class="quiet-button" type="button">Copy path</button><label class="source-label">Stored SHA-256<textarea id="detail-sha" rows="3" readonly spellcheck="false"></textarea></label><p id="reencode-note" class="small muted" hidden></p><p id="pat-note" class="small"></p></details>
+        <div id="detail-tags" class="tag-list" aria-label="Search terms"></div>
+      </aside>
+    </div>
+  </dialog>
+
+  <dialog id="guide-dialog" class="guide-dialog" aria-labelledby="guide-title"><div class="guide-header"><h2 id="guide-title">A small material workbench.</h2><button id="close-guide" class="icon-button close-button" type="button" aria-label="Close guide">×</button></div><div class="guide-body"><p>Pick a texture to open its inspector. The library works directly from the downloaded repository, without an account or a build step.</p><h3>Choose a surface</h3><p>Search by material, colour or grain. Words combine; use <code>"brushed surface"</code> for a phrase and <code>-dark</code> to leave a word out. Press <kbd>/</kbd> to jump to search. Enable <strong>Match base colour</strong> to find nearby catalogued colours within the current search and filters. Enter <code>#RGB</code> or <code>#RRGGBB</code>, or use the colour picker. Turning matching off restores the previous sort. This compares supplied base colours, not texture variation or calibrated appearance.</p><h3>Check the repeat</h3><p>Inspect a single tile or a 2 × 2 / 3 × 3 repeat. Use <strong>Fit</strong> to see the whole arrangement and <strong>100%</strong> to examine source pixels. Seam guides show tile boundaries; they are not part of the texture.</p><h3>Try a layer</h3><p>Pair an opaque surface with transparent ink, or choose a base surface beneath an ink pattern. Adjust ink size to change linework spacing independently of the material grain. Ink colour, strength and paper colour affect only the preview. Downloads always contain the untouched source PNG.</p><h3>Keep a working selection</h3><p>Use the + button on a card, then open <strong>Selection</strong>. Choose <strong>Download PNG ZIP</strong> for the unchanged source textures, provenance and checksums. Local-file browsers ask you to choose the extracted repository folder so the files can be read and verified. Save the IDs as JSON for the Python exporter, or open an existing selection to add its textures. Selections stay in this browser when local storage is available.</p><h3>Reopen a composition</h3><p><strong>Save preview recipe</strong> keeps the primary texture, companion layer, repeat, source-pixel scale, backdrop, ink size, colour and strength in a small JSON file. <strong>Open recipe</strong> restores it and adds its textures to your selection. Recipes check the stored source identities against this catalog; a changed or missing source is rejected without replacing your current work. <strong>Download recipe PNG ZIP</strong> collects only the preview’s source textures and keeps the recipe as <code>selection.json</code> in the verified ZIP. Your working selection stays unchanged; closing the inspector cancels an unfinished recipe export. The saved JSON also works with the Python bundle exporter.</p><h3>Understand the stages</h3><p><strong>Rough references</strong> are first-pass ideas with unverified tiling. <strong>Quality candidates</strong> have numerical repeat checks but still need visual review. No asset is promoted by this browser; no license or measured PBR properties are implied.</p><p class="small muted">Keyboard: Tab moves between controls, Escape closes a dialog, and the arrow buttons move between matching textures. Left / right arrow keys also navigate when you are not editing a control.</p></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

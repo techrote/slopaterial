@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "cool-instrument-panel",
+  "title": "Cool instrument panel",
+  "description": "Blue-grey metal and cadet-blue panels with pale trim, slate fabric and restrained scanline ink.",
+  "asset_ids": [
+    "material_texture_pack_02:07_Blue_Grey_Steel",
+    "material_texture_pack_02:12_Cadet_Blue_Enamel",
+    "material_texture_pack_02:03_Satin_Nickel",
+    "material_texture_pack_02:24_Slate_Canvas",
+    "material_texture_pack_02:15_Milk_Polycarbonate",
+    "material_texture_pack_02:06_Fine_Scanline"
+  ],
+  "roles": [
+    {
+      "asset_id": "material_texture_pack_02:07_Blue_Grey_Steel",
+      "role": "Main chassis",
+      "usage": "Use the cool metal fill for broad structural panels; rotate grain only as an intentional illustration choice."
+    },
+    {
+      "asset_id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+      "role": "Panel face",
+      "usage": "Use the blue coating fill to separate painted panels from metal framing."
+    },
+    {
+      "asset_id": "material_texture_pack_02:03_Satin_Nickel",
+      "role": "Light trim",
+      "usage": "Use the pale metal grain for edges, control rings or smaller contrasting surfaces."
+    },
+    {
+      "asset_id": "material_texture_pack_02:24_Slate_Canvas",
+      "role": "Soft inset",
+      "usage": "Use slate woven texture for a fabric-covered section without implying any measured weave scale."
+    },
+    {
+      "asset_id": "material_texture_pack_02:15_Milk_Polycarbonate",
+      "role": "Light control fill",
+      "usage": "Use the off-white fill for light controls, tags or neutral inset surfaces."
+    },
+    {
+      "asset_id": "material_texture_pack_02:06_Fine_Scanline",
+      "role": "Ink overlay",
+      "usage": "Place scanline ink above a chosen fill and adjust its visual density at final drawing scale."
+    }
+  ],
+  "notes": [
+    "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+    "The polycarbonate name describes the visual material direction; this source is an opaque RGB fill, not a transparency or transmission map."
+  ],
+  "production_approved": false
+}

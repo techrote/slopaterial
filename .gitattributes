@@ -1,0 +1,21 @@
+# Catalog/collection digests and the generated browser payload identify exact
+# bytes. Keep text checkouts stable even when Windows enables core.autocrlf.
+* text=auto eol=lf
+
+# Windows launchers may use their native line endings without affecting source
+# catalogs or generated data. Git still stores their canonical text as LF.
+*.bat text eol=crlf
+
+# Never apply text conversion to source art, derived previews, patterns or ZIPs.
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.gif -text
+*.webp -text
+*.ico -text
+*.pat -text
+*.zip -text
+*.pdf -text
+*.woff -text
+*.woff2 -text
+*.ttf -text

@@ -19,4 +19,4 @@ Transparent ink-only repeats for stylized linework, stipples, hatching, grids an
 | [`11_Tight_Chevrons`](11_Tight_Chevrons_Ink_Transparent.png) | alpha-ink | transparent ink | transparent vector-like ink overlay for stylised technical illustration |
 | [`12_Small_Woven_Check`](12_Small_Woven_Check_Ink_Transparent.png) | alpha-ink | transparent ink | transparent vector-like ink overlay for stylised technical illustration |
 
-**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) for opaque materials, or [`catalog.jsonl`](../catalog.jsonl) for transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.
+**Source checks:** [`catalog.jsonl`](../catalog.jsonl) covers both opaque materials and transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.

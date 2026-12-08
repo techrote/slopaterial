@@ -19,4 +19,4 @@ Smooth synthetic surfaces such as polymer, enamel, resin, ceramic or lacquer. Fl
 | [`19_Terracotta_Enamel`](coatings__19_Terracotta_Enamel.png) | enamel | #a16e58 | synthetic plastic, resin, enamel or polymer surface colour |
 | [`20_Olive_Polymer`](coatings__20_Olive_Polymer.png) | poly | #62634f | synthetic plastic, resin, enamel or polymer surface colour |
 
-**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) for opaque materials, or [`catalog.jsonl`](../catalog.jsonl) for transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.
+**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) covers both opaque materials and transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.

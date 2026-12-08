@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "id": "technical-drawing",
+  "title": "Technical drawing",
+  "description": "Two paper directions and four independent ink patterns for schematic fills, section marks and construction grids.",
+  "asset_ids": [
+    "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+    "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+    "material_texture_pack_02:07_Technical_Square_Grid",
+    "material_texture_pack_02:01_Sparse_Microdot",
+    "material_texture_pack_02:03_45_Degree_Hatch",
+    "material_texture_pack_02:04_45_Degree_Crosshatch"
+  ],
+  "roles": [
+    {
+      "asset_id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+      "role": "Warm paper option",
+      "usage": "Choose this rough paper reference when the drawing needs a warm substrate."
+    },
+    {
+      "asset_id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+      "role": "Cool paper option",
+      "usage": "Choose this cooler paper fill as an alternative background, rather than layering two opaque papers together."
+    },
+    {
+      "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+      "role": "Construction grid",
+      "usage": "Place the transparent square grid above one paper fill and keep it independent from final linework."
+    },
+    {
+      "asset_id": "material_texture_pack_02:01_Sparse_Microdot",
+      "role": "Light tone",
+      "usage": "Use sparse dots for a restrained region fill or diagram texture."
+    },
+    {
+      "asset_id": "material_texture_pack_02:03_45_Degree_Hatch",
+      "role": "Single-direction section",
+      "usage": "Use diagonal hatching for one illustrated section or material distinction."
+    },
+    {
+      "asset_id": "material_texture_pack_02:04_45_Degree_Crosshatch",
+      "role": "Denser section option",
+      "usage": "Use crosshatching as an alternative to single hatching where a denser ink pattern is useful."
+    }
+  ],
+  "notes": [
+    "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+    "Pattern spacing is a pixel design. It is not a calibrated engineering grid or a claim of compliance with drafting standards.",
+    "Choose one paper and one or two ink treatments per region; the collection is a set of alternatives, not a prescribed stack."
+  ],
+  "production_approved": false
+}

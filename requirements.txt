@@ -1,0 +1,5 @@
+# The browser and catalog search need no Python packages.
+# These packages are used by pixel verification and GIMP PAT export.
+Pillow>=10.4,<14
+numpy>=1.26,<3
+

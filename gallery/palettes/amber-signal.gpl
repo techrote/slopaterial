@@ -1,0 +1,44 @@
+GIMP Palette
+Name: Amber signal
+Columns: 0
+#
+# Slopaterial illustration colours; source images and maturity are unchanged.
+# Catalogued base colours are approximations, not measured material colours.
+# Authored and approximate base values are labeled separately.
+# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.
+# Transparency is unsupported. Assets without a base colour are skipped.
+# Format: https://developer.gimp.org/core/standards/gpl/
+# Selection SHA-256: b824cd752589636e4acdebf313505b126d7af0a2dcd49dd4d83100d5a1631f89
+#
+# Asset: material_texture_pack_02:14_Smoke_Acrylic
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__14_Smoke_Acrylic.png
+# Stored PNG SHA-256: a7280d3feb78f3c718b552aef8821c719f932a505ae3e9caf396633bca90427e
+# Stage: mediumqual; colour basis: authored
+ 39  49  56	Dark panel fill — Smoke Acrylic (authored base)
+#
+# Asset: material_texture_pack_02:17_Amber_Resin
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__17_Amber_Resin.png
+# Stored PNG SHA-256: dc80f686f57dceb4d2779bdc1c99e2c5c4dbd6b9e7571909ed2277cd99002cdc
+# Stage: mediumqual; colour basis: authored
+168 111  65	Warm signal accent — Amber Resin (authored base)
+#
+# Asset: material_texture_pack_02:16_Deep_Teal_Resin
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__16_Deep_Teal_Resin.png
+# Stored PNG SHA-256: 28b4b5e719b2c83175956ad18186c795746d54eff1f4b8b38abe849d89e5b06d
+# Stage: mediumqual; colour basis: authored
+ 50 101 106	Cool counterpoint — Deep Teal Resin (authored base)
+#
+# Asset: material_texture_pack_02:04_Dark_Titanium
+# Source: mediumqual/material_texture_pack_02/materials/metals/metals__04_Dark_Titanium.png
+# Stored PNG SHA-256: 876211f94b54e9a5788c447713e5fd759591a40f90334c8b2b8119832c656255
+# Stage: mediumqual; colour basis: authored
+ 69  76  83	Structural surround — Dark Titanium (authored base)
+#
+# Asset: material_texture_pack_02:13_Pearl_Ceramic
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__13_Pearl_Ceramic.png
+# Stored PNG SHA-256: 4c51377fa274dde7a57189ed03ca958d967248396d869839b51a653076f493e1
+# Stage: mediumqual; colour basis: authored
+219 219 210	Pale inset — Pearl Ceramic (authored base)
+#
+# Selected assets omitted because no base colour is catalogued:
+# material_texture_pack_02:02_Dense_Halftone_Dot

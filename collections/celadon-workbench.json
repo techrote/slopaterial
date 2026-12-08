@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "celadon-workbench",
+  "title": "Celadon workbench",
+  "description": "Pale sage ceramic with charcoal steel, warm felt and restrained brass, set against ivory rag paper and a construction grid.",
+  "asset_ids": [
+    "material_texture_pack_03:celadon_crazed_ceramic",
+    "material_texture_pack_03:oxidized_blue_steel",
+    "material_texture_pack_03:warm_grey_pressed_felt",
+    "material_texture_pack_02:01_Satin_Brass",
+    "material_texture_pack_03:ivory_recycled_rag_paper",
+    "material_texture_pack_02:07_Technical_Square_Grid"
+  ],
+  "roles": [
+    {
+      "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+      "role": "Pale panel colour",
+      "usage": "Use the pale sage glaze reference for masked panels or small enclosure faces. Check its faint crazing at native size before choosing the final texture scale."
+    },
+    {
+      "asset_id": "material_texture_pack_03:oxidized_blue_steel",
+      "role": "Dark structure",
+      "usage": "Use the charcoal-grey steel for recessed edges, supports or small mechanical details that anchor the lighter panels. Its blue colour is restrained."
+    },
+    {
+      "asset_id": "material_texture_pack_03:warm_grey_pressed_felt",
+      "role": "Soft liner",
+      "usage": "Use the warm fibre reference for a small pad, liner or work surface. Native fibres are busier than the fit preview suggests, so compare both views."
+    },
+    {
+      "asset_id": "material_texture_pack_02:01_Satin_Brass",
+      "role": "Warm metal trim",
+      "usage": "Reserve the muted gold grain for narrow trim, fasteners or label surrounds to give the pale green and charcoal areas a warm accent."
+    },
+    {
+      "asset_id": "material_texture_pack_03:ivory_recycled_rag_paper",
+      "role": "Drawing ground",
+      "usage": "Use the ivory paper for a separate drawing ground or annotation region. Keep fine linework legible over its native fibres and surface grain."
+    },
+    {
+      "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+      "role": "Construction ink",
+      "usage": "Place the transparent grid over the light paper on its own layer. Its native repeat is 64 pixels in both directions; choose spacing for the illustration rather than treating it as a calibrated scale."
+    }
+  ],
+  "notes": [
+    "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+    "The four workshop references are 1254 by 1254 pixels; the brass and grid are 1024 by 1024. Their repeat intervals differ at one shared pixel scale. Inspect faint crazing, felt fibres and paper grain at 100% and at the final drawing size; the workshop references still have unverified complete boundaries."
+  ],
+  "production_approved": false
+}

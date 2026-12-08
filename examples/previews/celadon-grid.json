@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "title": "Celadon inspection grid",
+  "asset_ids": [
+    "material_texture_pack_03:celadon_crazed_ceramic",
+    "material_texture_pack_02:07_Technical_Square_Grid"
+  ],
+  "production_approved": false,
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_03:celadon_crazed_ceramic",
+    "companion_id": "material_texture_pack_02:07_Technical_Square_Grid",
+    "stored_sha256": {
+      "material_texture_pack_03:celadon_crazed_ceramic": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3",
+      "material_texture_pack_02:07_Technical_Square_Grid": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4"
+    },
+    "repeats": 2,
+    "scale_percent": 35,
+    "fit_to_viewport": true,
+    "background": "paper",
+    "ink_opacity_percent": 42,
+    "seam_guides": true,
+    "ink_scale_percent": 150,
+    "ink_color": "#4a675d"
+  }
+}

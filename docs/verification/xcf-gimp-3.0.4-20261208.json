@@ -1,0 +1,602 @@
+{
+  "schema_version": 1,
+  "status": "pass",
+  "qualification_date": "2026-12-08",
+  "scope": "Actual GIMP 3.0.4 XCF save/reopen: mixed-dimension tinted material/ink and ink-only transparency over checkerboard; no GUI appearance claim",
+  "artifact_note": "XCF files are generated deliverables; recorded output paths identify this local qualification run. Recreate them from the checked-in recipes.",
+  "source_checks": [
+    {
+      "id": "material_texture_pack_03:celadon_crazed_ceramic",
+      "path": "roughref/material_texture_pack_03/source_png/celadon_crazed_ceramic.png",
+      "stored_sha256": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3",
+      "unchanged_after_export": true
+    },
+    {
+      "id": "material_texture_pack_02:07_Technical_Square_Grid",
+      "path": "mediumqual/material_texture_pack_02/fill_patterns/07_Technical_Square_Grid_Ink_Transparent.png",
+      "stored_sha256": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4",
+      "unchanged_after_export": true
+    }
+  ],
+  "examples": [
+    {
+      "recipe": "examples/previews/celadon-grid.json",
+      "report": {
+        "schema_version": 1,
+        "status": "pass",
+        "output": "/tmp/slopaterial-xcf-delivery-20261208/celadon-grid.xcf",
+        "sha256": "06ec2b2518515c75d62ad056ff66858d46fba5c49c0b83c5f71ce5a9567e96a1",
+        "bytes": 12247196,
+        "gimp_version": "3.0.4",
+        "gimp_version_output": "GNU Image Manipulation Program version 3.0.4",
+        "canvas": [
+          878,
+          878
+        ],
+        "visible_layer_count": 3,
+        "original_tile_count": 2,
+        "recipe_sha256": "ad28c3c6933bdc28f3243621868a0cc26e6bdbdc93d8a4ca1c3fb51766186bcc",
+        "render_metadata": {
+          "schema_version": 1,
+          "generator": "Slopaterial layered XCF exporter",
+          "gimp_version": "3.0.4",
+          "recipe_sha256": "ad28c3c6933bdc28f3243621868a0cc26e6bdbdc93d8a4ca1c3fb51766186bcc",
+          "sources": [
+            {
+              "id": "material_texture_pack_03:celadon_crazed_ceramic",
+              "path": "roughref/material_texture_pack_03/source_png/celadon_crazed_ceramic.png",
+              "stored_sha256": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3",
+              "source_sha256": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3",
+              "dimensions": [
+                1254,
+                1254
+              ],
+              "mode": "RGB",
+              "stage": "roughref",
+              "quality": "roughref; generated reference; not approved for production",
+              "production_approved": false,
+              "unscaled_rgba_sha256": "7e71e5417268cd6216700b397b1974dc5daeb2863d9d219ebd16be469c970631",
+              "decoded_rgb_sha256": null,
+              "transport_note": null,
+              "provenance": "OpenAI built-in image generation tool; Workshop Surface References; generated 2026-12-08. Prompt and generation record: metadata/generation.json (SHA-256 1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625). Unmeasured 2D material reference.",
+              "review": {
+                "schema_version": 1,
+                "review_kind": "ai-assisted-visual",
+                "review_date": "2026-12-08",
+                "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+                "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+                "production_approved": false,
+                "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+                "stored_sha256": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3",
+                "repeat_caveat": "The inspected native corner crop did not show a strong tonal join. Fine crazing paths still need continuity checks along the complete tile boundaries.",
+                "scale_caveat": "Low-contrast hairline crazing becomes nearly invisible in reduced previews; inspect at native size when that detail matters.",
+                "source_path": "reviews/workshop-surfaces-20261208.json",
+                "sha256": "3a1bbd5db926f1aef2c690361c67ccd15f3164fc64d762e22433b86e826a3b73"
+              },
+              "generation_metadata_path": "roughref/material_texture_pack_03/metadata/generation.json",
+              "generation_metadata_sha256": "1e9aefa3e7c4d17c360689fb51e7e14bd6b35010ba661020fa509d23674a6625",
+              "prompt_sha256": "34e77f8a7fd57ef511f4ca59653a0ee04df0a744dad03eae0d7af013188440ab",
+              "generated_at": "2026-12-08",
+              "generator": "OpenAI built-in image generation tool"
+            },
+            {
+              "id": "material_texture_pack_02:07_Technical_Square_Grid",
+              "path": "mediumqual/material_texture_pack_02/fill_patterns/07_Technical_Square_Grid_Ink_Transparent.png",
+              "stored_sha256": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4",
+              "source_sha256": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4",
+              "dimensions": [
+                1024,
+                1024
+              ],
+              "mode": "RGBA",
+              "stage": "mediumqual",
+              "quality": "mediumqual; pattern-tested but not approved production",
+              "production_approved": false,
+              "unscaled_rgba_sha256": "f89dea4bf5fa1e0aa207d8712cafbe9a0ee8457bc60cdc64f851417d7494fb79",
+              "decoded_rgb_sha256": null,
+              "transport_note": null,
+              "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
+              "review": null,
+              "generation_metadata_path": null,
+              "generation_metadata_sha256": null,
+              "prompt_sha256": null,
+              "generated_at": null,
+              "generator": null
+            }
+          ],
+          "render": {
+            "canvas": [
+              878,
+              878
+            ],
+            "primary_tile": [
+              439,
+              439
+            ],
+            "primary_id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "material": {
+              "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+              "tile": [
+                439,
+                439
+              ]
+            },
+            "ink": {
+              "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+              "tile": [
+                538,
+                538
+              ]
+            },
+            "repeats": 2,
+            "scale_percent": 35,
+            "ink_scale_percent": 150,
+            "ink_opacity_percent": 42,
+            "ink_color": "#4a675d",
+            "background": "paper",
+            "guides": {
+              "horizontal": [
+                439
+              ],
+              "vertical": [
+                439
+              ]
+            },
+            "resampling": "bilinear",
+            "fit_to_viewport": true,
+            "fit_applied": false,
+            "production_approved": false
+          },
+          "unused_selection_ids": [],
+          "notes": [
+            "Fit is browser viewport metadata; this document uses the saved scale percentage.",
+            "Bilinear resampling may differ from browser interpolation.",
+            "Visible material/ink layers are editable raster repeats; hidden originals retain unscaled decoded source pixels.",
+            "Native guides do not paint lines into the artwork; source maturity is unchanged."
+          ]
+        },
+        "expected_layers": [
+          {
+            "name": "Backdrop — paper",
+            "opacity": 100,
+            "role": "backdrop",
+            "asset_id": null,
+            "width": 878,
+            "height": 878,
+            "rgba_bytes": 3083536,
+            "rgba_sha256": "0f9927b7463bb294cfc563cb29ea7d55870ba495173524fd9d3cac6822ec6da6"
+          },
+          {
+            "name": "Material — Celadon crazed ceramic",
+            "opacity": 100,
+            "role": "material",
+            "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "width": 878,
+            "height": 878,
+            "rgba_bytes": 3083536,
+            "rgba_sha256": "02835d2fad038b844455b2a419095583e958a836b65d8c1fb8bcb6e1fd0cf1a3"
+          },
+          {
+            "name": "Ink — Technical Square Grid",
+            "opacity": 42,
+            "role": "ink",
+            "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+            "width": 878,
+            "height": 878,
+            "rgba_bytes": 3083536,
+            "rgba_sha256": "6bfaec51a87d9eac0e594a76303bee8b94fd3410f226f6ca875036ea49031df0"
+          }
+        ],
+        "expected_originals": [
+          {
+            "name": "Original — Celadon crazed ceramic",
+            "opacity": 100,
+            "role": "original",
+            "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+            "width": 1254,
+            "height": 1254,
+            "rgba_bytes": 6290064,
+            "rgba_sha256": "7e71e5417268cd6216700b397b1974dc5daeb2863d9d219ebd16be469c970631"
+          },
+          {
+            "name": "Original — Technical Square Grid",
+            "opacity": 100,
+            "role": "original",
+            "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+            "width": 1024,
+            "height": 1024,
+            "rgba_bytes": 4194304,
+            "rgba_sha256": "f89dea4bf5fa1e0aa207d8712cafbe9a0ee8457bc60cdc64f851417d7494fb79"
+          }
+        ],
+        "native_reopen": {
+          "schema_version": 1,
+          "status": "pass",
+          "gimp_version": "3.0.4",
+          "canvas": [
+            878,
+            878
+          ],
+          "precision": "u8-non-linear",
+          "layers": [
+            {
+              "name": "Ink — Technical Square Grid",
+              "group": false,
+              "visible": true,
+              "opacity": 41.999998688697815,
+              "offsets": [
+                0,
+                0
+              ],
+              "width": 878,
+              "height": 878,
+              "rgba_bytes": 3083536,
+              "rgba_sha256": "6bfaec51a87d9eac0e594a76303bee8b94fd3410f226f6ca875036ea49031df0",
+              "mode": "normal",
+              "blend_space": "auto",
+              "composite_space": "rgb-non-linear"
+            },
+            {
+              "name": "Material — Celadon crazed ceramic",
+              "group": false,
+              "visible": true,
+              "opacity": 100.0,
+              "offsets": [
+                0,
+                0
+              ],
+              "width": 878,
+              "height": 878,
+              "rgba_bytes": 3083536,
+              "rgba_sha256": "02835d2fad038b844455b2a419095583e958a836b65d8c1fb8bcb6e1fd0cf1a3",
+              "mode": "normal",
+              "blend_space": "auto",
+              "composite_space": "rgb-non-linear"
+            },
+            {
+              "name": "Backdrop — paper",
+              "group": false,
+              "visible": true,
+              "opacity": 100.0,
+              "offsets": [
+                0,
+                0
+              ],
+              "width": 878,
+              "height": 878,
+              "rgba_bytes": 3083536,
+              "rgba_sha256": "0f9927b7463bb294cfc563cb29ea7d55870ba495173524fd9d3cac6822ec6da6",
+              "mode": "normal",
+              "blend_space": "auto",
+              "composite_space": "rgb-non-linear"
+            },
+            {
+              "name": "Original source tiles (hidden)",
+              "group": true,
+              "visible": false,
+              "opacity": 100.0,
+              "offsets": [
+                0,
+                0
+              ],
+              "width": 1254,
+              "height": 1254,
+              "children": [
+                {
+                  "name": "Original — Celadon crazed ceramic",
+                  "group": false,
+                  "visible": true,
+                  "opacity": 100.0,
+                  "offsets": [
+                    0,
+                    0
+                  ],
+                  "width": 1254,
+                  "height": 1254,
+                  "rgba_bytes": 6290064,
+                  "rgba_sha256": "7e71e5417268cd6216700b397b1974dc5daeb2863d9d219ebd16be469c970631",
+                  "mode": "normal",
+                  "blend_space": "auto",
+                  "composite_space": "rgb-non-linear"
+                },
+                {
+                  "name": "Original — Technical Square Grid",
+                  "group": false,
+                  "visible": true,
+                  "opacity": 100.0,
+                  "offsets": [
+                    0,
+                    0
+                  ],
+                  "width": 1024,
+                  "height": 1024,
+                  "rgba_bytes": 4194304,
+                  "rgba_sha256": "f89dea4bf5fa1e0aa207d8712cafbe9a0ee8457bc60cdc64f851417d7494fb79",
+                  "mode": "normal",
+                  "blend_space": "auto",
+                  "composite_space": "rgb-non-linear"
+                }
+              ]
+            }
+          ],
+          "parasites": [
+            {
+              "name": "slopaterial-preview-recipe",
+              "bytes": 909,
+              "sha256": "ad28c3c6933bdc28f3243621868a0cc26e6bdbdc93d8a4ca1c3fb51766186bcc",
+              "persistent": true
+            },
+            {
+              "name": "slopaterial-render-metadata",
+              "bytes": 5354,
+              "sha256": "09c658ca9571b2e50c6fbabd82887749d0f0a866e4f5ffe91e51889afc82db6f",
+              "persistent": true
+            },
+            {
+              "name": "gimp-comment",
+              "bytes": 5717,
+              "sha256": "36c9a355420216b3298e9a3b4b89dfe973bd5854254cabbe08d3681e35179f02",
+              "persistent": true
+            }
+          ],
+          "guides": {
+            "horizontal": [
+              439
+            ],
+            "vertical": [
+              439
+            ]
+          }
+        },
+        "native_diagnostics": {
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "Failed to parse tag cache: No such file or directory\n\n(script-fu-interpreter:26): Gtk-WARNING **: 03:27:20.445: cannot open display: \n/usr/bin/gimp-console-3.0: LibGimpBase-WARNING: gimp: gimp_wire_read(): unexpected EOF\n\n(script-fu:200): scriptfu-WARNING **: 03:27:24.757: script_fu_add_resource_arg declared resource name is invalid Default\n\n(script-fu:200): scriptfu-WARNING **: 03:27:24.762: script_fu_add_resource_arg declared resource name is invalid Incandescent\n\n(script-fu:200): scriptfu-WARNING **: 03:27:24.765: script_fu_add_resource_arg declared resource name is invalid Coffee\nGIMP-Warning: Welcome to GIMP 3.0.4!\n\nbatch command executed successfully\n\n(gimp:7): GLib-GObject-CRITICAL **: 03:27:26.967: g_object_unref: assertion 'G_IS_OBJECT (object)' failed\n\n(gimp:7): Gimp-Core-WARNING **: 03:27:26.974: gimp_finalize: list of contexts not empty upon exit (2 contexts left)\n\nstale context: (null) (of type GimpStrokeOptions)\nstale context: PDB Context (of type GimpPDBContext)\n"
+        }
+      }
+    },
+    {
+      "recipe": "examples/previews/ink-first.json",
+      "report": {
+        "schema_version": 1,
+        "status": "pass",
+        "output": "/tmp/slopaterial-xcf-delivery-20261208/ink-first.xcf",
+        "sha256": "d8f30f191ed499a3fc2e8b66000acf5076bef815692db718ce68336ec74c97cd",
+        "bytes": 492002,
+        "gimp_version": "3.0.4",
+        "gimp_version_output": "GNU Image Manipulation Program version 3.0.4",
+        "canvas": [
+          306,
+          306
+        ],
+        "visible_layer_count": 2,
+        "original_tile_count": 1,
+        "recipe_sha256": "b3c157387f060b75c6fd984fa0c7bd69b3ca2dc03328b3ab3597e71545c93d03",
+        "render_metadata": {
+          "schema_version": 1,
+          "generator": "Slopaterial layered XCF exporter",
+          "gimp_version": "3.0.4",
+          "recipe_sha256": "b3c157387f060b75c6fd984fa0c7bd69b3ca2dc03328b3ab3597e71545c93d03",
+          "sources": [
+            {
+              "id": "material_texture_pack_02:07_Technical_Square_Grid",
+              "path": "mediumqual/material_texture_pack_02/fill_patterns/07_Technical_Square_Grid_Ink_Transparent.png",
+              "stored_sha256": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4",
+              "source_sha256": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4",
+              "dimensions": [
+                1024,
+                1024
+              ],
+              "mode": "RGBA",
+              "stage": "mediumqual",
+              "quality": "mediumqual; pattern-tested but not approved production",
+              "production_approved": false,
+              "unscaled_rgba_sha256": "f89dea4bf5fa1e0aa207d8712cafbe9a0ee8457bc60cdc64f851417d7494fb79",
+              "decoded_rgb_sha256": null,
+              "transport_note": null,
+              "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
+              "review": null,
+              "generation_metadata_path": null,
+              "generation_metadata_sha256": null,
+              "prompt_sha256": null,
+              "generated_at": null,
+              "generator": null
+            }
+          ],
+          "render": {
+            "canvas": [
+              306,
+              306
+            ],
+            "primary_tile": [
+              102,
+              102
+            ],
+            "primary_id": "material_texture_pack_02:07_Technical_Square_Grid",
+            "material": null,
+            "ink": {
+              "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+              "tile": [
+                102,
+                102
+              ]
+            },
+            "repeats": 3,
+            "scale_percent": 20,
+            "ink_scale_percent": 50,
+            "ink_opacity_percent": 73,
+            "ink_color": null,
+            "background": "checker",
+            "guides": {
+              "horizontal": [
+                102,
+                204
+              ],
+              "vertical": [
+                102,
+                204
+              ]
+            },
+            "resampling": "bilinear",
+            "fit_to_viewport": false,
+            "fit_applied": false,
+            "production_approved": false
+          },
+          "unused_selection_ids": [],
+          "notes": [
+            "Fit is browser viewport metadata; this document uses the saved scale percentage.",
+            "Bilinear resampling may differ from browser interpolation.",
+            "Visible material/ink layers are editable raster repeats; hidden originals retain unscaled decoded source pixels.",
+            "Native guides do not paint lines into the artwork; source maturity is unchanged."
+          ]
+        },
+        "expected_layers": [
+          {
+            "name": "Backdrop — checker",
+            "opacity": 100,
+            "role": "backdrop",
+            "asset_id": null,
+            "width": 306,
+            "height": 306,
+            "rgba_bytes": 374544,
+            "rgba_sha256": "b20230289666df4e1d4127f007d549ed7a2f81ea6c456d7d05fac717737efa2a"
+          },
+          {
+            "name": "Ink — Technical Square Grid",
+            "opacity": 73,
+            "role": "ink",
+            "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+            "width": 306,
+            "height": 306,
+            "rgba_bytes": 374544,
+            "rgba_sha256": "307ed9a08b901f3f3c59c4d2dd431d679c056098f5d133d9427950931dcbe575"
+          }
+        ],
+        "expected_originals": [
+          {
+            "name": "Original — Technical Square Grid",
+            "opacity": 100,
+            "role": "original",
+            "asset_id": "material_texture_pack_02:07_Technical_Square_Grid",
+            "width": 1024,
+            "height": 1024,
+            "rgba_bytes": 4194304,
+            "rgba_sha256": "f89dea4bf5fa1e0aa207d8712cafbe9a0ee8457bc60cdc64f851417d7494fb79"
+          }
+        ],
+        "native_reopen": {
+          "schema_version": 1,
+          "status": "pass",
+          "gimp_version": "3.0.4",
+          "canvas": [
+            306,
+            306
+          ],
+          "precision": "u8-non-linear",
+          "layers": [
+            {
+              "name": "Ink — Technical Square Grid",
+              "group": false,
+              "visible": true,
+              "opacity": 73.00000190734863,
+              "offsets": [
+                0,
+                0
+              ],
+              "width": 306,
+              "height": 306,
+              "rgba_bytes": 374544,
+              "rgba_sha256": "307ed9a08b901f3f3c59c4d2dd431d679c056098f5d133d9427950931dcbe575",
+              "mode": "normal",
+              "blend_space": "auto",
+              "composite_space": "rgb-non-linear"
+            },
+            {
+              "name": "Backdrop — checker",
+              "group": false,
+              "visible": true,
+              "opacity": 100.0,
+              "offsets": [
+                0,
+                0
+              ],
+              "width": 306,
+              "height": 306,
+              "rgba_bytes": 374544,
+              "rgba_sha256": "b20230289666df4e1d4127f007d549ed7a2f81ea6c456d7d05fac717737efa2a",
+              "mode": "normal",
+              "blend_space": "auto",
+              "composite_space": "rgb-non-linear"
+            },
+            {
+              "name": "Original source tiles (hidden)",
+              "group": true,
+              "visible": false,
+              "opacity": 100.0,
+              "offsets": [
+                0,
+                0
+              ],
+              "width": 1024,
+              "height": 1024,
+              "children": [
+                {
+                  "name": "Original — Technical Square Grid",
+                  "group": false,
+                  "visible": true,
+                  "opacity": 100.0,
+                  "offsets": [
+                    0,
+                    0
+                  ],
+                  "width": 1024,
+                  "height": 1024,
+                  "rgba_bytes": 4194304,
+                  "rgba_sha256": "f89dea4bf5fa1e0aa207d8712cafbe9a0ee8457bc60cdc64f851417d7494fb79",
+                  "mode": "normal",
+                  "blend_space": "auto",
+                  "composite_space": "rgb-non-linear"
+                }
+              ]
+            }
+          ],
+          "parasites": [
+            {
+              "name": "slopaterial-preview-recipe",
+              "bytes": 690,
+              "sha256": "b3c157387f060b75c6fd984fa0c7bd69b3ca2dc03328b3ab3597e71545c93d03",
+              "persistent": true
+            },
+            {
+              "name": "slopaterial-render-metadata",
+              "bytes": 2487,
+              "sha256": "4c8f7641b94dbef3d6e5fad4169a31a450b68cc66f774542e246335c61296db3",
+              "persistent": true
+            },
+            {
+              "name": "gimp-comment",
+              "bytes": 2850,
+              "sha256": "07ab3ae29ce7d7439de8ed34ca577438adf39827aaecd3c4bf164dca9e2cb890",
+              "persistent": true
+            }
+          ],
+          "guides": {
+            "horizontal": [
+              102,
+              204
+            ],
+            "vertical": [
+              102,
+              204
+            ]
+          }
+        },
+        "native_diagnostics": {
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "Failed to parse tag cache: No such file or directory\n\n(script-fu-interpreter:26): Gtk-WARNING **: 03:48:21.232: cannot open display: \n/usr/bin/gimp-console-3.0: LibGimpBase-WARNING: gimp: gimp_wire_read(): unexpected EOF\n\n(script-fu:200): scriptfu-WARNING **: 03:48:24.821: script_fu_add_resource_arg declared resource name is invalid Default\n\n(script-fu:200): scriptfu-WARNING **: 03:48:24.823: script_fu_add_resource_arg declared resource name is invalid Incandescent\n\n(script-fu:200): scriptfu-WARNING **: 03:48:24.825: script_fu_add_resource_arg declared resource name is invalid Coffee\nGIMP-Warning: Welcome to GIMP 3.0.4!\n\nbatch command executed successfully\n\n(python-eval.py:202): LibGimp-WARNING **: 03:48:26.880: python-eval.py: gimp_flush(): error: Broken pipe\n\n(gimp:7): GLib-GObject-CRITICAL **: 03:48:26.893: g_object_unref: assertion 'G_IS_OBJECT (object)' failed\n\n(gimp:7): Gimp-Core-WARNING **: 03:48:26.899: gimp_finalize: list of contexts not empty upon exit (2 contexts left)\n\nstale context: (null) (of type GimpStrokeOptions)\nstale context: PDB Context (of type GimpPDBContext)\n"
+        }
+      }
+    }
+  ]
+}

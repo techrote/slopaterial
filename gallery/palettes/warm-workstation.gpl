@@ -1,0 +1,44 @@
+GIMP Palette
+Name: Warm workstation
+Columns: 0
+#
+# Slopaterial illustration colours; source images and maturity are unchanged.
+# Catalogued base colours are approximations, not measured material colours.
+# Authored and approximate base values are labeled separately.
+# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.
+# Transparency is unsupported. Assets without a base colour are skipped.
+# Format: https://developer.gimp.org/core/standards/gpl/
+# Selection SHA-256: 86622e72fe475db840fefe75b82af79ae7236a593dc3185f8dd77ebe535f53a4
+#
+# Asset: material_texture_pack_01:seamless_retro_beige_abs_texture
+# Source: roughref/material_texture_pack_01/source_png/seamless_retro_beige_abs_texture.png
+# Stored PNG SHA-256: 2a1680d48a33ff14482c97c283ed8dbe267c08a439bf6db023d07c1c6606d071
+# Stage: roughref; colour basis: approximate
+230 209 175	Main shell — Retro beige abs (approximate base)
+#
+# Asset: material_texture_pack_02:09_Walnut_Bakelite
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__09_Walnut_Bakelite.png
+# Stored PNG SHA-256: f3f8e00c210c9be0d1af4edab807c2e9c98b472a68ac99810f6dbb7572a4f307
+# Stage: mediumqual; colour basis: authored
+ 89  64  52	Control accents — Walnut Bakelite (authored base)
+#
+# Asset: material_texture_pack_02:01_Satin_Brass
+# Source: mediumqual/material_texture_pack_02/materials/metals/metals__01_Satin_Brass.png
+# Stored PNG SHA-256: e0bf0ef84a63a18635cd82388264b1d81549d45d4e1ed46ea7efebbf56194311
+# Stage: mediumqual; colour basis: authored
+157 135 101	Metal trim — Satin Brass (authored base)
+#
+# Asset: material_texture_pack_02:21_Graphite_Neoprene
+# Source: mediumqual/material_texture_pack_02/materials/soft/soft__21_Graphite_Neoprene.png
+# Stored PNG SHA-256: 4dc72a05fb57cdd38b1b8d48817bf85bb9e20bddd83928816863b96098bcfb26
+# Stage: mediumqual; colour basis: authored
+ 31  33  34	Dark inset — Graphite Neoprene (authored base)
+#
+# Asset: material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture
+# Source: roughref/material_texture_pack_01/source_png/seamless_warm_ivory_drawing_paper_texture.png
+# Stored PNG SHA-256: 703779cb376626e54c74b10be4470f2d417993c1bbe7b0bc1bc3f9b2cd71b9d1
+# Stage: roughref; colour basis: approximate
+251 237 211	Drawing substrate — Warm ivory drawing paper (approximate base)
+#
+# Selected assets omitted because no base colour is catalogued:
+# material_texture_pack_02:01_Sparse_Microdot

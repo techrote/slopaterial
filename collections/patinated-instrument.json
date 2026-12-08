@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "patinated-instrument",
+  "title": "Patinated instrument",
+  "description": "Green copper patina, deep brown phenolic and russet grip accents balanced by cool nickel trim, pale label plates and optional offset dots.",
+  "asset_ids": [
+    "material_texture_pack_03:muted_verdigris_copper",
+    "material_texture_pack_03:walnut_phenolic_fibre",
+    "material_texture_pack_03:russet_pebbled_leather",
+    "material_texture_pack_02:03_Satin_Nickel",
+    "material_texture_pack_02:15_Milk_Polycarbonate",
+    "material_texture_pack_02:09_Offset_Dot_Grid"
+  ],
+  "roles": [
+    {
+      "asset_id": "material_texture_pack_03:muted_verdigris_copper",
+      "role": "Weathered case reference",
+      "usage": "Use a masked crop of the green-brown patina for a case face or aged panel. Its larger colour clouds visibly recur when tiled, so assess placement before repeating a broad area."
+    },
+    {
+      "asset_id": "material_texture_pack_03:walnut_phenolic_fibre",
+      "role": "Dark control panel",
+      "usage": "Use the dark brown and amber fibre reference for control surrounds or a contrasting panel. Its material direction is phenolic laminate; walnut describes the colour rather than wood grain."
+    },
+    {
+      "asset_id": "material_texture_pack_03:russet_pebbled_leather",
+      "role": "Grip accents",
+      "usage": "Confine the warm russet grain to illustrated grips, straps or small pads. Check the directional grain and native join before choosing a repeated fill."
+    },
+    {
+      "asset_id": "material_texture_pack_02:03_Satin_Nickel",
+      "role": "Cool metal trim",
+      "usage": "Use the lighter neutral metal for narrow edges, brackets and fasteners to separate the darker green and brown regions."
+    },
+    {
+      "asset_id": "material_texture_pack_02:15_Milk_Polycarbonate",
+      "role": "Light label ground",
+      "usage": "Use the pale opaque fill for label plates or annotation areas where dark linework needs a quieter, lighter background."
+    },
+    {
+      "asset_id": "material_texture_pack_02:09_Offset_Dot_Grid",
+      "role": "Optional label texture",
+      "usage": "Try the transparent dots over a light label region at restrained opacity, keeping them separate from text and final linework. The 64-pixel native motif can read very differently in a fit preview."
+    }
+  ],
+  "notes": [
+    "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+    "The copper, phenolic and leather remain rough references: copper clouds recur, dark phenolic patches repeat, and the inspected leather join interrupts the grain. Their 1254 by 1254 sources have a different span from the 1024 by 1024 trim, label and ink sources. Keep the dots over a light ground and inspect the intended final scale."
+  ],
+  "production_approved": false
+}

@@ -1,0 +1,44 @@
+GIMP Palette
+Name: Patinated instrument
+Columns: 0
+#
+# Slopaterial illustration colours; source images and maturity are unchanged.
+# Catalogued base colours are approximations, not measured material colours.
+# Authored and approximate base values are labeled separately.
+# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.
+# Transparency is unsupported. Assets without a base colour are skipped.
+# Format: https://developer.gimp.org/core/standards/gpl/
+# Selection SHA-256: 280009936bc492e78fd89f94f4cdbcba94503a00fd9857337c8bbe6d65f3835d
+#
+# Asset: material_texture_pack_03:muted_verdigris_copper
+# Source: roughref/material_texture_pack_03/source_png/muted_verdigris_copper.png
+# Stored PNG SHA-256: 6fad924cd5f0e8c2cc4a2fc5acad9997de14bf786a465f3f4f573205343437fe
+# Stage: roughref; colour basis: approximate
+100 138 106	Weathered case reference — Muted verdigris copper (approximate base)
+#
+# Asset: material_texture_pack_03:walnut_phenolic_fibre
+# Source: roughref/material_texture_pack_03/source_png/walnut_phenolic_fibre.png
+# Stored PNG SHA-256: 393bc7ebb7e96c63af7b48bf993c28caa6fd1e73af24b2e9d982328a14a77124
+# Stage: roughref; colour basis: approximate
+ 66  27   8	Dark control panel — Walnut phenolic fibre (approximate base)
+#
+# Asset: material_texture_pack_03:russet_pebbled_leather
+# Source: roughref/material_texture_pack_03/source_png/russet_pebbled_leather.png
+# Stored PNG SHA-256: bd5d7f220672b0c21f5901bd7e15aec23948f485e6de54fc6d05ef5068483b54
+# Stage: roughref; colour basis: approximate
+140  67  44	Grip accents — Russet pebbled leather (approximate base)
+#
+# Asset: material_texture_pack_02:03_Satin_Nickel
+# Source: mediumqual/material_texture_pack_02/materials/metals/metals__03_Satin_Nickel.png
+# Stored PNG SHA-256: 73944c6c281e30b0c15279f8e839c4597b0c8ad2660c9a5105ba65a18df056fb
+# Stage: mediumqual; colour basis: authored
+164 170 168	Cool metal trim — Satin Nickel (authored base)
+#
+# Asset: material_texture_pack_02:15_Milk_Polycarbonate
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__15_Milk_Polycarbonate.png
+# Stored PNG SHA-256: 53656a7de11971c9bad4af68953b3c7fe1a35df23276ab207e9937a1f7b9be83
+# Stage: mediumqual; colour basis: authored
+211 210 201	Light label ground — Milk Polycarbonate (authored base)
+#
+# Selected assets omitted because no base colour is catalogued:
+# material_texture_pack_02:09_Offset_Dot_Grid

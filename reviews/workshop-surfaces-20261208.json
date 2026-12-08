@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "review_kind": "ai-assisted-visual",
+  "review_date": "2026-12-08",
+  "method": "AI-assisted inspection of each complete 1254 by 1254 RGB source, a 300-pixel single-tile view, four repeats with 150-pixel tiles, and a 256-pixel native-resolution corner crop crossing the left/right and top/bottom joins. Repeat views were rendered in Chromium at device pixel ratio 1.",
+  "limitations": "Observations apply to the stated views and are not a survey of every boundary position or an independent human review. No physical scale, colour calibration, seamless certification or production acceptance is established.",
+  "production_approved": false,
+  "assets": [
+    {
+      "asset_id": "material_texture_pack_03:celadon_crazed_ceramic",
+      "stored_sha256": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3",
+      "repeat_caveat": "The inspected native corner crop did not show a strong tonal join. Fine crazing paths still need continuity checks along the complete tile boundaries.",
+      "scale_caveat": "Low-contrast hairline crazing becomes nearly invisible in reduced previews; inspect at native size when that detail matters."
+    },
+    {
+      "asset_id": "material_texture_pack_03:charcoal_carbon_twill",
+      "stored_sha256": "62421626a94ace5785be0022042ae224dd16962804d38d0023f6c276be0738fc",
+      "repeat_caveat": "The native repeat shows a visible weave phase jump, strongest across the top/bottom join, with a lesser left/right mismatch. Boundary alignment needs refinement before using a broad repeated field.",
+      "scale_caveat": "The regular diagonal tow pattern changes apparent frequency under reduction. Compare native pixels with the intended final display size."
+    },
+    {
+      "asset_id": "material_texture_pack_03:ivory_recycled_rag_paper",
+      "stored_sha256": "218fa945382d32c9442dac3d583bbbe782ff386b9b95dd531c33c3b0e72afaea",
+      "repeat_caveat": "No strong join stood out in the inspected native corner crop. Continuity of the longer fibres has not been checked along every boundary position.",
+      "scale_caveat": "The warm ivory ground looks quiet when reduced; native fibres and surface grain can compete with very fine drawing lines."
+    },
+    {
+      "asset_id": "material_texture_pack_03:muted_verdigris_copper",
+      "stored_sha256": "6fad924cd5f0e8c2cc4a2fc5acad9997de14bf786a465f3f4f573205343437fe",
+      "repeat_caveat": "The broad green-brown mottling visibly recurs in the four-repeat view. The inspected native join also shows some tonal shift.",
+      "scale_caveat": "Reduced previews suppress fine granular variation while keeping the larger patina clouds. Review both the grain and repeated cloud placement at the drawing scale."
+    },
+    {
+      "asset_id": "material_texture_pack_03:oxidized_blue_steel",
+      "stored_sha256": "0a36aa48353a29733bcbf62f16b44b3bb452a5b2d5f29bf88023ceed071e9182",
+      "repeat_caveat": "Subdued oxidation clouds recur across the repeated field. The inspected native corner crop showed no dominant hard join, but complete edge continuity remains unverified.",
+      "scale_caveat": "The source reads mainly as charcoal grey with weak blue colour. Fine abrasion and restrained rust speckles become much quieter in fit views."
+    },
+    {
+      "asset_id": "material_texture_pack_03:russet_pebbled_leather",
+      "stored_sha256": "bd5d7f220672b0c21f5901bd7e15aec23948f485e6de54fc6d05ef5068483b54",
+      "repeat_caveat": "The native join interrupts the fine pebbled grain in the inspected crop. The surface also has visible directional grain that should be considered when repeating it.",
+      "scale_caveat": "Reduction flattens the pebbled relief into a more uniform russet field. Inspect the grain at native size and judge its scale against the illustrated object."
+    },
+    {
+      "asset_id": "material_texture_pack_03:walnut_phenolic_fibre",
+      "stored_sha256": "393bc7ebb7e96c63af7b48bf993c28caa6fd1e73af24b2e9d982328a14a77124",
+      "repeat_caveat": "Broad dark tonal patches recur in a repeated field; the local fibre variation still needs inspection along the complete tile boundaries.",
+      "scale_caveat": "The very dark brown and amber fibre detail becomes subdued when reduced. This reference reads as phenolic laminate; the walnut name describes its colour rather than wood grain."
+    },
+    {
+      "asset_id": "material_texture_pack_03:warm_grey_pressed_felt",
+      "stored_sha256": "5e334cfbd2c729d61cfa71b19ed730c6bc3b463cf32d7540be506ce26947a5da",
+      "repeat_caveat": "The inspected corner crop showed no strong broad tonal step. Fibre endings still need continuity checks along the complete repeat boundaries.",
+      "scale_caveat": "Pale interlocked fibres are busier at native size than the quiet fit preview suggests. The structure is irregular felt rather than a regular woven repeat."
+    }
+  ]
+}

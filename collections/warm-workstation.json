@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "warm-workstation",
+  "title": "Warm workstation",
+  "description": "A warm beige shell, brown controls and muted brass accents, grounded by dark rubber and ivory paper.",
+  "asset_ids": [
+    "material_texture_pack_01:seamless_retro_beige_abs_texture",
+    "material_texture_pack_02:09_Walnut_Bakelite",
+    "material_texture_pack_02:01_Satin_Brass",
+    "material_texture_pack_02:21_Graphite_Neoprene",
+    "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+    "material_texture_pack_02:01_Sparse_Microdot"
+  ],
+  "roles": [
+    {
+      "asset_id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+      "role": "Main shell",
+      "usage": "Use the aged beige polymer reference for broad enclosure colour; keep volume shading on a separate layer."
+    },
+    {
+      "asset_id": "material_texture_pack_02:09_Walnut_Bakelite",
+      "role": "Control accents",
+      "usage": "Use the darker brown fill for knobs, key surrounds or small instrument details."
+    },
+    {
+      "asset_id": "material_texture_pack_02:01_Satin_Brass",
+      "role": "Metal trim",
+      "usage": "Reserve the muted gold grain for narrow edges, fasteners or label surrounds."
+    },
+    {
+      "asset_id": "material_texture_pack_02:21_Graphite_Neoprene",
+      "role": "Dark inset",
+      "usage": "Use the dark textured fill for grip areas or recessed bands in the illustration."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+      "role": "Drawing substrate",
+      "usage": "Use the warm paper reference for a background or annotation panel."
+    },
+    {
+      "asset_id": "material_texture_pack_02:01_Sparse_Microdot",
+      "role": "Ink overlay",
+      "usage": "Keep microdots on a separate transparent layer and assess density at final output size."
+    }
+  ],
+  "notes": [
+    "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+    "The beige shell and ivory paper come from rough references. Their filenames do not establish seamless repeats."
+  ],
+  "production_approved": false
+}

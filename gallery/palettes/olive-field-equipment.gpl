@@ -1,0 +1,44 @@
+GIMP Palette
+Name: Olive field equipment
+Columns: 0
+#
+# Slopaterial illustration colours; source images and maturity are unchanged.
+# Catalogued base colours are approximations, not measured material colours.
+# Authored and approximate base values are labeled separately.
+# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.
+# Transparency is unsupported. Assets without a base colour are skipped.
+# Format: https://developer.gimp.org/core/standards/gpl/
+# Selection SHA-256: 19015df1620fc38d84f0ad1694b28155f1477fb18dc429052274e2a8acc41b42
+#
+# Asset: material_texture_pack_02:20_Olive_Polymer
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__20_Olive_Polymer.png
+# Stored PNG SHA-256: 80dc16ab98343142470b1ab57eb3cbf1a88a034127c9bb92b451ac9b33935b14
+# Stage: mediumqual; colour basis: authored
+ 98  99  79	Main shell — Olive Polymer (authored base)
+#
+# Asset: material_texture_pack_02:10_Sage_Enamel
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__10_Sage_Enamel.png
+# Stored PNG SHA-256: 0120f1a0f1632064f5b4c72630110ca38d1110c4feed873ffc25c715ad871471
+# Stage: mediumqual; colour basis: authored
+110 119 101	Secondary panel — Sage Enamel (authored base)
+#
+# Asset: material_texture_pack_02:23_Olive_Nylon_Weave
+# Source: mediumqual/material_texture_pack_02/materials/soft/soft__23_Olive_Nylon_Weave.png
+# Stored PNG SHA-256: bf7a6ecb21137107b13544e05484eccab4d607105611796f218b51a64f3a2835
+# Stage: mediumqual; colour basis: authored
+ 93 100  79	Strap or fabric fill — Olive Nylon Weave (authored base)
+#
+# Asset: material_texture_pack_02:26_Dark_Woven_Fibre
+# Source: mediumqual/material_texture_pack_02/materials/soft/soft__26_Dark_Woven_Fibre.png
+# Stored PNG SHA-256: bd645190b159e926dc6e5a3d5db3350b6c541f6470a4a20aed2d4d8d51f39dd2
+# Stage: mediumqual; colour basis: authored
+ 54  52  49	Dark accent — Dark Woven Fibre (authored base)
+#
+# Asset: material_texture_pack_02:30_Fine_Cork
+# Source: mediumqual/material_texture_pack_02/materials/mineral/mineral__30_Fine_Cork.png
+# Stored PNG SHA-256: 00990b4f92ccb7cd19166b0ef77865b23d47dd5ccb1f3d9491968c38717e3989
+# Stage: mediumqual; colour basis: authored
+158 132 100	Warm insert — Fine Cork (authored base)
+#
+# Selected assets omitted because no base colour is catalogued:
+# material_texture_pack_02:03_45_Degree_Hatch

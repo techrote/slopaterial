@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "asset_ids": [
+    "material_texture_pack_03:celadon_crazed_ceramic",
+    "material_texture_pack_02:10_Irregular_Stipple"
+  ],
+  "title": "Celadon soft stipple",
+  "description": "A muted sage stipple over pale crazed ceramic, with linework smaller than the material scale.",
+  "notes": "A quiet sample for ceramic panels or a stationery object. The source remains a rough reference; inspect its repeat and faint crazing at native scale.",
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_03:celadon_crazed_ceramic",
+    "companion_id": "material_texture_pack_02:10_Irregular_Stipple",
+    "stored_sha256": {
+      "material_texture_pack_03:celadon_crazed_ceramic": "b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3",
+      "material_texture_pack_02:10_Irregular_Stipple": "8cc8e6bc0a1278a9f4a1eee96713a2c226f23de80bb8cfbce56dca53bdad8765"
+    },
+    "repeats": 2,
+    "scale_percent": 50,
+    "fit_to_viewport": true,
+    "background": "paper",
+    "ink_opacity_percent": 28,
+    "seam_guides": false,
+    "ink_scale_percent": 75,
+    "ink_color": "#536153"
+  }
+}

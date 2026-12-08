@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "asset_ids": [
+    "material_texture_pack_02:01_Satin_Brass",
+    "material_texture_pack_02:07_Technical_Square_Grid"
+  ],
+  "title": "Satin Brass + Technical Square Grid preview",
+  "preview": {
+    "schema_version": 1,
+    "primary_id": "material_texture_pack_02:01_Satin_Brass",
+    "companion_id": "material_texture_pack_02:07_Technical_Square_Grid",
+    "stored_sha256": {
+      "material_texture_pack_02:01_Satin_Brass": "e0bf0ef84a63a18635cd82388264b1d81549d45d4e1ed46ea7efebbf56194311",
+      "material_texture_pack_02:07_Technical_Square_Grid": "9d5fcd75b19f5002e42d29bd0d2051cc48692f76f72fad45a2c0d61ba5356fa4"
+    },
+    "repeats": 2,
+    "scale_percent": 100,
+    "fit_to_viewport": true,
+    "background": "paper",
+    "ink_opacity_percent": 28,
+    "seam_guides": false
+  },
+  "description": "A restrained technical grid over satin brass."
+}

@@ -1,0 +1,44 @@
+GIMP Palette
+Name: Cool instrument panel
+Columns: 0
+#
+# Slopaterial illustration colours; source images and maturity are unchanged.
+# Catalogued base colours are approximations, not measured material colours.
+# Authored and approximate base values are labeled separately.
+# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.
+# Transparency is unsupported. Assets without a base colour are skipped.
+# Format: https://developer.gimp.org/core/standards/gpl/
+# Selection SHA-256: 34348fab7ab1f3397e7e83d636cbdcaf972d6bb6e1fb4b1ab628f5302da9a741
+#
+# Asset: material_texture_pack_02:07_Blue_Grey_Steel
+# Source: mediumqual/material_texture_pack_02/materials/metals/metals__07_Blue_Grey_Steel.png
+# Stored PNG SHA-256: e10a9b7b8e4677c92ddcf638b5ed0850b8e0c7fcd3f168b04f17363acef5bcf0
+# Stage: mediumqual; colour basis: authored
+106 121 132	Main chassis — Blue Grey Steel (authored base)
+#
+# Asset: material_texture_pack_02:12_Cadet_Blue_Enamel
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__12_Cadet_Blue_Enamel.png
+# Stored PNG SHA-256: 74283580956173018359426f331e7f3b852c5abcd9dcc4b612f40e604ea77303
+# Stage: mediumqual; colour basis: authored
+ 79 101 115	Panel face — Cadet Blue Enamel (authored base)
+#
+# Asset: material_texture_pack_02:03_Satin_Nickel
+# Source: mediumqual/material_texture_pack_02/materials/metals/metals__03_Satin_Nickel.png
+# Stored PNG SHA-256: 73944c6c281e30b0c15279f8e839c4597b0c8ad2660c9a5105ba65a18df056fb
+# Stage: mediumqual; colour basis: authored
+164 170 168	Light trim — Satin Nickel (authored base)
+#
+# Asset: material_texture_pack_02:24_Slate_Canvas
+# Source: mediumqual/material_texture_pack_02/materials/soft/soft__24_Slate_Canvas.png
+# Stored PNG SHA-256: 418db522be495760cc9e6e627eb99048f61555d6698a3eb6529f51d64db6fc5c
+# Stage: mediumqual; colour basis: authored
+ 75  88 102	Soft inset — Slate Canvas (authored base)
+#
+# Asset: material_texture_pack_02:15_Milk_Polycarbonate
+# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__15_Milk_Polycarbonate.png
+# Stored PNG SHA-256: 53656a7de11971c9bad4af68953b3c7fe1a35df23276ab207e9937a1f7b9be83
+# Stage: mediumqual; colour basis: authored
+211 210 201	Light control fill — Milk Polycarbonate (authored base)
+#
+# Selected assets omitted because no base colour is catalogued:
+# material_texture_pack_02:06_Fine_Scanline
