@@ -1,0 +1,525 @@
+(function () {
+  "use strict";
+
+  const $ = function (id) { return document.getElementById(id); };
+  const core = window.SlopaterialCore;
+  const catalog = window.SLOPATERIAL_CATALOG;
+  if (!core || !catalog || !Array.isArray(catalog.assets) || catalog.schema_version !== 1) {
+    $("load-error").hidden = false;
+    $("load-error").textContent = "The gallery catalog could not load. Keep catalog.js, core.js and app.js beside this page. To rebuild them, run python tools/build_gallery.py from the repository root.";
+    return;
+  }
+
+  const assets = catalog.assets.filter(function (asset) { return core.safeAssetPath(asset.path); });
+  const byId = new Map(assets.map(function (asset) { return [asset.id, asset]; }));
+  const palettes = Array.isArray(catalog.collections) ? catalog.collections.filter(function (palette) {
+    return typeof palette.id === "string" && Array.isArray(palette.asset_ids) && palette.asset_ids.every(function (id) { return byId.has(id); });
+  }) : [];
+  const palettesById = new Map(palettes.map(function (palette) { return [palette.id, palette]; }));
+  const storageKey = "slopaterial.selection.v1";
+  const controls = { query: $("search"), pack: $("filter-pack"), category: $("filter-category"),
+    stage: $("filter-stage"), kind: $("filter-kind"), sort: $("sort") };
+  let state = core.readHash(location.hash);
+  let saved = new Set();
+  let storageAvailable = true;
+  let results = [];
+  let activeAsset = null;
+  let opener = null;
+  let toastTimer;
+  let previewRequest = 0;
+  let isFitted = true;
+  let repeats = 2;
+  let companionId = "";
+  let suppressCloseHash = false;
+
+  try {
+    const stored = localStorage.getItem(storageKey);
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed && parsed.schema_version === 1 && Array.isArray(parsed.asset_ids)) {
+        saved = new Set(parsed.asset_ids.filter(function (id) { return typeof id === "string" && byId.has(id); }));
+      }
+    }
+  } catch (_) { storageAvailable = false; }
+
+  function text(tag, content, className) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.textContent = content;
+    return node;
+  }
+
+  function pretty(value) {
+    return String(value || "").replace(/[_-]/g, " ").replace(/\b\w/g, function (char) { return char.toUpperCase(); });
+  }
+
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes < 0) return "";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function announce(message) {
+    clearTimeout(toastTimer);
+    const liveParent = $("detail-dialog").open ? $("detail-dialog") : $("guide-dialog").open ? $("guide-dialog") : document.body;
+    if ($("toast").parentNode !== liveParent) liveParent.append($("toast"));
+    $("toast").textContent = message;
+    $("toast").hidden = false;
+    toastTimer = setTimeout(function () { $("toast").hidden = true; }, 5000);
+  }
+
+  function persistSelection() {
+    try { localStorage.setItem(storageKey, JSON.stringify(core.selectionDocument(saved))); }
+    catch (_) { storageAvailable = false; }
+  }
+
+  function updateHash() {
+    const hash = core.writeHash(state);
+    if (location.hash !== hash) {
+      try { history.replaceState(null, "", location.pathname + location.search + hash); }
+      catch (_) { /* File viewers can disallow history writes; the browser still works. */ }
+    }
+  }
+
+  function optionList(control, list, label) {
+    const first = control.options[0];
+    control.replaceChildren(first);
+    list.forEach(function (value) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = label(value);
+      control.append(option);
+    });
+  }
+
+  const unique = function (field) { return Array.from(new Set(assets.map(function (asset) { return asset[field]; }))).filter(Boolean).sort(); };
+  optionList(controls.pack, unique("pack"), function (value) {
+    const asset = assets.find(function (item) { return item.pack === value; });
+    return asset.pack_title || pretty(value);
+  });
+  optionList(controls.category, unique("category"), pretty);
+  optionList(controls.stage, unique("stage"), function (value) { return core.STAGES[value] || pretty(value); });
+
+  function syncControls() {
+    if (!palettesById.has(state.palette)) state.palette = "";
+    Object.keys(controls).forEach(function (name) {
+      const control = controls[name];
+      if (control.tagName === "SELECT" && !Array.from(control.options).some(function (option) { return option.value === state[name]; })) state[name] = name === "sort" ? "relevance" : "";
+      control.value = state[name];
+    });
+  }
+
+  function renderPalettes() {
+    const focusedPalette = document.activeElement && document.activeElement.dataset.paletteId;
+    $("palette-section").hidden = !palettes.length;
+    $("palette-list").replaceChildren();
+    palettes.forEach(function (palette) {
+      const button = text("button", "", "palette-card"); button.type = "button";
+      button.dataset.paletteId = palette.id;
+      button.setAttribute("aria-pressed", String(state.palette === palette.id));
+      button.setAttribute("aria-label", "Browse " + palette.title + " palette, " + palette.asset_ids.length + " textures");
+      const swatches = text("span", "", "palette-swatches"); swatches.setAttribute("aria-hidden", "true");
+      palette.asset_ids.slice(0, 4).forEach(function (id) {
+        const asset = byId.get(id); const swatch = document.createElement("img");
+        swatch.src = asset.preview || core.sourceUrl(asset.path); swatch.alt = ""; swatch.loading = "lazy";
+        swatches.append(swatch);
+      });
+      button.append(swatches, text("span", palette.title, "palette-name"), text("span", palette.asset_ids.length + " textures", "palette-count"));
+      button.addEventListener("click", function () {
+        const next = state.palette === palette.id ? "" : palette.id;
+        state = Object.assign(core.readHash(""), { palette: next, asset: activeAsset ? activeAsset.id : "" });
+        syncControls(); renderResults();
+      });
+      $("palette-list").append(button);
+    });
+    const active = palettesById.get(state.palette);
+    $("clear-palette").hidden = !active;
+    $("palette-detail").hidden = !active;
+    if (active) {
+      $("palette-title").textContent = active.title;
+      $("palette-description").textContent = active.description;
+      $("palette-notes").textContent = (active.notes || []).join(" ");
+      $("download-palette").href = core.sourceUrl(active.source_path);
+      $("download-palette").download = active.id + ".json";
+      $("add-palette").disabled = active.asset_ids.every(function (id) { return saved.has(id); });
+    }
+    if (focusedPalette) {
+      const replacement = Array.from($("palette-list").children).find(function (button) { return button.dataset.paletteId === focusedPalette; });
+      if (replacement) replacement.focus({ preventScroll: true });
+    }
+  }
+
+  function updateSelectionControls() {
+    $("saved-count").textContent = saved.size;
+    $("saved-button").setAttribute("aria-pressed", String(state.savedOnly));
+    $("selection-panel").hidden = !state.savedOnly;
+    const selected = Array.from(saved).map(function (id) { return byId.get(id); }).filter(Boolean);
+    const bytesKnown = selected.every(function (asset) { return Number.isFinite(asset.source_bytes); });
+    const size = bytesKnown && selected.length ? " · " + formatBytes(selected.reduce(function (sum, asset) { return sum + asset.source_bytes; }, 0)) + " of PNG sources" : "";
+    $("selection-summary").textContent = saved.size + " texture" + (saved.size === 1 ? "" : "s") + size + (storageAvailable ? " · Saved in this browser" : " · Save JSON to keep this selection");
+    $("export-selection").disabled = !saved.size;
+    $("clear-selection").disabled = !saved.size;
+    $("save-visible").disabled = !results.some(function (asset) { return !saved.has(asset.id); });
+    if (activeAsset) {
+      $("save-detail").setAttribute("aria-pressed", String(saved.has(activeAsset.id)));
+      $("save-detail").textContent = saved.has(activeAsset.id) ? "In selection · remove" : "Add to selection";
+    }
+  }
+
+  function toggleSaved(id) {
+    const asset = byId.get(id);
+    if (!asset) return;
+    const wasSaved = saved.has(id);
+    if (wasSaved) saved.delete(id); else saved.add(id);
+    persistSelection();
+    if (state.savedOnly) renderResults();
+    else {
+      const card = Array.from($("results").children).find(function (node) { return node.dataset.assetId === id; });
+      if (card) {
+        card.classList.toggle("saved", !wasSaved);
+        const button = card.querySelector(".card-save");
+        button.textContent = wasSaved ? "+" : "✓";
+        button.setAttribute("aria-pressed", String(!wasSaved));
+        button.setAttribute("aria-label", (wasSaved ? "Add " : "Remove ") + asset.title + (wasSaved ? " to selection" : " from selection"));
+      }
+      updateSelectionControls();
+    }
+    announce(asset.title + (wasSaved ? " removed from selection." : " added to selection.") + (!storageAvailable ? " Save a selection JSON to keep it." : ""));
+  }
+
+  function makeCard(asset, index) {
+    const card = text("article", "", "material-card" + (saved.has(asset.id) ? " saved" : ""));
+    card.dataset.assetId = asset.id;
+    const inspect = text("button", "", "card-inspect");
+    inspect.type = "button";
+    inspect.setAttribute("aria-label", "Inspect " + asset.title);
+    const picture = text("span", "", "card-image");
+    const img = document.createElement("img");
+    img.src = asset.preview || core.sourceUrl(asset.path);
+    img.alt = "";
+    img.loading = index < 8 ? "eager" : "lazy";
+    img.decoding = "async";
+    img.width = 320;
+    img.height = 320;
+    img.addEventListener("error", function () { img.remove(); picture.prepend(text("span", "Preview unavailable", "image-missing")); }, { once: true });
+    picture.append(img);
+    if (asset.has_alpha) picture.append(text("span", "Transparent ink", "card-type"));
+    const info = text("span", "", "card-info");
+    info.append(text("span", asset.title, "card-title"));
+    const meta = text("span", "", "card-meta");
+    meta.append(text("span", pretty(asset.category)), text("span", asset.dimensions.join(" × ")));
+    info.append(meta);
+    inspect.append(picture, info);
+    inspect.addEventListener("click", function () { openAsset(asset.id, inspect); });
+    const stage = text("span", core.STAGES[asset.stage] || pretty(asset.stage), "card-stage" + (asset.stage === "roughref" ? " rough" : ""));
+    const save = text("button", saved.has(asset.id) ? "✓" : "+", "card-save");
+    save.type = "button";
+    save.setAttribute("aria-pressed", String(saved.has(asset.id)));
+    save.setAttribute("aria-label", (saved.has(asset.id) ? "Remove " : "Add ") + asset.title + (saved.has(asset.id) ? " from selection" : " to selection"));
+    save.addEventListener("click", function () { toggleSaved(asset.id); });
+    card.append(inspect, stage, save);
+    return card;
+  }
+
+  function renderResults() {
+    const focusedControl = $("results").contains(document.activeElement) ? document.activeElement : null;
+    const focusedCard = focusedControl && focusedControl.closest(".material-card");
+    const focusedIndex = focusedCard ? Array.from($("results").children).indexOf(focusedCard) : -1;
+    const focusedId = focusedCard && focusedCard.dataset.assetId;
+    const focusedSelector = focusedControl && focusedControl.classList.contains("card-save") ? ".card-save" : ".card-inspect";
+    const palette = palettesById.get(state.palette);
+    const filters = Object.assign({}, state, { paletteIds: palette ? new Set(palette.asset_ids) : null });
+    results = core.filterAssets(assets, filters, saved);
+    const fragment = document.createDocumentFragment();
+    results.forEach(function (asset, index) { fragment.append(makeCard(asset, index)); });
+    $("results").replaceChildren(fragment);
+    $("result-count").textContent = results.length;
+    $("result-noun").textContent = results.length === 1 ? "texture" : "textures";
+    const filtered = state.query || state.pack || state.category || state.stage || state.kind || state.savedOnly || state.palette;
+    $("result-detail").textContent = filtered ? "Showing " + results.length + " of " + assets.length + " source textures" : "Original PNG sources, with maturity and provenance retained.";
+    $("empty-results").hidden = results.length !== 0;
+    $("empty-message").textContent = state.savedOnly && !saved.size ? "Your selection is empty. Add textures with the + button as you browse." : "Try a broader phrase or clear a filter.";
+    if (focusedCard) {
+      const nextCard = Array.from($("results").children).find(function (card) { return card.dataset.assetId === focusedId; }) || $("results").children[Math.min(focusedIndex, results.length - 1)];
+      if (nextCard) nextCard.querySelector(focusedSelector).focus({ preventScroll: true });
+      else $("empty-reset").focus({ preventScroll: true });
+    }
+    updateSelectionControls();
+    renderPalettes();
+    updateNavigation();
+    updateHash();
+  }
+
+  function resetFilters() {
+    state = Object.assign(core.readHash(""), { asset: activeAsset ? activeAsset.id : "" });
+    syncControls();
+    renderResults();
+    controls.query.focus();
+  }
+
+  Object.keys(controls).forEach(function (name) {
+    controls[name].addEventListener(name === "query" ? "input" : "change", function () {
+      state[name] = controls[name].value;
+      renderResults();
+    });
+  });
+  $("reset-filters").addEventListener("click", resetFilters);
+  $("empty-reset").addEventListener("click", resetFilters);
+  $("clear-palette").addEventListener("click", function () { state.palette = ""; renderResults(); });
+  $("add-palette").addEventListener("click", function () {
+    const palette = palettesById.get(state.palette); if (!palette) return;
+    palette.asset_ids.forEach(function (id) { saved.add(id); });
+    persistSelection(); renderResults(); announce(palette.title + " added to your selection.");
+  });
+  $("saved-button").addEventListener("click", function () {
+    state.savedOnly = !state.savedOnly;
+    renderResults();
+    if (state.savedOnly) $("selection-heading").scrollIntoView({ block: "nearest" });
+  });
+  $("save-visible").addEventListener("click", function () {
+    results.forEach(function (asset) { saved.add(asset.id); });
+    persistSelection(); renderResults(); announce("Visible textures added to your selection.");
+  });
+  $("clear-selection").addEventListener("click", function () {
+    if (!saved.size) return;
+    saved.clear(); persistSelection(); renderResults(); announce("Selection cleared. Source textures are unchanged.");
+  });
+  $("export-selection").addEventListener("click", function () {
+    const blob = new Blob([JSON.stringify(core.selectionDocument(saved), null, 2) + "\n"], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a"); link.href = url; link.download = "slopaterial-selection.json";
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+    announce("Selection JSON saved. Use it with tools/export_bundle.py to collect the source files.");
+  });
+  $("import-selection").addEventListener("click", function () { $("selection-file").click(); });
+  $("selection-file").addEventListener("change", async function () {
+    const file = this.files[0]; this.value = ""; if (!file) return;
+    if (file.size > 1024 * 1024) { announce("Selection files must be smaller than 1 MB."); return; }
+    try {
+      const incoming = core.parseSelection(await file.text(), assets);
+      incoming.forEach(function (id) { saved.add(id); });
+      persistSelection(); renderResults();
+      announce("Opened " + incoming.size + " texture IDs. Your existing selection was kept.");
+    } catch (error) { announce(error.message || "Could not read this selection file."); }
+  });
+
+  function updateNavigation() {
+    const current = activeAsset ? results.findIndex(function (asset) { return asset.id === activeAsset.id; }) : -1;
+    $("previous-asset").disabled = current <= 0;
+    $("next-asset").disabled = current < 0 || current >= results.length - 1;
+  }
+
+  function navigateAsset(delta) {
+    if (!activeAsset) return;
+    const current = results.findIndex(function (asset) { return asset.id === activeAsset.id; });
+    if (current < 0 || !results[current + delta]) return;
+    openAsset(results[current + delta].id);
+  }
+
+  function metricRow(name, value) {
+    const row = document.createElement("div");
+    row.append(text("dt", name), text("dd", value));
+    return row;
+  }
+
+  function openAsset(id, trigger) {
+    const asset = byId.get(id);
+    if (!asset) return;
+    const wasAlpha = activeAsset && activeAsset.has_alpha;
+    activeAsset = asset;
+    state.asset = id;
+    if (trigger) opener = trigger;
+    $("detail-title").textContent = asset.title;
+    $("detail-eyebrow").textContent = pretty(asset.category) + " / " + (asset.has_alpha ? "Transparent ink" : "Material fill");
+    $("detail-description").textContent = asset.description;
+    const palette = palettesById.get(state.palette);
+    const role = palette && Array.isArray(palette.roles) ? palette.roles.find(function (item) { return item.asset_id === asset.id; }) : null;
+    $("palette-role").hidden = !role;
+    $("palette-role").textContent = role ? palette.title + " · " + role.role + ": " + role.usage : "";
+    $("detail-dimensions").textContent = asset.dimensions.join(" × ") + " px";
+    $("detail-format").textContent = "PNG · " + asset.mode + (asset.has_alpha ? " · alpha" : "");
+    $("detail-pack").textContent = asset.pack_title;
+    $("detail-badges").replaceChildren(text("span", core.STAGES[asset.stage] || pretty(asset.stage), "badge" + (asset.stage === "roughref" ? " rough" : "")), text("span", "Not production-approved", "badge"));
+    $("download-source").href = core.sourceUrl(asset.path);
+    $("download-source").download = asset.path.split("/").pop();
+    $("detail-provenance").textContent = asset.provenance || "See the source collection README for provenance.";
+    $("detail-path").value = asset.path;
+    $("detail-sha").value = asset.sha256;
+    const reencoded = asset.source_sha256 && asset.source_sha256 !== asset.sha256;
+    $("reencode-note").hidden = !reencoded;
+    $("reencode-note").textContent = reencoded ? "This source PNG was losslessly re-encoded during import. Its stored byte checksum above differs from the original container checksum; decoded pixels are preserved. Original SHA-256: " + asset.source_sha256 + (asset.decoded_rgb_sha256 ? ". Decoded RGB SHA-256: " + asset.decoded_rgb_sha256 : "") : "";
+    $("pat-note").textContent = asset.pat ? "A byte-exact GIMP PAT can be rebuilt with the collection’s generate_gimp_pat.py tool. Pattern name: " + asset.pat.display_name + "." : "This collection provides PNG sources; there is no original GIMP PAT identity for this texture.";
+    const seam = asset.seam || {};
+    $("seam-assessment").textContent = seam.assessment === "periodic-candidate" ? "Periodically generated candidate with numerical edge checks. Inspect the repeat at your working scale; a low ratio alone does not prove visual seamlessness." : "Unverified reference. Its name may contain “seamless”, but tiling has not been accepted. Look for repeated motifs and visible joins.";
+    const metrics = [];
+    if (Number.isFinite(seam.left_right_ratio)) metrics.push(metricRow("Left / right edge ratio", seam.left_right_ratio.toFixed(3) + "×"));
+    if (Number.isFinite(seam.top_bottom_ratio)) metrics.push(metricRow("Top / bottom edge ratio", seam.top_bottom_ratio.toFixed(3) + "×"));
+    $("seam-metrics").replaceChildren.apply($("seam-metrics"), metrics);
+    $("detail-tags").replaceChildren();
+    (asset.tags || []).forEach(function (tag) {
+      const button = text("button", tag); button.type = "button";
+      button.addEventListener("click", function () {
+        state.query = tag; controls.query.value = tag;
+        $("detail-dialog").close(); renderResults(); controls.query.focus();
+      });
+      $("detail-tags").append(button);
+    });
+    const companion = $("companion-layer");
+    $("companion-title").textContent = asset.has_alpha ? "Base material" : "Ink overlay";
+    companion.replaceChildren();
+    const blank = text("option", asset.has_alpha ? "Paper / backdrop only" : "No overlay"); blank.value = ""; companion.append(blank);
+    core.filterAssets(assets, { kind: asset.has_alpha ? "material" : "overlay", sort: "name" }).forEach(function (item) {
+      const option = text("option", item.title); option.value = item.id; companion.append(option);
+    });
+    if (wasAlpha !== asset.has_alpha || !Array.from(companion.options).some(function (option) { return option.value === companionId; })) companionId = "";
+    companion.value = companionId;
+    updateSelectionControls(); updateNavigation(); updateHash();
+    if (!$("detail-dialog").open) {
+      $("detail-dialog").showModal();
+      $("detail-title").focus({ preventScroll: true });
+    }
+    requestAnimationFrame(function () { updatePreview(); });
+  }
+
+  function fitPreview() {
+    if (!activeAsset) return;
+    const scroll = $("preview-scroll");
+    const width = Math.max(80, scroll.clientWidth - 44);
+    const height = Math.max(80, scroll.clientHeight - 44);
+    const naturalWidth = activeAsset.dimensions[0] * repeats;
+    const naturalHeight = activeAsset.dimensions[1] * repeats;
+    const scale = Math.max(5, Math.min(150, Math.floor(Math.min(width / naturalWidth, height / naturalHeight) * 100)));
+    $("preview-zoom").value = scale;
+    applyPreviewScale();
+    scroll.scrollTop = 0; scroll.scrollLeft = 0;
+  }
+
+  function applyPreviewScale() {
+    if (!activeAsset) return;
+    const scale = Number($("preview-zoom").value) / 100;
+    const tileWidth = Math.max(1, Math.round(activeAsset.dimensions[0] * scale));
+    const tileHeight = Math.max(1, Math.round(activeAsset.dimensions[1] * scale));
+    const stage = $("preview-stage");
+    stage.style.width = (tileWidth * repeats) + "px";
+    stage.style.height = (tileHeight * repeats) + "px";
+    stage.style.minWidth = (tileWidth * repeats) + "px";
+    stage.style.minHeight = (tileHeight * repeats) + "px";
+    stage.style.setProperty("--tile-size", tileWidth + "px");
+    const companion = byId.get(companionId);
+    const base = activeAsset.has_alpha ? companion : activeAsset;
+    const ink = activeAsset.has_alpha ? activeAsset : companion;
+    [[base, $("base-layer")], [ink, $("ink-layer")]].forEach(function (pair) {
+      if (pair[0]) pair[1].style.backgroundSize = Math.max(1, Math.round(pair[0].dimensions[0] * scale)) + "px " + Math.max(1, Math.round(pair[0].dimensions[1] * scale)) + "px";
+    });
+    $("seam-guides").style.backgroundSize = tileWidth + "px " + tileHeight + "px";
+    $("zoom-value").textContent = $("preview-zoom").value + "%";
+    $("preview-caption").textContent = repeats + " × " + repeats + " primary repeat · " + tileWidth + " × " + tileHeight + " CSS px per tile. " + (companion ? "Both layers use the same source-pixel scale; their tile sizes may differ. " : "") + "Use 100% to inspect source pixels. Download keeps the source unchanged.";
+  }
+
+  function updatePreview() {
+    if (!activeAsset) return;
+    const companion = byId.get(companionId);
+    const base = activeAsset.has_alpha ? companion : activeAsset;
+    const ink = activeAsset.has_alpha ? activeAsset : companion;
+    const request = ++previewRequest;
+    $("preview-error").hidden = true;
+    [[base, $("base-layer")], [ink, $("ink-layer")]].forEach(function (pair) {
+      const asset = pair[0]; const layer = pair[1];
+      layer.style.backgroundImage = asset ? 'url("' + core.sourceUrl(asset.path) + '")' : "none";
+      if (asset) {
+        const probe = new Image();
+        probe.onerror = function () { if (request === previewRequest) $("preview-error").hidden = false; };
+        probe.src = core.sourceUrl(asset.path);
+      }
+    });
+    $("ink-opacity").disabled = !ink;
+    $("ink-layer").style.opacity = Number($("ink-opacity").value) / 100;
+    $("ink-opacity-value").textContent = $("ink-opacity").value + "%";
+    const background = $("background").value;
+    $("preview-stage").classList.toggle("checker", background === "checker");
+    $("preview-stage").style.backgroundColor = { paper: "#eee8da", white: "#ffffff", dark: "#29312e", checker: "#f2f2ec" }[background] || "#eee8da";
+    $("seam-guides").hidden = !$("show-guides").checked;
+    if (isFitted) fitPreview(); else applyPreviewScale();
+  }
+
+  $("companion-layer").addEventListener("change", function () { companionId = this.value; updatePreview(); });
+  $("background").addEventListener("change", updatePreview);
+  $("ink-opacity").addEventListener("input", function () {
+    $("ink-layer").style.opacity = Number(this.value) / 100;
+    $("ink-opacity-value").textContent = this.value + "%";
+  });
+  $("show-guides").addEventListener("change", function () { $("seam-guides").hidden = !this.checked; });
+  $("preview-zoom").addEventListener("input", function () { isFitted = false; applyPreviewScale(); });
+  $("fit-preview").addEventListener("click", function () { isFitted = true; fitPreview(); });
+  $("actual-preview").addEventListener("click", function () { isFitted = false; $("preview-zoom").value = 100; applyPreviewScale(); });
+  document.querySelectorAll("[data-repeats]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      repeats = Number(button.dataset.repeats);
+      document.querySelectorAll("[data-repeats]").forEach(function (control) { control.setAttribute("aria-pressed", String(Number(control.dataset.repeats) === repeats)); });
+      updatePreview();
+    });
+  });
+  $("previous-asset").addEventListener("click", function () { navigateAsset(-1); });
+  $("next-asset").addEventListener("click", function () { navigateAsset(1); });
+  $("save-detail").addEventListener("click", function () { if (activeAsset) toggleSaved(activeAsset.id); });
+  $("close-detail").addEventListener("click", function () { $("detail-dialog").close(); });
+  $("detail-dialog").addEventListener("close", function () {
+    const lastId = activeAsset && activeAsset.id;
+    activeAsset = null;
+    if (!suppressCloseHash) { state.asset = ""; updateHash(); }
+    suppressCloseHash = false;
+    if ($("toast").parentNode === $("detail-dialog")) { $("toast").hidden = true; document.body.append($("toast")); }
+    if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    else {
+      const card = Array.from($("results").children).find(function (node) { return node.dataset.assetId === lastId; });
+      if (card) card.querySelector(".card-inspect").focus({ preventScroll: true });
+      else if (document.activeElement === document.body) $("results").focus({ preventScroll: true });
+    }
+  });
+  $("copy-path").addEventListener("click", async function () {
+    const path = $("detail-path");
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(path.value);
+      announce("Source path copied.");
+    } catch (_) {
+      path.focus(); path.select();
+      announce("Source path selected. Press Ctrl+C or Command+C to copy.");
+    }
+  });
+  $("guide-button").addEventListener("click", function () { $("guide-dialog").showModal(); });
+  $("close-guide").addEventListener("click", function () { $("guide-dialog").close(); });
+  $("guide-dialog").addEventListener("close", function () {
+    if ($("toast").parentNode === $("guide-dialog")) { $("toast").hidden = true; document.body.append($("toast")); }
+  });
+
+  [$("detail-dialog"), $("guide-dialog")].forEach(function (dialog) {
+    dialog.addEventListener("click", function (event) {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+  });
+
+  document.addEventListener("keydown", function (event) {
+    const editing = /INPUT|SELECT|TEXTAREA/.test(event.target.tagName) || event.target.isContentEditable;
+    if (event.key === "/" && !editing && !$("detail-dialog").open && !$("guide-dialog").open && !event.ctrlKey && !event.metaKey) { event.preventDefault(); controls.query.focus(); }
+    if ($("detail-dialog").open && !editing && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (event.key === "ArrowLeft") { event.preventDefault(); navigateAsset(-1); }
+      if (event.key === "ArrowRight") { event.preventDefault(); navigateAsset(1); }
+    }
+  });
+  window.addEventListener("hashchange", function () {
+    state = core.readHash(location.hash); syncControls(); renderResults();
+    if (state.asset && byId.has(state.asset)) openAsset(state.asset);
+    else if ($("detail-dialog").open) { suppressCloseHash = true; $("detail-dialog").close(); }
+  });
+  window.addEventListener("resize", function () { if ($("detail-dialog").open && isFitted) fitPreview(); });
+
+  $("collection-total").textContent = assets.length;
+  $("collection-subtitle").textContent = unique("pack").length + " collections. One workbench.";
+  syncControls(); renderResults();
+  if (state.asset && byId.has(state.asset)) openAsset(state.asset);
+})();

@@ -13,4 +13,4 @@ Cloth, nylon, vinyl, neoprene and woven soft material surfaces. Mask into padded
 | [`25_Natural_Linen`](soft__25_Natural_Linen.png) | fabric | #bfb7a3 | rubber, vinyl, canvas, woven cloth or soft covered surface |
 | [`26_Dark_Woven_Fibre`](soft__26_Dark_Woven_Fibre.png) | fabric | #363431 | rubber, vinyl, canvas, woven cloth or soft covered surface |
 
-**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) for opaque materials, or [`catalog.jsonl`](../catalog.jsonl) for transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.
+**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) covers both opaque materials and transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.

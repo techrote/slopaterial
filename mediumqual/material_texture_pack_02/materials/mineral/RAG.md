@@ -15,4 +15,4 @@ Paper stock, gypsum, concrete, stone, cork, fibreboard and related non-metal sur
 | [`33_Soft_Limestone`](mineral__33_Soft_Limestone.png) | mineral | #bfb8a6 | paper, mineral, cement, cork, composite or plaster surface |
 | [`34_Graphite_Mineral`](mineral__34_Graphite_Mineral.png) | mineral | #4c4d50 | paper, mineral, cement, cork, composite or plaster surface |
 
-**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) for opaque materials, or [`catalog.jsonl`](../catalog.jsonl) for transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.
+**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) covers both opaque materials and transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.

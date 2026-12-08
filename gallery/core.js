@@ -1,0 +1,152 @@
+/* Slopaterial browser data helpers. No network, framework, or DOM required. */
+(function (root, factory) {
+  "use strict";
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.SlopaterialCore = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  const STAGES = Object.freeze({
+    roughref: "Rough reference",
+    somewhatrefined: "Further refined",
+    "roughref/somewhatrefined": "Further refined",
+    mediumqual: "Quality candidate",
+    heavilyrefined: "Heavily refined",
+  });
+
+  const ALIASES = {};
+  [
+    ["aluminium", "aluminum"], ["grey", "gray"], ["fibre", "fiber"],
+    ["fibreboard", "fiberboard"], ["colour", "color"], ["anodised", "anodized"],
+    ["plastic", "plastics", "polymer", "poly"], ["metal", "metals"],
+    ["fabric", "textile", "cloth"], ["transparent", "alpha", "overlay"],
+    ["crosshatch", "crosshatching"],
+  ].forEach(function (group) { group.forEach(function (word) { ALIASES[word] = group[0]; }); });
+
+  function normalize(value) {
+    return String(value == null ? "" : value)
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[_\-/]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function equivalent(value) {
+    return normalize(value).replace(/\b[a-z]+\b/g, function (word) { return ALIASES[word] || word; });
+  }
+
+  function terms(query) {
+    const tokens = String(query || "").match(/-?"[^"]+"|\S+/g) || [];
+    return tokens.map(function (token) {
+      const exclude = token[0] === "-";
+      const raw = (exclude ? token.slice(1) : token).replace(/^"|"$/g, "");
+      return { value: equivalent(raw), exclude: exclude };
+    }).filter(function (token) { return token.value; });
+  }
+
+  function searchable(asset) {
+    return equivalent([asset.title, asset.source_id, asset.description, asset.category,
+      asset.kind, asset.stage, asset.pack_title, asset.path, (asset.tags || []).join(" "),
+      asset.has_alpha ? "transparent alpha ink overlay" : "opaque material surface fill",
+      STAGES[asset.stage] || ""].join(" "));
+  }
+
+  function relevance(asset, tokens) {
+    const title = equivalent(asset.title);
+    const category = equivalent(asset.category);
+    return tokens.reduce(function (score, term) {
+      if (term.exclude) return score;
+      return score + (title === term.value ? 12 : title.includes(term.value) ? 6 : 1) +
+        (category === term.value ? 3 : 0);
+    }, 0);
+  }
+
+  function filterAssets(assets, state, saved) {
+    state = state || {};
+    saved = saved instanceof Set ? saved : new Set(saved || []);
+    const tokens = terms(state.query);
+    const result = assets.filter(function (asset) {
+      if (state.pack && asset.pack !== state.pack) return false;
+      if (state.category && asset.category !== state.category) return false;
+      if (state.stage && asset.stage !== state.stage) return false;
+      if (state.kind === "overlay" && !asset.has_alpha) return false;
+      if (state.kind === "material" && asset.has_alpha) return false;
+      if (state.savedOnly && !saved.has(asset.id)) return false;
+      if (state.paletteIds && !state.paletteIds.has(asset.id)) return false;
+      const haystack = searchable(asset);
+      return tokens.every(function (term) {
+        return term.exclude ? !haystack.includes(term.value) : haystack.includes(term.value);
+      });
+    });
+    const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+    const order = state.sort || "relevance";
+    const brightness = function (asset) {
+      const rgb = asset.base_rgb;
+      return Array.isArray(rgb) ? rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722 : -1;
+    };
+    result.sort(function (a, b) {
+      let primary = 0;
+      if (order === "relevance") primary = relevance(b, tokens) - relevance(a, tokens);
+      if (order === "pack") primary = collator.compare(a.pack, b.pack);
+      if (order === "category") primary = collator.compare(a.category, b.category);
+      if (order === "brightness") primary = brightness(b) - brightness(a);
+      return primary || collator.compare(a.title, b.title) || collator.compare(a.id, b.id);
+    });
+    return result;
+  }
+
+  function safeAssetPath(path) {
+    if (typeof path !== "string" || !path || /[\\\u0000-\u001f\u007f]/.test(path) ||
+      path.startsWith("/") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(path)) return false;
+    return path.split("/").every(function (part) { return part && part !== "." && part !== ".."; });
+  }
+
+  function sourceUrl(path) {
+    if (!safeAssetPath(path)) throw new Error("Unsafe asset path");
+    return "../" + path.split("/").map(encodeURIComponent).join("/");
+  }
+
+  function selectionDocument(ids) {
+    return { schema_version: 1, asset_ids: Array.from(new Set(ids)).sort() };
+  }
+
+  function parseSelection(input, assets) {
+    const document = typeof input === "string" ? JSON.parse(input) : input;
+    if (!document || Array.isArray(document) || document.schema_version !== 1 ||
+      !Array.isArray(document.asset_ids) || document.asset_ids.length > 10000 ||
+      document.asset_ids.some(function (id) { return typeof id !== "string"; })) {
+      throw new Error("Choose a Slopaterial selection JSON with schema_version 1 and an asset_ids list.");
+    }
+    const known = new Set(assets.map(function (asset) { return asset.id; }));
+    const unique = Array.from(new Set(document.asset_ids));
+    const missing = unique.filter(function (id) { return !known.has(id); });
+    if (missing.length) throw new Error("This selection includes " + missing.length + " unknown asset(s): " + missing.slice(0, 3).map(function (id) { return id.length > 100 ? id.slice(0, 97) + "…" : id; }).join(", "));
+    return new Set(unique);
+  }
+
+  function readHash(hash) {
+    const params = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+    return {
+      query: (params.get("q") || "").slice(0, 2000),
+      category: params.get("category") || "",
+      pack: params.get("pack") || "",
+      palette: params.get("palette") || "",
+      stage: params.get("stage") || "",
+      kind: ["material", "overlay"].includes(params.get("kind")) ? params.get("kind") : "",
+      savedOnly: params.get("saved") === "1",
+      sort: ["relevance", "name", "pack", "category", "brightness"].includes(params.get("sort")) ? params.get("sort") : "relevance",
+      asset: params.get("asset") || "",
+    };
+  }
+
+  function writeHash(state) {
+    const params = new URLSearchParams();
+    [["q", state.query], ["category", state.category], ["pack", state.pack], ["palette", state.palette],
+      ["stage", state.stage], ["kind", state.kind], ["saved", state.savedOnly ? "1" : ""],
+      ["sort", state.sort !== "relevance" ? state.sort : ""], ["asset", state.asset]]
+      .forEach(function (pair) { if (pair[1]) params.set(pair[0], pair[1]); });
+    return params.toString() ? "#" + params.toString() : "";
+  }
+
+  return Object.freeze({ STAGES, normalize, terms, searchable, filterAssets, safeAssetPath,
+    sourceUrl, selectionDocument, parseSelection, readHash, writeHash });
+});

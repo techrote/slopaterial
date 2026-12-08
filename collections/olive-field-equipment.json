@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "olive-field-equipment",
+  "title": "Olive field equipment",
+  "description": "Olive polymer, sage paint and woven greens with dark fibre, cork and optional section hatching.",
+  "asset_ids": [
+    "material_texture_pack_02:20_Olive_Polymer",
+    "material_texture_pack_02:10_Sage_Enamel",
+    "material_texture_pack_02:23_Olive_Nylon_Weave",
+    "material_texture_pack_02:26_Dark_Woven_Fibre",
+    "material_texture_pack_02:30_Fine_Cork",
+    "material_texture_pack_02:03_45_Degree_Hatch"
+  ],
+  "roles": [
+    {
+      "asset_id": "material_texture_pack_02:20_Olive_Polymer",
+      "role": "Main shell",
+      "usage": "Use olive colour grain for broad equipment surfaces."
+    },
+    {
+      "asset_id": "material_texture_pack_02:10_Sage_Enamel",
+      "role": "Secondary panel",
+      "usage": "Use the quieter sage fill for a contrasting painted panel or cover."
+    },
+    {
+      "asset_id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+      "role": "Strap or fabric fill",
+      "usage": "Use the woven green fill for illustrated fabric areas, masked to shape."
+    },
+    {
+      "asset_id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+      "role": "Dark accent",
+      "usage": "Use dark fibre texture sparingly for borders or inset material contrast."
+    },
+    {
+      "asset_id": "material_texture_pack_02:30_Fine_Cork",
+      "role": "Warm insert",
+      "usage": "Use the warm cork grain for a small liner or support-pad illustration."
+    },
+    {
+      "asset_id": "material_texture_pack_02:03_45_Degree_Hatch",
+      "role": "Section ink",
+      "usage": "Apply diagonal hatching as an independent ink layer, not a baked material feature."
+    }
+  ],
+  "notes": [
+    "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+    "Roles such as straps and liners are drawing suggestions. No strength, weather resistance, insulation or other physical property is asserted."
+  ],
+  "production_approved": false
+}

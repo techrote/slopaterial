@@ -15,4 +15,4 @@ Featureless metallic tone/grain for metal body planes; directional metal grain m
 | [`07_Blue_Grey_Steel`](metals__07_Blue_Grey_Steel.png) | metal | #6a7984 | metal surface grain / satin brushed unlit fill |
 | [`08_Soft_Bronze`](metals__08_Soft_Bronze.png) | metal | #795f4a | metal surface grain / satin brushed unlit fill |
 
-**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) for opaque materials, or [`catalog.jsonl`](../catalog.jsonl) for transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.
+**Source checks:** [`catalog.jsonl`](../../catalog.jsonl) covers both opaque materials and transparent fills; SHA-256, canonical paths, PAT identity and seam metrics are recorded there.

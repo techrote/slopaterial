@@ -1,0 +1,312 @@
+"""Bundle integration checks: source identity, deterministic output and safe failure."""
+
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from export_bundle import BundleError, checked_member, export_bundle, read_selection, verify_bundle
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class BundleTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.pack = "mediumqual/test_pack"
+        self.path = f"{self.pack}/sample.png"
+        folder = self.root / self.pack
+        folder.mkdir(parents=True)
+        self.pixels = bytes((12, 34, 56, 0, 78, 90, 12, 127))
+        with Image.frombytes("RGBA", (2, 1), self.pixels) as image:
+            image.save(self.root / self.path)
+        self.raw = (self.root / self.path).read_bytes()
+        self.pattern = struct.pack(">5I", 31, 1, 2, 1, 4) + b"GPATSample\0" + self.pixels
+        self.asset = {
+            "id": "test_pack:sample", "source_id": "sample", "title": "Sample",
+            "pack": "test_pack", "pack_path": self.pack, "stage": "mediumqual",
+            "catalog_path": f"{self.pack}/catalog.jsonl", "quality": "mediumqual; not approved for production",
+            "path": self.path, "sha256": sha(self.raw), "source_sha256": sha(self.raw),
+            "dimensions": [2, 1], "mode": "RGBA", "production_approved": False,
+            "pat": {"filename": "sample.pat", "display_name": "Sample", "sha256": sha(self.pattern)},
+        }
+        self.source_row = {
+            "id": "sample", "path": "sample.png", "sha256": sha(self.raw),
+            "dimensions": [2, 1], "mode": "RGBA", "quality": self.asset["quality"],
+            "pat_filename": "sample.pat", "pat_display_name": "Sample", "pat_sha256": sha(self.pattern),
+        }
+        (folder / "catalog.jsonl").write_text(json.dumps(self.source_row) + "\n", encoding="utf-8")
+        (folder / "README.md").write_text("# Candidate pack\n", encoding="utf-8")
+        (self.root / "mediumqual/readme.md").write_text("Candidate stage\n", encoding="utf-8")
+        self.output = self.root / "bundle.zip"
+
+    def rewrite_bundle(self, change):
+        """Change a bundle and rehash it, testing semantics beyond raw hashes."""
+        with zipfile.ZipFile(self.output) as archive:
+            members = {name: archive.read(name) for name in archive.namelist()}
+        manifest = json.loads(members.pop("manifest.json"))
+        change(members, manifest)
+        for record in manifest["members"]:
+            if record["path"] in members:
+                data = members[record["path"]]
+                record["sha256"] = sha(data)
+                record["bytes"] = len(data)
+        members["manifest.json"] = json.dumps(manifest).encode()
+        altered = self.root / "altered.zip"
+        with zipfile.ZipFile(altered, "w") as archive:
+            for name, data in members.items():
+                archive.writestr(name, data)
+        return altered
+
+    @staticmethod
+    def change_json(members, path, change):
+        value = json.loads(members[path])
+        change(value)
+        members[path] = json.dumps(value).encode()
+
+    def test_original_bytes_patterns_and_provenance_survive_export(self):
+        result = export_bundle(self.root, self.output, [self.asset], include_pat=True)
+        self.assertEqual((result["asset_count"], result["pat_count"]), (1, 1))
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(archive.read(self.path), self.raw)
+            self.assertEqual(archive.read("gimp_patterns/test_pack/sample.pat"), self.pattern)
+            self.assertEqual(archive.read(f"provenance/{self.pack}/catalog.jsonl"), (self.root / self.pack / "catalog.jsonl").read_bytes())
+            for info in archive.infolist():
+                self.assertEqual(info.date_time, (1980, 1, 1, 0, 0, 0))
+            manifest = json.loads(archive.read("manifest.json"))
+            self.assertFalse(manifest["production_approved"])
+            for member in manifest["members"]:
+                self.assertEqual(sha(archive.read(member["path"])), member["sha256"])
+        self.assertEqual((self.root / self.path).read_bytes(), self.raw)
+
+    def test_export_is_reproducible_across_output_name_and_source_mtime(self):
+        export_bundle(self.root, self.output, [self.asset], include_pat=True)
+        import os
+        os.utime(self.root / self.path, (1700000000, 1700000000))
+        second = self.root / "second.zip"
+        export_bundle(self.root, second, [self.asset], include_pat=True)
+        self.assertEqual(self.output.read_bytes(), second.read_bytes())
+
+    def test_existing_output_requires_explicit_replace(self):
+        self.output.write_bytes(b"owner data")
+        with self.assertRaisesRegex(BundleError, "already exists"):
+            export_bundle(self.root, self.output, [self.asset])
+        self.assertEqual(self.output.read_bytes(), b"owner data")
+        export_bundle(self.root, self.output, [self.asset], replace=True)
+        self.assertTrue(verify_bundle(self.output)["verified"])
+
+    def test_corrupt_source_does_not_replace_existing_output(self):
+        self.output.write_bytes(b"existing archive")
+        (self.root / self.path).write_bytes(b"corrupt PNG")
+        with self.assertRaisesRegex(BundleError, "Source SHA-256 mismatch"):
+            export_bundle(self.root, self.output, [self.asset], replace=True)
+        self.assertEqual(self.output.read_bytes(), b"existing archive")
+        self.assertFalse(list(self.root.glob("*.tmp")))
+
+    def test_bad_pat_manifest_fails_without_creating_archive(self):
+        bad = deepcopy(self.asset)
+        bad["pat"]["sha256"] = "0" * 64
+        with self.assertRaisesRegex(BundleError, "Rebuilt PAT SHA-256 mismatch"):
+            export_bundle(self.root, self.output, [bad], include_pat=True)
+        self.assertFalse(self.output.exists())
+        self.assertFalse(list(self.root.glob(".*.tmp")))
+
+    def test_png_only_asset_does_not_acquire_invented_pat_provenance(self):
+        no_pat = {**self.asset, "pat": None}
+        for key in ("pat_filename", "pat_display_name", "pat_sha256"):
+            self.source_row.pop(key)
+        (self.root / self.pack / "catalog.jsonl").write_text(json.dumps(self.source_row) + "\n", encoding="utf-8")
+        export_bundle(self.root, self.output, [no_pat], include_pat=True)
+        with zipfile.ZipFile(self.output) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+            self.assertEqual(manifest["pat_count"], 0)
+            self.assertEqual(manifest["pat_unavailable"], [no_pat["id"]])
+            self.assertIn(b"no original PAT manifest", archive.read("README.md"))
+
+    def test_metadata_schema_versions_cannot_be_silently_ignored(self):
+        export_bundle(self.root, self.output, [self.asset])
+        for path in ("catalog.json", "selection.json"):
+            for value in (2, True, None):
+                with self.subTest(path=path, value=value):
+                    altered = self.rewrite_bundle(lambda members, manifest: self.change_json(members, path, lambda obj: obj.update(schema_version=value)))
+                    with self.assertRaisesRegex(BundleError, "schema_version"):
+                        verify_bundle(altered)
+
+    def test_metadata_duplicate_keys_are_rejected_after_rehashing(self):
+        export_bundle(self.root, self.output, [self.asset])
+        def mutate(members, manifest):
+            text = members["selection.json"].decode().rstrip()
+            members["selection.json"] = (text[:-1] + ', "schema_version": 1}').encode()
+        altered = self.rewrite_bundle(mutate)
+        with self.assertRaisesRegex(BundleError, "Duplicate JSON key"):
+            verify_bundle(altered)
+
+    def test_orphan_pat_record_is_rejected_even_with_consistent_hashes_and_count(self):
+        export_bundle(self.root, self.output, [self.asset], include_pat=True)
+        def mutate(members, manifest):
+            name = "gimp_patterns/test_pack/orphan.pat"
+            members[name] = self.pattern
+            manifest["members"].append({"path": name, "bytes": len(self.pattern), "sha256": sha(self.pattern), "role": "reconstructed_pat", "asset_id": self.asset["id"]})
+            manifest["pat_count"] += 1
+        altered = self.rewrite_bundle(mutate)
+        with self.assertRaisesRegex(BundleError, "unreferenced PAT"):
+            verify_bundle(altered)
+
+    def test_catalog_cannot_promote_an_asset_or_change_its_stage(self):
+        export_bundle(self.root, self.output, [self.asset])
+        for update, error in ((dict(production_approved=True), "production approval"),
+                              (dict(stage="heavilyrefined"), "maturity stage"),
+                              (dict(quality="mediumqual; approved"), "quality differs"),
+                              (dict(pack="invented"), "identity")):
+            with self.subTest(update=update):
+                altered = self.rewrite_bundle(lambda members, manifest: self.change_json(members, "catalog.json", lambda obj: obj["assets"][0].update(update)))
+                with self.assertRaisesRegex(BundleError, error):
+                    verify_bundle(altered)
+
+    def test_selected_hash_must_agree_with_original_catalog_provenance(self):
+        export_bundle(self.root, self.output, [self.asset])
+        path = f"provenance/{self.pack}/catalog.jsonl"
+        altered = self.rewrite_bundle(lambda members, manifest: self.change_json(members, path, lambda obj: obj.update(sha256="0" * 64)))
+        with self.assertRaisesRegex(BundleError, "differs from source provenance"):
+            verify_bundle(altered)
+
+    def test_pat_metadata_cannot_be_removed_or_invented(self):
+        export_bundle(self.root, self.output, [self.asset])
+        altered = self.rewrite_bundle(lambda members, manifest: self.change_json(members, "catalog.json", lambda obj: obj["assets"][0].update(pat=None)))
+        with self.assertRaisesRegex(BundleError, "lost original PAT"):
+            verify_bundle(altered)
+
+    def test_png_only_export_does_not_list_unrequested_patterns_as_unavailable(self):
+        export_bundle(self.root, self.output, [self.asset], include_pat=False)
+        with zipfile.ZipFile(self.output) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+            self.assertFalse(manifest["pat_requested"])
+            self.assertEqual(manifest["pat_unavailable"], [])
+        altered = self.rewrite_bundle(lambda members, manifest: manifest.update(pat_unavailable=[self.asset["id"]]))
+        with self.assertRaisesRegex(BundleError, "pat_unavailable"):
+            verify_bundle(altered)
+
+    def test_requested_pat_cannot_be_omitted_from_catalog(self):
+        export_bundle(self.root, self.output, [self.asset], include_pat=True)
+        altered = self.rewrite_bundle(lambda members, manifest: self.change_json(members, "catalog.json", lambda obj: obj["assets"][0].update(archive_pat_path=None)))
+        with self.assertRaisesRegex(BundleError, "Requested PAT is missing"):
+            verify_bundle(altered)
+
+    def test_requested_pat_marker_must_be_boolean(self):
+        export_bundle(self.root, self.output, [self.asset])
+        for value in (1, "false", None):
+            with self.subTest(value=value):
+                altered = self.rewrite_bundle(lambda members, manifest: manifest.update(pat_requested=value))
+                with self.assertRaisesRegex(BundleError, "pat_requested"):
+                    verify_bundle(altered)
+
+    def test_metadata_roles_are_not_arbitrary_labels(self):
+        export_bundle(self.root, self.output, [self.asset])
+        def mutate(members, manifest):
+            next(row for row in manifest["members"] if row["path"] == "README.md")["role"] = "provenance"
+        altered = self.rewrite_bundle(mutate)
+        with self.assertRaisesRegex(BundleError, "Provenance member"):
+            verify_bundle(altered)
+
+    def test_symlink_archive_members_are_rejected_without_extraction(self):
+        export_bundle(self.root, self.output, [self.asset])
+        altered = self.root / "symlink.zip"
+        with zipfile.ZipFile(self.output) as original, zipfile.ZipFile(altered, "w") as archive:
+            for info in original.infolist():
+                if info.filename == self.path:
+                    info.external_attr = 0o120777 << 16
+                archive.writestr(info, original.read(info.filename))
+        with self.assertRaisesRegex(BundleError, "regular file"):
+            verify_bundle(altered)
+
+    def test_archive_tampering_is_detected(self):
+        export_bundle(self.root, self.output, [self.asset])
+        altered = self.root / "altered.zip"
+        with zipfile.ZipFile(self.output) as original, zipfile.ZipFile(altered, "w") as out:
+            for name in original.namelist():
+                data = original.read(name)
+                out.writestr(name, data[:-1] + b"!" if name == self.path else data)
+        with self.assertRaisesRegex(BundleError, "SHA-256 mismatch"):
+            verify_bundle(altered)
+
+    def test_unlisted_members_and_duplicate_names_are_rejected(self):
+        export_bundle(self.root, self.output, [self.asset])
+        with zipfile.ZipFile(self.output, "a") as archive:
+            archive.writestr("unexpected.txt", b"not in manifest")
+        with self.assertRaisesRegex(BundleError, "missing from its manifest"):
+            verify_bundle(self.output)
+
+    def test_unknown_or_duplicate_selection_ids_are_not_silently_accepted(self):
+        path = self.root / "selection.json"
+        for value in ({"schema_version": True, "asset_ids": ["id"]},
+                      {"schema_version": 1, "asset_ids": []},
+                      {"schema_version": 1, "asset_ids": ["id", "id"]},
+                      {"schema_version": 1, "asset_ids": [False]}, []):
+            with self.subTest(value=value):
+                path.write_text(json.dumps(value), encoding="utf-8")
+                with self.assertRaises(BundleError):
+                    read_selection(path)
+        path.write_text(json.dumps({"schema_version": 1, "asset_ids": ["test_pack:sample"]}), encoding="utf-8")
+        self.assertEqual(read_selection(path), ["test_pack:sample"])
+
+    def test_empty_export_creates_no_output_directory(self):
+        target = self.root / "new" / "empty.zip"
+        with self.assertRaisesRegex(BundleError, "No assets"):
+            export_bundle(self.root, target, [])
+        self.assertFalse(target.parent.exists())
+
+    def test_unsafe_archive_names_are_rejected(self):
+        for name in ("../asset.png", "/asset.png", "C:/asset.png", "a\\b.png", "a//b.png", "a/./b", "con.txt", "trailing./x", "NUL", "a\n.txt"):
+            with self.subTest(name=name):
+                with self.assertRaises(BundleError):
+                    checked_member(name)
+
+    def test_provenance_symlink_escape_is_rejected(self):
+        other = self.root / "outside"
+        other.mkdir()
+        external = other / "note.md"
+        external.write_text("external note", encoding="utf-8")
+        readme = self.root / self.pack / "README.md"
+        readme.unlink()
+        # Relative root placed below the external file creates a real escape.
+        with tempfile.TemporaryDirectory() as separate:
+            remote = Path(separate) / "external.md"
+            remote.write_text("external", encoding="utf-8")
+            try:
+                readme.symlink_to(remote)
+            except OSError:
+                self.skipTest("Symbolic links unavailable")
+            with self.assertRaisesRegex(BundleError, "escapes"):
+                export_bundle(self.root, self.output, [self.asset])
+
+    def test_concurrent_destination_is_not_clobbered(self):
+        import os
+        actual_link = os.link
+
+        def race(source, destination):
+            Path(destination).write_bytes(b"arrived while exporting")
+            return actual_link(source, destination)
+
+        with patch("export_bundle.os.link", side_effect=race):
+            with self.assertRaisesRegex(BundleError, "appeared during export"):
+                export_bundle(self.root, self.output, [self.asset])
+        self.assertEqual(self.output.read_bytes(), b"arrived while exporting")
+
+
+if __name__ == "__main__":
+    unittest.main()

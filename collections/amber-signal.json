@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "amber-signal",
+  "title": "Amber signal",
+  "description": "Amber and teal colour accents against dark acrylic and titanium, with pale ceramic and a dense halftone option.",
+  "asset_ids": [
+    "material_texture_pack_02:14_Smoke_Acrylic",
+    "material_texture_pack_02:17_Amber_Resin",
+    "material_texture_pack_02:16_Deep_Teal_Resin",
+    "material_texture_pack_02:04_Dark_Titanium",
+    "material_texture_pack_02:13_Pearl_Ceramic",
+    "material_texture_pack_02:02_Dense_Halftone_Dot"
+  ],
+  "roles": [
+    {
+      "asset_id": "material_texture_pack_02:14_Smoke_Acrylic",
+      "role": "Dark panel fill",
+      "usage": "Use the blue-black acrylic direction for a broad display surround or inset panel."
+    },
+    {
+      "asset_id": "material_texture_pack_02:17_Amber_Resin",
+      "role": "Warm signal accent",
+      "usage": "Use the amber fill for a graphic indicator or small warm highlight region."
+    },
+    {
+      "asset_id": "material_texture_pack_02:16_Deep_Teal_Resin",
+      "role": "Cool counterpoint",
+      "usage": "Use teal for a second accent area while keeping the amber and teal shapes distinct."
+    },
+    {
+      "asset_id": "material_texture_pack_02:04_Dark_Titanium",
+      "role": "Structural surround",
+      "usage": "Use dark brushed grain for framing around the smoother coloured fills."
+    },
+    {
+      "asset_id": "material_texture_pack_02:13_Pearl_Ceramic",
+      "role": "Pale inset",
+      "usage": "Use the pale ceramic direction for a small light panel or contrasting control surface."
+    },
+    {
+      "asset_id": "material_texture_pack_02:02_Dense_Halftone_Dot",
+      "role": "Dense ink option",
+      "usage": "Keep dense halftone ink separate and inspect at output resolution to avoid unintended visual interference."
+    }
+  ],
+  "notes": [
+    "These are illustration suggestions based on the supplied previews and metadata. Source maturity and provenance remain unchanged; inspect repeats and scale before use.",
+    "Acrylic and resin sources here are opaque RGB illustrations. They do not encode transparency, emission, transmission or calibrated surface response."
+  ],
+  "production_approved": false
+}
