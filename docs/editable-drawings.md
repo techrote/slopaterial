@@ -4,6 +4,10 @@ Save a gallery preview as an **editable GIMP 3 XCF** with separate backdrop,
 material, and ink layers. The document also keeps unscaled source pixels in
 a hidden group and carries the exact recipe and source hashes with it.
 
+For a layered exchange file that can be created without GIMP, use the
+[OpenRaster exporter](openraster.md). Both formats share the same recipe
+geometry and raster preparation.
+
 Save a recipe in the gallery, then run this from the repository root:
 
 ```sh
@@ -18,7 +22,7 @@ changed. Open the resulting XCF in GIMP to continue drawing.
 
 ## Try a complete example
 
-The repository includes two source-bound recipes:
+Two of the [starter recipes](../examples/previews/README.md) demonstrate native export:
 
 ```sh
 python tools/export_xcf.py --recipe examples/previews/celadon-grid.json --output dist/celadon-grid.xcf --json

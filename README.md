@@ -14,10 +14,10 @@
 
 The browser includes:
 
-- Search, material-family and maturity filters, and light-to-dark sorting.
+- Search, material-family and maturity filters, light-to-dark sorting, and nearby base-colour matching.
 - Native-pixel zoom, 1×1 / 2×2 / 3×3 repeats, seam guides, and transparent ink over material or paper, with independent ink size and colour.
 - Original PNG downloads, source checksums, generation provenance, and recorded repeat diagnostics.
-- Saved selections that persist in your browser, source-bound preview recipes, and seven reusable [working palettes](collections/README.md).
+- Saved selections that persist in your browser, source-bound preview recipes, and seven reusable [working palettes](collections/README.md) with GIMP colour downloads.
 - Verified PNG ZIP downloads directly in the browser, including source notes, generation records and applicable visual reviews.
 
 Preview controls change only the display. Source downloads retain the stored PNG bytes. See the [browser guide](gallery/README.md) and [practical material workflow](docs/using-materials.md).
@@ -66,6 +66,30 @@ The ZIP keeps original PNG bytes, maturity labels, source catalogs, and recorded
 
 Existing unrelated outputs are protected. Choose another filename or explicitly use `--replace` for supported exporters when replacing an earlier result is intended.
 
+## Continue a preview in an image editor
+
+The [starter recipes](examples/previews/README.md) include eight useful drawing
+setups. Save your own recipe from the inspector, then create an editable
+OpenRaster document with separate material, ink and backdrop layers:
+
+```sh
+python tools/export_ora.py --recipe saved-preview.json --output dist/drawing.ora
+python tools/export_ora.py --verify dist/drawing.ora
+```
+
+[OpenRaster export](docs/openraster.md) needs Python and Pillow. It retains exact
+original PNGs in a hidden source group, along with the recipe and source notes.
+For native GIMP guides and image metadata, [export an XCF](docs/editable-drawings.md)
+using an installed GIMP 3:
+
+```sh
+python tools/export_xcf.py --recipe saved-preview.json --output dist/drawing.xcf
+```
+
+Both formats preserve editable ink strength and use the saved manual scale;
+the browser's Fit setting depends on its viewport. Export checks finish before
+an output is published, and source maturity stays with the drawing.
+
 ## Search from scripts
 
 Catalog search uses Python's standard library; no Pillow, NumPy or internet service is required.
@@ -74,6 +98,7 @@ Catalog search uses Python's standard library; no Pillow, NumPy or internet serv
 python tools/catalog.py search "brass"
 python tools/catalog.py search "paper -grid" --stage roughref
 python tools/catalog.py list --near-color "#648a6a" --limit 6
+python tools/catalog.py list --near-color "#648a6a" --limit 6 --format selection > nearby-materials.json
 python tools/catalog.py show material_texture_pack_02:01_Satin_Brass
 python tools/catalog.py collections
 python tools/catalog.py export --output dist/catalog.json
@@ -82,6 +107,10 @@ python tools/catalog.py export --output dist/catalog.json
 Read [`RAG.md`](RAG.md) for semantic routing and [the catalog guide](docs/catalog.md) for filters, quoted phrases, exclusions, JSON output and the Python API. Asset IDs are namespaced by pack, so similarly named materials remain distinct.
 
 [Colour matching](docs/color-matching.md) ranks the supplied base colours near a target hex value using a fixed OKLab method. Authored and approximate colour values remain labelled; texture character and repeat quality still need visual inspection.
+
+Open `nearby-materials.json` in the browser to keep the ranked results as a selection,
+or pass it to the PNG ZIP and GIMP palette exporters. Empty selection results fail
+clearly; use `--format json` when a script needs an empty list.
 
 ## Provenance and preservation
 

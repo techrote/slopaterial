@@ -15,6 +15,12 @@ PNG links remain valid.
   and `fiber` / `fibre` find the same materials.
 - Filter by collection, family, material/transparent ink, and maturity. Sort by
   name, family, collection or approximate source colour brightness.
+- Enable **Match base colour** to rank the current results near a colour picked
+  visually or entered as `#RGB` / `#RRGGBB`. It compares the catalogued base
+  values using [fixed OKLab distance](../docs/color-matching.md); transparent
+  ink has no base-colour value and is excluded while matching. Search and
+  filters remain active. Uncheck it to restore your ordinary sort. Cards label
+  approximate values, and a copied URL retains the colour target.
 - Open any card for a 1 × 1, 2 × 2 or 3 × 3 repeat. **Fit** shows the arrangement;
   **100%** maps each source pixel to one CSS pixel. Browser display scaling can
   still affect physical screen pixels.
@@ -59,7 +65,12 @@ invalid imports preserve the current preview and selected IDs.
 The same file selects originals for the bundle exporter. Its preview is retained
 in the archive's `selection.json`, which the browser can reopen in a matching
 full checkout. No source PNG is transformed. See the [format and workflow
-guide](../docs/preview-recipes.md) and [three starter recipes](../examples/previews/README.md).
+guide](../docs/preview-recipes.md) and [starter recipes](../examples/previews/README.md).
+
+The command-line [OpenRaster](../docs/openraster.md) and
+[native GIMP XCF](../docs/editable-drawings.md) exporters turn the same recipe
+into separate editable drawing layers. Both use the saved manual scale;
+Fit remains a browser viewport setting.
 
 ## Working palettes
 
@@ -76,6 +87,12 @@ adds the complete combination, including members hidden by your current search.
 with the bundle exporter. Its information comes from the source recipe in
 `collections/`; JSON formatting may differ. These are
 curatorial suggestions and do not change a source's maturity or provenance.
+
+**Download GIMP colours** saves that combination's ready-made `.gpl` colour
+palette. It retains the catalogued RGB values, material names and roles, with
+authored and approximate colours labelled. The note beside the actions states
+the swatch count; transparent ink entries have no base RGB and are omitted.
+See [GIMP palette import and export](../docs/palettes.md).
 
 ## Working selections
 

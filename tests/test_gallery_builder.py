@@ -172,6 +172,7 @@ class GalleryBuilderTests(unittest.TestCase):
                                     roles={role["asset_id"]: role["role"] for role in source["roles"]},
                                     selection_metadata={"selection_sha256": source["sha256"]})
         self.assertEqual(data, expected)
+        self.assertEqual(download["text"].encode("utf-8"), data)
         self.assertEqual(download["sha256"], hashlib.sha256(data).hexdigest())
         self.assertEqual(download["bytes"], len(data))
         self.assertEqual((download["swatch_count"], download["skipped_count"]), (1, 1))

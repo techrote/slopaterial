@@ -16,6 +16,8 @@ every source image and maturity stage.
 The offline gallery includes these `.gpl` downloads. Keep the full extracted
 repository when browsing; each file contains the same source comments, roles,
 ordered RGB values and selection digest as the command-line export.
+Choose a working palette in the gallery, then **Download GIMP colours** to save
+its file directly, including while browsing offline.
 
 | Working palette | Colour swatches | Ink sources omitted |
 | --- | ---: | ---: |
@@ -29,8 +31,10 @@ ordered RGB values and selection digest as the command-line export.
 
 The gallery builder verifies the source PNG identities before creating these
 files. `python tools/build_gallery.py --check` compares the downloadable GPL
-bytes with the current collection and catalog values. Downloading a GPL reads
-that prepared colour file; it does not read or modify the original PNGs.
+bytes with the current collection and catalog values. The same small UTF-8
+content is embedded in the gallery data for reliable offline downloads, even
+when a browser ignores forced downloads of local file links. It does not read
+or modify the original PNGs.
 
 ## Export a working collection
 

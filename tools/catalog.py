@@ -730,12 +730,27 @@ def _write_index(path: Path, serialized: str, root: Path, force: bool) -> None:
             temporary.unlink(missing_ok=True)
 
 
+def _write_json_text(serialized: str) -> None:
+    """Keep redirected machine-readable output UTF-8, independent of locale.
+
+    Text-only streams such as StringIO still receive text for embedded callers.
+    Real stdout uses its binary buffer to avoid code-page conversion and BOMs.
+    """
+    binary = getattr(sys.stdout, "buffer", None)
+    if binary is None:
+        sys.stdout.write(serialized)
+    else:
+        sys.stdout.flush()
+        binary.write(serialized.encode("utf-8"))
+        binary.flush()
+
+
 def _print_assets(assets: Sequence[dict], format_name: str) -> None:
     if format_name == "json":
-        sys.stdout.write(_json(list(assets)))
+        _write_json_text(_json(list(assets)))
     elif format_name == "jsonl":
         for asset in assets:
-            print(json.dumps(asset, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+            _write_json_text(json.dumps(asset, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
     elif format_name == "paths":
         for asset in assets:
             print(asset["path"])
@@ -843,17 +858,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.output:
                 _write_index(args.output, serialized, args.root, args.force)
             else:
-                sys.stdout.write(serialized)
+                _write_json_text(serialized)
             return 0
         assets = load_catalog(args.root)
         if args.command in ("list", "search"):
             selected = _select_cli(assets, args)
             if args.format == "selection":
-                sys.stdout.write(_selection_cli(selected, args))
+                _write_json_text(_selection_cli(selected, args))
             else:
                 _print_assets(selected, args.format)
         elif args.command == "show":
-            sys.stdout.write(_json(resolve_asset(assets, args.identifier)))
+            _write_json_text(_json(resolve_asset(assets, args.identifier)))
         elif args.command in ("collections", "collection"):
             collections = load_collections(args.root, assets=assets)
             if args.command == "collections":
@@ -867,7 +882,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if args.format == "paths":
                     _print_assets([resolve_asset(assets, identifier) for identifier in item["asset_ids"]], "paths")
                 else:
-                    sys.stdout.write(_json(item))
+                    _write_json_text(_json(item))
         elif args.command == "validate":
             collections = load_collections(args.root, assets=assets)
             print(f"PASS: {len(assets)} catalog records, {len(collections)} collections and {sum(asset['review'] is not None for asset in assets)} source-bound reviews; valid metadata and contained file paths. PNG bytes/pixels not checked.")

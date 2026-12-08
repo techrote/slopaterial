@@ -94,6 +94,12 @@ writes no JSON. Run the consuming command only after the search succeeds;
 shell redirection itself may create an empty file on failure. Use ordinary
 `--format json` when an empty array is the desired result.
 
+All catalog JSON and JSONL written to standard output use UTF-8 without a
+byte-order mark, independently of Python's configured output code page. This
+keeps Unicode query context and review notes intact in redirected output.
+UTF-8 selection files with a leading byte-order mark, as saved by some text
+editors, are also accepted by the gallery and the ZIP and GPL selection readers.
+
 The format rejects more than 10,000 IDs or more than 1 MiB of serialized JSON,
 matching the existing consumers' limits. It never silently truncates a result.
 Unknown IDs added to a saved file are rejected by the import/export consumers.

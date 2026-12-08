@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "review_kind": "ai-assisted-visual",
+  "review_date": "2026-12-08",
+  "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+  "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+  "production_approved": false,
+  "assets": [
+    {
+      "asset_id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+      "stored_sha256": "f740f11be7e597039bd36b9cfb489962bdcab1e62b936fcfead84ae744c3a965",
+      "repeat_caveat": "The fit repeat is an even cool-grey field without a dominant block edge. The selected native joins also look quiet, although this view does not resolve every grain transition along the full boundary.",
+      "scale_caveat": "Tiny pebbled grain is much more visible at native scale and almost disappears in the four-tile fit view. Useful for a cool plastic enclosure or neutral panel when the surface should remain subordinate to linework."
+    },
+    {
+      "asset_id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+      "stored_sha256": "0126772342d52bffc3ee93325a08cc56b20d13842e009d07b95230937cd80e2b",
+      "repeat_caveat": "The native left/right join and four-corner intersection show colour steps; the large pastel lobes also recur visibly in the 2×2 fit view. Inspect and refine before using it as a broad repeated fill.",
+      "scale_caveat": "At fit this reads as colourful iridescent clouding; a native crop becomes a much smoother gradient. Useful for confined pearlescent accents, with the motif size chosen deliberately."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+      "stored_sha256": "7c6c41e1f94fb295fd698e6feaad9be009d07b96c9ed145357e3a90be6908861",
+      "repeat_caveat": "Horizontal brush streaks terminate and restart across the sampled native left/right join. The boundary is much less apparent in the reduced repeat view, so fit alone can hide the directional break.",
+      "scale_caveat": "Native streaks are substantially stronger than the fine silver-grey fill seen at fit. Useful for horizontal trim or panel references; keep the grain direction coherent with the drawing."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+      "stored_sha256": "806fa20ead5364d88d5c4fb90eb5c14fdbaacca3124965f43c0405488dd1cbc5",
+      "repeat_caveat": "No strong light/dark border stands out in the inspected joins. The very dark value makes subtle grain changes difficult to judge in the reduced repeat view.",
+      "scale_caveat": "Native pixels reveal a fine orange-peel-like grain; fit reads close to a flat charcoal field. Useful for a dark chassis or backing with light markings; dark ink detail has little visual separation from this ground."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+      "stored_sha256": "b2c265924b6d64fdb15a4b061f4c27dd911a8def435310b0d5bd36d9e62a5f20",
+      "repeat_caveat": "The sampled joins do not show an obvious missing or doubled band of dots. The regular array remains visible across the four repeats, with faint paper mottling underneath.",
+      "scale_caveat": "Dots are prominent in the native crop but become a very fine pale screen at 128px per tile. Useful for an annotation ground; these dots are baked into an opaque cream PNG rather than supplied as transparent ink."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+      "stored_sha256": "f4440757ff4d5f7a31a3c3628e4f3698a8c670ceb2a930c3e2968348147daea6",
+      "repeat_caveat": "Grid lines remain broadly aligned across the sampled edge and corner joins. Small line-weight and spacing variations remain visible; this inspection does not establish a calibrated or universally seamless grid.",
+      "scale_caveat": "The blue-grey ruling becomes a dense fine screen in the 2×2 fit view, while native cells are much more prominent. Useful for diagram or annotation grounds when the grid stays subordinate to the drawing."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+      "stored_sha256": "6bb493bc92dc31ba9be21b0c365fcbd25376f4993540c3c6d8bf59ae2f521e22",
+      "repeat_caveat": "Native join crops show changes in the pebbled pattern that the nearly black fit view hides. A strong rectangular tonal border is not apparent at the reviewed repeat size.",
+      "scale_caveat": "The native pebble texture is considerably coarser and more tactile-looking than the small preview. Useful for grip or protective-pad references; choose its scale explicitly instead of relying on the almost-flat thumbnail."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+      "stored_sha256": "ac1ebf812a3adc2e7c51b4c617b949d7617fb7180ad6c0a023b9118c1ee606fb",
+      "repeat_caveat": "The sampled joins have no obvious hard tonal step. Broader pale-grey cloudy patches recur in the four-tile view, so a large uninterrupted stone area still needs a composition-scale check.",
+      "scale_caveat": "Native pixels expose small pits and granular specks that soften substantially at fit. Useful for pale concrete panels or stone grounds when the larger mottling and the fine grain are both acceptable."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+      "stored_sha256": "2a1680d48a33ff14482c97c283ed8dbe267c08a439bf6db023d07c1c6606d071",
+      "repeat_caveat": "The reviewed edge and corner joins remain quiet in an even warm-beige field. Faint surface variation is visible at native scale; this sampled inspection does not certify all boundary detail.",
+      "scale_caveat": "Small pebbled plastic grain almost vanishes in the reduced repeat view. Useful for retro equipment housings or warm control panels with a restrained surface texture."
+    },
+    {
+      "asset_id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+      "stored_sha256": "703779cb376626e54c74b10be4470f2d417993c1bbe7b0bc1bc3f9b2cd71b9d1",
+      "repeat_caveat": "The fit repeat has no dominant rectangular colour break. Native samples reveal a more irregular fibrous relief whose local pattern changes should be judged at the final drawing scale.",
+      "scale_caveat": "The warm ivory ground looks smooth at fit but distinctly textured at native scale. Useful for a paper illustration ground; the stronger native fibres can compete with very thin strokes."
+    },
+    {
+      "asset_id": "material_texture_pack_02:01_Satin_Brass",
+      "stored_sha256": "e0bf0ef84a63a18635cd82388264b1d81549d45d4e1ed46ea7efebbf56194311",
+      "repeat_caveat": "No hard tonal step is apparent in the sampled native joins. Mild horizontal bands and mottling recur in the four-tile view, so judge large unbroken panels at the intended repeat size.",
+      "scale_caveat": "Fine horizontal grain softens into a muted brown-gold fill at fit. Useful for restrained brass trim or a warm instrument panel; native grain is more apparent than the thumbnail suggests."
+    },
+    {
+      "asset_id": "material_texture_pack_02:02_Muted_Copper",
+      "stored_sha256": "86711f52fc519e6612812eb37c3acd72a54a5dd143adc02828c74bb8b7f954e1",
+      "repeat_caveat": "No hard step stands out at the sampled joins. Horizontal bands and reddish mottling recur in the fit repeat, so the whole-tile motif may remain apparent over a broad panel.",
+      "scale_caveat": "Fine native horizontal strokes become a warmer, more mottled copper-coloured wash at fit. Useful for restrained copper trim or equipment accents, with grain direction kept consistent."
+    },
+    {
+      "asset_id": "material_texture_pack_02:03_Satin_Nickel",
+      "stored_sha256": "73944c6c281e30b0c15279f8e839c4597b0c8ad2660c9a5105ba65a18df056fb",
+      "repeat_caveat": "The sampled edge and corner crossings do not show an obvious discontinuity. Soft light and dark horizontal bands remain recurring features rather than a perfectly uniform fill.",
+      "scale_caveat": "The pale cool-grey grain is clearly directional at native scale and reads more mottled when reduced. Useful for cool metal trim; broad bands can become part of the apparent shading on a large surface."
+    },
+    {
+      "asset_id": "material_texture_pack_02:04_Dark_Titanium",
+      "stored_sha256": "876211f94b54e9a5788c447713e5fd759591a40f90334c8b2b8119832c656255",
+      "repeat_caveat": "The reviewed joins have no obvious hard border, but broad dark/light bands and mottling are visible in both the source and repeated view. Those features recur with the source tile.",
+      "scale_caveat": "Native horizontal streaks are stronger than the fine mottling seen at fit. Useful for dark cool instrument cases or structural panels; built-in bands may compete with the object lighting you draw."
+    },
+    {
+      "asset_id": "material_texture_pack_02:05_Champagne_Anodised",
+      "stored_sha256": "2f5f418302f7c5d600de67924c2e015a191e31cab3079c2d406bdb06cb998f32",
+      "repeat_caveat": "The selected native joins appear quiet. Gentle horizontal banding and a small mottled motif are repeated in the four-tile view, so check broad expanses at the intended scale.",
+      "scale_caveat": "This reads as a subdued beige-grey metal colour at fit, with finer brushed strokes visible natively. Useful for pale warm trim or a restrained instrument face rather than a bright gold highlight."
+    },
+    {
+      "asset_id": "material_texture_pack_02:06_Matte_Zinc",
+      "stored_sha256": "ca8eb627c0a8617b91770746ef72ca06d78c48683f6fec6e7a10c17be074aecd",
+      "repeat_caveat": "No sharp boundary is apparent in the sampled edge or corner joins. The horizontal bands and soft cloudy variation still form a recurring tile-scale pattern.",
+      "scale_caveat": "Native grain has a visible horizontal direction, while fit looks more like a muted grey-green mottled fill. Useful for neutral metal panels when that directional texture is wanted."
+    },
+    {
+      "asset_id": "material_texture_pack_02:07_Blue_Grey_Steel",
+      "stored_sha256": "e10a9b7b8e4677c92ddcf638b5ed0850b8e0c7fcd3f168b04f17363acef5bcf0",
+      "repeat_caveat": "The sampled native joins remain visually quiet. Broad blue-grey bands recur in the fit repeat; judge that repeated shading on large panels rather than relying only on the lack of a hard edge.",
+      "scale_caveat": "Fine horizontal brushed lines soften into a cool mottled field at fit. Useful for a blue-grey equipment enclosure or trim, with its brush direction coordinated with adjacent parts."
+    },
+    {
+      "asset_id": "material_texture_pack_02:08_Soft_Bronze",
+      "stored_sha256": "61c7ae7942c748924df5e980f05c6e012e0f7a090491832a14260fc39ae01e15",
+      "repeat_caveat": "The inspected joins show no obvious hard tonal step. Soft brown bands and mottling repeat across the four-tile view, so a large uninterrupted surface may show the recurring motif.",
+      "scale_caveat": "Native horizontal grain reads more strongly than the reduced brown-metal wash. Useful for subdued bronze fittings or warm dark trim; additional drawn lighting determines how metallic it reads."
+    },
+    {
+      "asset_id": "material_texture_pack_02:09_Walnut_Bakelite",
+      "stored_sha256": "f3f8e00c210c9be0d1af4edab807c2e9c98b472a68ac99810f6dbb7572a4f307",
+      "repeat_caveat": "No hard tonal step stands out in the sampled joins. Brown cloudy patches remain visible in the repeated field and can become a recurring marbled motif on a large panel.",
+      "scale_caveat": "The native surface is mottled brown rather than long wood grain; smaller previews make it look more uniform. Useful for vintage knobs or instrument housings when that cloudy variation suits the drawing."
+    },
+    {
+      "asset_id": "material_texture_pack_02:10_Sage_Enamel",
+      "stored_sha256": "0120f1a0f1632064f5b4c72630110ca38d1110c4feed873ffc25c715ad871471",
+      "repeat_caveat": "The selected native joins appear quiet. Soft sage-coloured clouds recur in the four-tile view, so the fill is not completely uniform even where no hard edge is apparent.",
+      "scale_caveat": "Native clouding is more noticeable than the restrained green field at fit. Useful for a calm painted housing or panel, with object highlights and shading supplied by the drawing."
+    },
+    {
+      "asset_id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+      "stored_sha256": "4aaa654bbab80ac9a0ac4758c8a853effaf5071ecde502059425b53f3ee19e7f",
+      "repeat_caveat": "No obvious hard step is visible in the sampled edge and corner joins. The low-contrast reddish cloud pattern still repeats with the source tile.",
+      "scale_caveat": "The soft brick-red mottling becomes finer and more uniform when reduced. Useful for warm painted accents; the inspected texture does not show the flakes or pitted structure of a heavily corroded surface."
+    },
+    {
+      "asset_id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+      "stored_sha256": "74283580956173018359426f331e7f3b852c5abcd9dcc4b612f40e604ea77303",
+      "repeat_caveat": "The reviewed joins show no dominant rectangular border. Blue-grey clouding recurs in the repeat and is more apparent natively than in the small fit view.",
+      "scale_caveat": "This is a softly mottled colour ground, without the directional brush streaks of the metal references. Useful for a cool painted enclosure or a subdued panel behind outlined details."
+    },
+    {
+      "asset_id": "material_texture_pack_02:13_Pearl_Ceramic",
+      "stored_sha256": "4c51377fa274dde7a57189ed03ca958d967248396d869839b51a653076f493e1",
+      "repeat_caveat": "The sampled native joins have no obvious hard tonal step. Very pale cloudy patches recur in the repeated view, although they remain low contrast.",
+      "scale_caveat": "Fit reads almost as a plain ivory-grey ground; native pixels reveal more mottling. Useful for a light control face or ceramic plane with dark linework; the inspected view does not provide a distinct crazed-glaze pattern."
+    },
+    {
+      "asset_id": "material_texture_pack_02:14_Smoke_Acrylic",
+      "stored_sha256": "a7280d3feb78f3c718b552aef8821c719f932a505ae3e9caf396633bca90427e",
+      "repeat_caveat": "The selected joins remain quiet in the dark blue-charcoal field. Its low value hides fine changes when reduced, so fit is a limited test of the local texture.",
+      "scale_caveat": "Native cloudy variation becomes nearly flat at small sizes. Useful as a dark cover or panel reference, but this is an opaque RGB image; transparency and glass-like highlights must be composed separately."
+    },
+    {
+      "asset_id": "material_texture_pack_02:15_Milk_Polycarbonate",
+      "stored_sha256": "53656a7de11971c9bad4af68953b3c7fe1a35df23276ab207e9937a1f7b9be83",
+      "repeat_caveat": "No strong edge or corner step appears in the sampled joins. Pale cloudy variation repeats across the four tiles and should be considered on a large uninterrupted panel.",
+      "scale_caveat": "The fine native mottling softens to a light cream-grey field at fit. Useful for pale plastic housings or label grounds; the opaque RGB PNG is not a translucency map."
+    },
+    {
+      "asset_id": "material_texture_pack_02:16_Deep_Teal_Resin",
+      "stored_sha256": "28b4b5e719b2c83175956ad18186c795746d54eff1f4b8b38abe849d89e5b06d",
+      "repeat_caveat": "The reviewed native joins do not show a hard border. Soft blue-green cloud forms remain a recurring motif at the source tile scale.",
+      "scale_caveat": "Native mottling is stronger than the smoother teal fill seen at fit. Useful for an instrument body or restrained colour accent; this opaque RGB source does not encode transparency or refraction."
+    },
+    {
+      "asset_id": "material_texture_pack_02:17_Amber_Resin",
+      "stored_sha256": "dc80f686f57dceb4d2779bdc1c99e2c5c4dbd6b9e7571909ed2277cd99002cdc",
+      "repeat_caveat": "The selected edge and corner joins have no obvious hard tonal step. Subtle ochre-brown clouding still repeats with each tile.",
+      "scale_caveat": "The native view has soft mottled variation that becomes a flatter amber colour at fit. Useful for warm knobs, labels or accent panels; its RGB pixels are opaque and do not supply transparent amber optics."
+    },
+    {
+      "asset_id": "material_texture_pack_02:18_Graphite_Polymer",
+      "stored_sha256": "b0a9e2fe750649939d8ca9beff5d3503182a254bb291db3ab6ecb08f0a277039",
+      "repeat_caveat": "The sampled joins look continuous at the broad tonal level. Dark cloudy patches are readily visible natively and recur across the four-tile field.",
+      "scale_caveat": "Native grain reads as a relatively coarse dark mottle, while reduction makes it a quieter graphite surface. Useful for equipment housings when the patch size does not compete with drawn shading or labels."
+    },
+    {
+      "asset_id": "material_texture_pack_02:19_Terracotta_Enamel",
+      "stored_sha256": "3371c0d908f8c6dfff1bf9149cc396c11a0dbdd2d0cfc01553e21432bb8358f1",
+      "repeat_caveat": "No hard edge stands out at the sampled joins. Soft warm pink-brown clouding recurs in the reduced repeated field.",
+      "scale_caveat": "The native surface is a soft mottled colour rather than sharp clay granules. Useful for warm painted panels or muted accents; additional drawn lighting determines the apparent finish."
+    },
+    {
+      "asset_id": "material_texture_pack_02:20_Olive_Polymer",
+      "stored_sha256": "80dc16ab98343142470b1ab57eb3cbf1a88a034127c9bb92b451ac9b33935b14",
+      "repeat_caveat": "The sampled native boundaries do not show a dominant hard step. Olive-grey blotches remain a recognizable recurring texture in a large repeated field.",
+      "scale_caveat": "Native mottling is substantially stronger than the subdued olive fill at fit. Useful for a field-equipment housing or protective panel, with scale chosen so the clouds do not resemble unintended object shading."
+    },
+    {
+      "asset_id": "material_texture_pack_02:21_Graphite_Neoprene",
+      "stored_sha256": "4dc72a05fb57cdd38b1b8d48817bf85bb9e20bddd83928816863b96098bcfb26",
+      "repeat_caveat": "No dominant rectangular tonal border appears in the reviewed joins. Native dark cloudy patches recur with the tile and are easier to see than in the nearly black fit view.",
+      "scale_caveat": "The native surface has a coarse soft mottle that compresses to a fine dark grain when reduced. Useful for grip pads or protective backing; light markings separate more clearly from this dark ground than dark ink."
+    },
+    {
+      "asset_id": "material_texture_pack_02:22_Charcoal_Vinyl",
+      "stored_sha256": "756678a5d870be8f5729f27e87b157e0fd0e40b822d07873aa933e2027af1f1f",
+      "repeat_caveat": "The inspected joins have no obvious broad tonal step. Faint directional ribs and dark mottling remain part of the recurring surface pattern.",
+      "scale_caveat": "Fine native ribs are much less distinct in the small fit view, which reads mainly as charcoal. Useful for covered panels or dark trim; inspect the final size when the rib direction is meant to be visible."
+    },
+    {
+      "asset_id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+      "stored_sha256": "bf7a6ecb21137107b13544e05484eccab4d607105611796f218b51a64f3a2835",
+      "repeat_caveat": "The sampled native edge and corner crossings do not show a strong block boundary. The regular woven lattice remains a repeated structure even where its outer tile joins are quiet.",
+      "scale_caveat": "The native crossed weave becomes a fine diagonal screened pattern at 128px per tile. Useful for olive fabric panels or straps, with the final display scale checked for aliasing and interference with linework."
+    },
+    {
+      "asset_id": "material_texture_pack_02:24_Slate_Canvas",
+      "stored_sha256": "418db522be495760cc9e6e627eb99048f61555d6698a3eb6529f51d64db6fc5c",
+      "repeat_caveat": "No obvious rectangular break appears in the sampled native joins. The weave and soft blue-grey mottling continue as recurring features across the four tiles.",
+      "scale_caveat": "The mostly orthogonal native weave reads as fine diagonal hatching in the reviewed 128px-per-tile view. Useful for blue fabric covers or panels; choose scale while viewing the final output rather than the thumbnail alone."
+    },
+    {
+      "asset_id": "material_texture_pack_02:25_Natural_Linen",
+      "stored_sha256": "18e2d92bd9d59fc5aedb574e5b16d3efff0177263d306f68c79c5c059a39b7aa",
+      "repeat_caveat": "The sampled edge and corner joins do not show an obvious rectangular break. The regular woven lattice remains a repeating structure, with a finer screened appearance in the 2×2 fit view.",
+      "scale_caveat": "Native pixels reveal a dense crossed weave that weakens and changes apparent pattern when reduced. Useful for light fabric panels; check for interference with fine hatching or text at the final scale."
+    },
+    {
+      "asset_id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+      "stored_sha256": "bd645190b159e926dc6e5a3d5db3350b6c541f6470a4a20aed2d4d8d51f39dd2",
+      "repeat_caveat": "The selected native joins show no dominant block edge. A dense regular weave remains visible through the darker mottling and is inherently a repeating visual structure.",
+      "scale_caveat": "The native crossed lattice becomes a much finer diagonal screen when reduced to 128px per tile. Useful for dark fabric inserts; small previews can obscure the weave and leave little contrast for dark overlaid marks."
+    },
+    {
+      "asset_id": "material_texture_pack_02:27_Kraft_Board",
+      "stored_sha256": "7d6b3469ae23cdb2425665c29c1fcbcd83043d0353019b7673b6e15065c52898",
+      "repeat_caveat": "The sampled native joins show no obvious hard step. Short horizontal streaks and soft brown patches recur across the repeated field.",
+      "scale_caveat": "Native streaks are broader and more directional than the fine tan grain at fit. Useful for card, packaging or warm annotation grounds when that direction sits comfortably behind the drawing."
+    },
+    {
+      "asset_id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+      "stored_sha256": "4b9d5677620d0534e443e8e408555dcca99f6c9d14f613cc60a3f8f2d79eba0d",
+      "repeat_caveat": "The reviewed edge and corner joins have no obvious hard discontinuity. Soft horizontal streaks and cloudy paper variation still repeat with the source tile.",
+      "scale_caveat": "The cool pale ground looks quiet at fit but has conspicuous short horizontal strokes natively. Useful for a blue-grey drawing ground; check those strokes against thin hatching or small text at the intended output scale."
+    },
+    {
+      "asset_id": "material_texture_pack_02:29_Muted_Fibreboard",
+      "stored_sha256": "13a4017ed768fa3be7d9381b5a6137f4a2fcc078ba8b2a238cfe9dc202f96a87",
+      "repeat_caveat": "No hard tonal border is apparent in the sampled joins. Soft horizontal streaks recur as a tile-scale texture in the repeated view.",
+      "scale_caveat": "Native pixels show longer directional marks than the fine ochre-tan fill in the thumbnail. Useful for a warm backing board or matte panel reference; the inspected texture is subtle streaking rather than large distinct chips."
+    },
+    {
+      "asset_id": "material_texture_pack_02:30_Fine_Cork",
+      "stored_sha256": "00990b4f92ccb7cd19166b0ef77865b23d47dd5ccb1f3d9491968c38717e3989",
+      "repeat_caveat": "The selected native joins do not show a dominant rectangular break. The irregular warm granular mottling remains a recurring tile pattern on a large field.",
+      "scale_caveat": "The soft cellular-looking mottle is coarse and conspicuous natively but becomes fine speckling at fit. Useful for cork-like pads or warm inset panels, with grain size chosen against the illustrated object."
+    },
+    {
+      "asset_id": "material_texture_pack_02:31_Offwhite_Gypsum",
+      "stored_sha256": "18a41060a524546c93c8082e1a613e1b3880ad9262e3084ae7d71b2a12c3e94e",
+      "repeat_caveat": "The inspected joins have no obvious hard tonal step. Light and grey cloudy patches recur visibly in the four-tile field even though the boundary itself stays quiet.",
+      "scale_caveat": "Native fine grain adds more texture than the pale mineral wash at fit. Useful for plaster-like planes or light plinths; broad built-in clouding can become apparent shading on a large flat area."
+    },
+    {
+      "asset_id": "material_texture_pack_02:32_Cool_Microcement",
+      "stored_sha256": "789cbcdb0f15399b941dc7735f0573c8a2f0b2eba0408491311a3a8594833f90",
+      "repeat_caveat": "No strong edge or corner break is visible in the native samples. Blue-grey clouds and granular patches repeat with the source tile.",
+      "scale_caveat": "Native grain is stronger than the relatively even cool-grey field at fit. Useful for concrete-like panels or background planes when the mottling remains subordinate to the drawn form."
+    },
+    {
+      "asset_id": "material_texture_pack_02:33_Soft_Limestone",
+      "stored_sha256": "c98fdbc3c171ba263cb79006dd06c57712a69a7abed7abc02f282a33958a0ef8",
+      "repeat_caveat": "The sampled native joins show no obvious hard step. Soft cloudy patches remain recognizable recurring features in the 2×2 view, so broad plain areas still need a visual repeat check.",
+      "scale_caveat": "Native low-contrast powdery grain becomes a quiet beige mineral wash at fit. Useful for background stone planes or pale plinths where texture should sit behind the drawn form."
+    },
+    {
+      "asset_id": "material_texture_pack_02:34_Graphite_Mineral",
+      "stored_sha256": "ac0023a03c663b71e4fc54c4962d432d63bedb869165d5a2e6ebb8fb624b9b5b",
+      "repeat_caveat": "The sampled joins have no obvious hard tonal step. Broad dark-grey clouding remains visible natively and recurs in the reduced repeated field.",
+      "scale_caveat": "Native fine grain and dark patches merge into a quieter graphite ground at fit. Useful for stone-like backing or dark plinths; judge the cloud size against the object and the contrast of overlaid detail."
+    }
+  ]
+}

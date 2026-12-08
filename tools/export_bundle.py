@@ -19,6 +19,7 @@ import stat
 import sys
 import tempfile
 import zipfile
+import zlib
 
 try:
     from .catalog import CatalogError, load_catalog, resolve_asset, safe_asset_path, select_assets, validate_review_document
@@ -539,7 +540,7 @@ def verify_bundle(path: Path) -> dict:
                 validate_preview(selection["preview"], ids, catalog["assets"])
             return {"asset_count": png_count, "pat_count": pat_count, "member_count": len(names),
                     "preview_preserved": "preview" in selection, "verified": True}
-    except (zipfile.BadZipFile, KeyError, TypeError, json.JSONDecodeError, UnicodeError, RuntimeError, NotImplementedError, EOFError) as exc:
+    except (zipfile.BadZipFile, zlib.error, KeyError, TypeError, json.JSONDecodeError, UnicodeError, RuntimeError, NotImplementedError, EOFError) as exc:
         raise BundleError(f"Invalid bundle archive: {exc}") from exc
 
 

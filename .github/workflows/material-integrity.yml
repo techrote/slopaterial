@@ -79,12 +79,16 @@ jobs:
         run: python tools/export_bundle.py --verify dist/smoke-selection.zip
       - name: Export a usable GIMP colour palette
         run: python tools/export_palette.py --collection warm-workstation --output dist/warm-workstation.gpl
+      - name: Export and independently verify an editable OpenRaster drawing
+        run: |
+          python tools/export_ora.py --recipe examples/previews/celadon-grid.json --output dist/celadon-grid.ora --json > dist/celadon-grid-evidence.json
+          python tools/export_ora.py --verify dist/celadon-grid.ora
       - name: Package the exact source commit as a portable browser
         if: runner.os == 'Linux'
         run: |
           git archive --format=zip --output=dist/slopaterial-portable.zip HEAD
           cd dist
-          sha256sum slopaterial-portable.zip smoke-selection.zip warm-workstation.gpl > SHA256SUMS
+          sha256sum slopaterial-portable.zip smoke-selection.zip warm-workstation.gpl celadon-grid.ora celadon-grid-evidence.json > SHA256SUMS
           git rev-parse HEAD > SOURCE_COMMIT
       - name: Upload portable browser and export witness
         if: runner.os == 'Linux'
@@ -95,6 +99,8 @@ jobs:
             dist/slopaterial-portable.zip
             dist/smoke-selection.zip
             dist/warm-workstation.gpl
+            dist/celadon-grid.ora
+            dist/celadon-grid-evidence.json
             dist/SHA256SUMS
             dist/SOURCE_COMMIT
           retention-days: 7

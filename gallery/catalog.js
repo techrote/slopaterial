@@ -40,7 +40,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:cool_gray_micro_grain_plastic_texture",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The fit repeat is an even cool-grey field without a dominant block edge. The selected native joins also look quiet, although this view does not resolve every grain transition along the full boundary.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Tiny pebbled grain is much more visible at native scale and almost disappears in the four-tile fit view. Useful for a cool plastic enclosure or neutral panel when the surface should remain subordinate to linework.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "f740f11be7e597039bd36b9cfb489962bdcab1e62b936fcfead84ae744c3a965"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 5.5593,
@@ -104,7 +117,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:pastel_holographic_pearlescent_swirl",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The native left/right join and four-corner intersection show colour steps; the large pastel lobes also recur visibly in the 2×2 fit view. Inspect and refine before using it as a broad repeated fill.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "At fit this reads as colourful iridescent clouding; a native crop becomes a much smoother gradient. Useful for confined pearlescent accents, with the motif size chosen deliberately.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "0126772342d52bffc3ee93325a08cc56b20d13842e009d07b95230937cd80e2b"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 2.576,
@@ -168,7 +194,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_brushed_aluminium_texture",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "Horizontal brush streaks terminate and restart across the sampled native left/right join. The boundary is much less apparent in the reduced repeat view, so fit alone can hide the directional break.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native streaks are substantially stronger than the fine silver-grey fill seen at fit. Useful for horizontal trim or panel references; keep the grain direction coherent with the drawing.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "7c6c41e1f94fb295fd698e6feaad9be009d07b96c9ed145357e3a90be6908861"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 6.9205,
@@ -232,7 +271,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_charcoal_powder_coat_texture",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No strong light/dark border stands out in the inspected joins. The very dark value makes subtle grain changes difficult to judge in the reduced repeat view.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native pixels reveal a fine orange-peel-like grain; fit reads close to a flat charcoal field. Useful for a dark chassis or backing with light markings; dark ink detail has little visual separation from this ground.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "806fa20ead5364d88d5c4fb90eb5c14fdbaacca3124965f43c0405488dd1cbc5"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 4.5875,
@@ -296,7 +348,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_cream_and_blue_dot_grid",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled joins do not show an obvious missing or doubled band of dots. The regular array remains visible across the four repeats, with faint paper mottling underneath.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Dots are prominent in the native crop but become a very fine pale screen at 128px per tile. Useful for an annotation ground; these dots are baked into an opaque cream PNG rather than supplied as transparent ink.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "b2c265924b6d64fdb15a4b061f4c27dd911a8def435310b0d5bd36d9e62a5f20"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 0.6398,
@@ -360,7 +425,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_cream_graph_paper_grid",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "Grid lines remain broadly aligned across the sampled edge and corner joins. Small line-weight and spacing variations remain visible; this inspection does not establish a calibrated or universally seamless grid.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The blue-grey ruling becomes a dense fine screen in the 2×2 fit view, while native cells are much more prominent. Useful for diagram or annotation grounds when the grid stays subordinate to the drawing.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "f4440757ff4d5f7a31a3c3628e4f3698a8c670ceb2a930c3e2968348147daea6"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 6.7329,
@@ -424,7 +502,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_matte_black_rubber_texture",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "Native join crops show changes in the pebbled pattern that the nearly black fit view hides. A strong rectangular tonal border is not apparent at the reviewed repeat size.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The native pebble texture is considerably coarser and more tactile-looking than the small preview. Useful for grip or protective-pad references; choose its scale explicitly instead of relying on the almost-flat thumbnail.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "6bb493bc92dc31ba9be21b0c365fcbd25376f4993540c3c6d8bf59ae2f521e22"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 5.3862,
@@ -488,7 +579,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_pale_concrete_stone_texture",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled joins have no obvious hard tonal step. Broader pale-grey cloudy patches recur in the four-tile view, so a large uninterrupted stone area still needs a composition-scale check.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native pixels expose small pits and granular specks that soften substantially at fit. Useful for pale concrete panels or stone grounds when the larger mottling and the fine grain are both acceptable.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "ac1ebf812a3adc2e7c51b4c617b949d7617fb7180ad6c0a023b9118c1ee606fb"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 6.4673,
@@ -552,7 +656,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_retro_beige_abs_texture",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The reviewed edge and corner joins remain quiet in an even warm-beige field. Faint surface variation is visible at native scale; this sampled inspection does not certify all boundary detail.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Small pebbled plastic grain almost vanishes in the reduced repeat view. Useful for retro equipment housings or warm control panels with a restrained surface texture.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "2a1680d48a33ff14482c97c283ed8dbe267c08a439bf6db023d07c1c6606d071"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 3.2916,
@@ -616,7 +733,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "ChatGPT-assisted image-generation outputs from Techrote IO texture session, 2026-11-07",
       "quality": "roughref; not approved for production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The fit repeat has no dominant rectangular colour break. Native samples reveal a more irregular fibrous relief whose local pattern changes should be judged at the final drawing scale.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The warm ivory ground looks smooth at fit but distinctly textured at native scale. Useful for a paper illustration ground; the stronger native fibres can compete with very thin strokes.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "703779cb376626e54c74b10be4470f2d417993c1bbe7b0bc1bc3f9b2cd71b9d1"
+      },
       "seam": {
         "assessment": "unverified-reference",
         "left_right_mae": 3.8129,
@@ -685,7 +815,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:01_Satin_Brass",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No hard tonal step is apparent in the sampled native joins. Mild horizontal bands and mottling recur in the four-tile view, so judge large unbroken panels at the intended repeat size.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Fine horizontal grain softens into a muted brown-gold fill at fit. Useful for restrained brass trim or a warm instrument panel; native grain is more apparent than the thumbnail suggests.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "e0bf0ef84a63a18635cd82388264b1d81549d45d4e1ed46ea7efebbf56194311"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.4189,
@@ -890,7 +1033,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:02_Muted_Copper",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No hard step stands out at the sampled joins. Horizontal bands and reddish mottling recur in the fit repeat, so the whole-tile motif may remain apparent over a broad panel.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Fine native horizontal strokes become a warmer, more mottled copper-coloured wash at fit. Useful for restrained copper trim or equipment accents, with grain direction kept consistent.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "86711f52fc519e6612812eb37c3acd72a54a5dd143adc02828c74bb8b7f954e1"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.4668,
@@ -1028,7 +1184,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:03_Satin_Nickel",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled edge and corner crossings do not show an obvious discontinuity. Soft light and dark horizontal bands remain recurring features rather than a perfectly uniform fill.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The pale cool-grey grain is clearly directional at native scale and reads more mottled when reduced. Useful for cool metal trim; broad bands can become part of the apparent shading on a large surface.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "73944c6c281e30b0c15279f8e839c4597b0c8ad2660c9a5105ba65a18df056fb"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.541,
@@ -1166,7 +1335,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:04_Dark_Titanium",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The reviewed joins have no obvious hard border, but broad dark/light bands and mottling are visible in both the source and repeated view. Those features recur with the source tile.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native horizontal streaks are stronger than the fine mottling seen at fit. Useful for dark cool instrument cases or structural panels; built-in bands may compete with the object lighting you draw.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "876211f94b54e9a5788c447713e5fd759591a40f90334c8b2b8119832c656255"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5332,
@@ -1237,7 +1419,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:05_Champagne_Anodised",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The selected native joins appear quiet. Gentle horizontal banding and a small mottled motif are repeated in the four-tile view, so check broad expanses at the intended scale.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "This reads as a subdued beige-grey metal colour at fit, with finer brushed strokes visible natively. Useful for pale warm trim or a restrained instrument face rather than a bright gold highlight.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "2f5f418302f7c5d600de67924c2e015a191e31cab3079c2d406bdb06cb998f32"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5977,
@@ -1442,7 +1637,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:06_Matte_Zinc",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No sharp boundary is apparent in the sampled edge or corner joins. The horizontal bands and soft cloudy variation still form a recurring tile-scale pattern.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native grain has a visible horizontal direction, while fit looks more like a muted grey-green mottled fill. Useful for neutral metal panels when that directional texture is wanted.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "ca8eb627c0a8617b91770746ef72ca06d78c48683f6fec6e7a10c17be074aecd"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.4873,
@@ -1513,7 +1721,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:07_Blue_Grey_Steel",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled native joins remain visually quiet. Broad blue-grey bands recur in the fit repeat; judge that repeated shading on large panels rather than relying only on the lack of a hard edge.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Fine horizontal brushed lines soften into a cool mottled field at fit. Useful for a blue-grey equipment enclosure or trim, with its brush direction coordinated with adjacent parts.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "e10a9b7b8e4677c92ddcf638b5ed0850b8e0c7fcd3f168b04f17363acef5bcf0"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5488,
@@ -1718,7 +1939,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:08_Soft_Bronze",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The inspected joins show no obvious hard tonal step. Soft brown bands and mottling repeat across the four-tile view, so a large uninterrupted surface may show the recurring motif.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native horizontal grain reads more strongly than the reduced brown-metal wash. Useful for subdued bronze fittings or warm dark trim; additional drawn lighting determines how metallic it reads.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "61c7ae7942c748924df5e980f05c6e012e0f7a090491832a14260fc39ae01e15"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5381,
@@ -1856,7 +2090,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:09_Walnut_Bakelite",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No hard tonal step stands out in the sampled joins. Brown cloudy patches remain visible in the repeated field and can become a recurring marbled motif on a large panel.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The native surface is mottled brown rather than long wood grain; smaller previews make it look more uniform. Useful for vintage knobs or instrument housings when that cloudy variation suits the drawing.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "f3f8e00c210c9be0d1af4edab807c2e9c98b472a68ac99810f6dbb7572a4f307"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.748,
@@ -1994,7 +2241,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:10_Sage_Enamel",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The selected native joins appear quiet. Soft sage-coloured clouds recur in the four-tile view, so the fill is not completely uniform even where no hard edge is apparent.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native clouding is more noticeable than the restrained green field at fit. Useful for a calm painted housing or panel, with object highlights and shading supplied by the drawing.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "0120f1a0f1632064f5b4c72630110ca38d1110c4feed873ffc25c715ad871471"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5615,
@@ -2065,7 +2325,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:11_Red_Oxide_Enamel",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No obvious hard step is visible in the sampled edge and corner joins. The low-contrast reddish cloud pattern still repeats with the source tile.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The soft brick-red mottling becomes finer and more uniform when reduced. Useful for warm painted accents; the inspected texture does not show the flakes or pitted structure of a heavily corroded surface.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "4aaa654bbab80ac9a0ac4758c8a853effaf5071ecde502059425b53f3ee19e7f"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5918,
@@ -2203,7 +2476,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:12_Cadet_Blue_Enamel",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The reviewed joins show no dominant rectangular border. Blue-grey clouding recurs in the repeat and is more apparent natively than in the small fit view.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "This is a softly mottled colour ground, without the directional brush streaks of the metal references. Useful for a cool painted enclosure or a subdued panel behind outlined details.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "74283580956173018359426f331e7f3b852c5abcd9dcc4b612f40e604ea77303"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5947,
@@ -2341,7 +2627,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:13_Pearl_Ceramic",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled native joins have no obvious hard tonal step. Very pale cloudy patches recur in the repeated view, although they remain low contrast.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Fit reads almost as a plain ivory-grey ground; native pixels reveal more mottling. Useful for a light control face or ceramic plane with dark linework; the inspected view does not provide a distinct crazed-glaze pattern.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "4c51377fa274dde7a57189ed03ca958d967248396d869839b51a653076f493e1"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.2637,
@@ -2412,7 +2711,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:14_Smoke_Acrylic",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The selected joins remain quiet in the dark blue-charcoal field. Its low value hides fine changes when reduced, so fit is a limited test of the local texture.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native cloudy variation becomes nearly flat at small sizes. Useful as a dark cover or panel reference, but this is an opaque RGB image; transparency and glass-like highlights must be composed separately.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "a7280d3feb78f3c718b552aef8821c719f932a505ae3e9caf396633bca90427e"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.4502,
@@ -2483,7 +2795,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:15_Milk_Polycarbonate",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No strong edge or corner step appears in the sampled joins. Pale cloudy variation repeats across the four tiles and should be considered on a large uninterrupted panel.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The fine native mottling softens to a light cream-grey field at fit. Useful for pale plastic housings or label grounds; the opaque RGB PNG is not a translucency map.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "53656a7de11971c9bad4af68953b3c7fe1a35df23276ab207e9937a1f7b9be83"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.5352,
@@ -2554,7 +2879,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:16_Deep_Teal_Resin",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The reviewed native joins do not show a hard border. Soft blue-green cloud forms remain a recurring motif at the source tile scale.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native mottling is stronger than the smoother teal fill seen at fit. Useful for an instrument body or restrained colour accent; this opaque RGB source does not encode transparency or refraction.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "28b4b5e719b2c83175956ad18186c795746d54eff1f4b8b38abe849d89e5b06d"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.542,
@@ -2625,7 +2963,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:17_Amber_Resin",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The selected edge and corner joins have no obvious hard tonal step. Subtle ochre-brown clouding still repeats with each tile.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The native view has soft mottled variation that becomes a flatter amber colour at fit. Useful for warm knobs, labels or accent panels; its RGB pixels are opaque and do not supply transparent amber optics.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "dc80f686f57dceb4d2779bdc1c99e2c5c4dbd6b9e7571909ed2277cd99002cdc"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.4492,
@@ -2696,7 +3047,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:18_Graphite_Polymer",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled joins look continuous at the broad tonal level. Dark cloudy patches are readily visible natively and recur across the four-tile field.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native grain reads as a relatively coarse dark mottle, while reduction makes it a quieter graphite surface. Useful for equipment housings when the patch size does not compete with drawn shading or labels.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "b0a9e2fe750649939d8ca9beff5d3503182a254bb291db3ab6ecb08f0a277039"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.709,
@@ -2767,7 +3131,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:19_Terracotta_Enamel",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No hard edge stands out at the sampled joins. Soft warm pink-brown clouding recurs in the reduced repeated field.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The native surface is a soft mottled colour rather than sharp clay granules. Useful for warm painted panels or muted accents; additional drawn lighting determines the apparent finish.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "3371c0d908f8c6dfff1bf9149cc396c11a0dbdd2d0cfc01553e21432bb8358f1"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 1.6504,
@@ -2838,7 +3215,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:20_Olive_Polymer",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled native boundaries do not show a dominant hard step. Olive-grey blotches remain a recognizable recurring texture in a large repeated field.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native mottling is substantially stronger than the subdued olive fill at fit. Useful for a field-equipment housing or protective panel, with scale chosen so the clouds do not resemble unintended object shading.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "80dc16ab98343142470b1ab57eb3cbf1a88a034127c9bb92b451ac9b33935b14"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.791,
@@ -2909,7 +3299,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:21_Graphite_Neoprene",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No dominant rectangular tonal border appears in the reviewed joins. Native dark cloudy patches recur with the tile and are easier to see than in the nearly black fit view.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The native surface has a coarse soft mottle that compresses to a fine dark grain when reduced. Useful for grip pads or protective backing; light markings separate more clearly from this dark ground than dark ink.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "4dc72a05fb57cdd38b1b8d48817bf85bb9e20bddd83928816863b96098bcfb26"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.5312,
@@ -2980,7 +3383,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:22_Charcoal_Vinyl",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The inspected joins have no obvious broad tonal step. Faint directional ribs and dark mottling remain part of the recurring surface pattern.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Fine native ribs are much less distinct in the small fit view, which reads mainly as charcoal. Useful for covered panels or dark trim; inspect the final size when the rib direction is meant to be visible.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "756678a5d870be8f5729f27e87b157e0fd0e40b822d07873aa933e2027af1f1f"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.8047,
@@ -3051,7 +3467,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:23_Olive_Nylon_Weave",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled native edge and corner crossings do not show a strong block boundary. The regular woven lattice remains a repeated structure even where its outer tile joins are quiet.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The native crossed weave becomes a fine diagonal screened pattern at 128px per tile. Useful for olive fabric panels or straps, with the final display scale checked for aliasing and interference with linework.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "bf7a6ecb21137107b13544e05484eccab4d607105611796f218b51a64f3a2835"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.1523,
@@ -3122,7 +3551,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:24_Slate_Canvas",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No obvious rectangular break appears in the sampled native joins. The weave and soft blue-grey mottling continue as recurring features across the four tiles.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The mostly orthogonal native weave reads as fine diagonal hatching in the reviewed 128px-per-tile view. Useful for blue fabric covers or panels; choose scale while viewing the final output rather than the thumbnail alone.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "418db522be495760cc9e6e627eb99048f61555d6698a3eb6529f51d64db6fc5c"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.2334,
@@ -3193,7 +3635,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:25_Natural_Linen",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled edge and corner joins do not show an obvious rectangular break. The regular woven lattice remains a repeating structure, with a finer screened appearance in the 2×2 fit view.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native pixels reveal a dense crossed weave that weakens and changes apparent pattern when reduced. Useful for light fabric panels; check for interference with fine hatching or text at the final scale.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "18e2d92bd9d59fc5aedb574e5b16d3efff0177263d306f68c79c5c059a39b7aa"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.4434,
@@ -3264,7 +3719,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:26_Dark_Woven_Fibre",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The selected native joins show no dominant block edge. A dense regular weave remains visible through the darker mottling and is inherently a repeating visual structure.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The native crossed lattice becomes a much finer diagonal screen when reduced to 128px per tile. Useful for dark fabric inserts; small previews can obscure the weave and leave little contrast for dark overlaid marks.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "bd645190b159e926dc6e5a3d5db3350b6c541f6470a4a20aed2d4d8d51f39dd2"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 6.2295,
@@ -3335,7 +3803,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:27_Kraft_Board",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled native joins show no obvious hard step. Short horizontal streaks and soft brown patches recur across the repeated field.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native streaks are broader and more directional than the fine tan grain at fit. Useful for card, packaging or warm annotation grounds when that direction sits comfortably behind the drawing.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "7d6b3469ae23cdb2425665c29c1fcbcd83043d0353019b7673b6e15065c52898"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5156,
@@ -3406,7 +3887,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:28_Blue_Grey_Rag_Paper",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The reviewed edge and corner joins have no obvious hard discontinuity. Soft horizontal streaks and cloudy paper variation still repeat with the source tile.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The cool pale ground looks quiet at fit but has conspicuous short horizontal strokes natively. Useful for a blue-grey drawing ground; check those strokes against thin hatching or small text at the intended output scale.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "4b9d5677620d0534e443e8e408555dcca99f6c9d14f613cc60a3f8f2d79eba0d"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5472,
@@ -3477,7 +3971,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:29_Muted_Fibreboard",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No hard tonal border is apparent in the sampled joins. Soft horizontal streaks recur as a tile-scale texture in the repeated view.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native pixels show longer directional marks than the fine ochre-tan fill in the thumbnail. Useful for a warm backing board or matte panel reference; the inspected texture is subtle streaking rather than large distinct chips.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "13a4017ed768fa3be7d9381b5a6137f4a2fcc078ba8b2a238cfe9dc202f96a87"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 2.5739,
@@ -3548,7 +4055,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:30_Fine_Cork",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The selected native joins do not show a dominant rectangular break. The irregular warm granular mottling remains a recurring tile pattern on a large field.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "The soft cellular-looking mottle is coarse and conspicuous natively but becomes fine speckling at fit. Useful for cork-like pads or warm inset panels, with grain size chosen against the illustrated object.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "00990b4f92ccb7cd19166b0ef77865b23d47dd5ccb1f3d9491968c38717e3989"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.3132,
@@ -3619,7 +4139,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:31_Offwhite_Gypsum",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The inspected joins have no obvious hard tonal step. Light and grey cloudy patches recur visibly in the four-tile field even though the boundary itself stays quiet.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native fine grain adds more texture than the pale mineral wash at fit. Useful for plaster-like planes or light plinths; broad built-in clouding can become apparent shading on a large flat area.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "18a41060a524546c93c8082e1a613e1b3880ad9262e3084ae7d71b2a12c3e94e"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.8229,
@@ -3690,7 +4223,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:32_Cool_Microcement",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "No strong edge or corner break is visible in the native samples. Blue-grey clouds and granular patches repeat with the source tile.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native grain is stronger than the relatively even cool-grey field at fit. Useful for concrete-like panels or background planes when the mottling remains subordinate to the drawn form.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "789cbcdb0f15399b941dc7735f0573c8a2f0b2eba0408491311a3a8594833f90"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.6917,
@@ -3760,7 +4306,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:33_Soft_Limestone",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled native joins show no obvious hard step. Soft cloudy patches remain recognizable recurring features in the 2×2 view, so broad plain areas still need a visual repeat check.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native low-contrast powdery grain becomes a quiet beige mineral wash at fit. Useful for background stone planes or pale plinths where texture should sit behind the drawn form.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "c98fdbc3c171ba263cb79006dd06c57712a69a7abed7abc02f282a33958a0ef8"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.8184,
@@ -3830,7 +4389,20 @@ window.SLOPATERIAL_CATALOG = {
       "prompt_sha256": null,
       "provenance": "Algorithmically generated periodic 2D texture illustrations following the Techrote IO line-art material brief, 2026-11-07; not measured material captures",
       "quality": "mediumqual; pattern-tested but not approved production",
-      "review": null,
+      "review": {
+        "asset_id": "material_texture_pack_02:34_Graphite_Mineral",
+        "limitations": "Observations cover the stated views of 10 Pack 01 and 34 Pack 02 opaque sources, not every boundary position or display scale. This is AI-assisted visual assessment, not independent human acceptance. Quiet sampled joins do not certify seamless tiling; historical filenames, material names and maturity folders establish no physical scale, calibrated colour, material property or production approval.",
+        "method": "AI-assisted inspection of each original opaque source using six 256 by 256 pixel panels: the complete source fitted to 256 pixels, a 2 by 2 repeat with each tile fitted to 128 pixels, and native-resolution crops of the centre, left/right mid-edge join, top/bottom mid-edge join and four-corner intersection. Repeat and crop views used the original PNGs in Chromium at device pixel ratio 1; native crops used one source pixel per device pixel. Stored PNG SHA-256 values were verified before inspection.",
+        "production_approved": false,
+        "repeat_caveat": "The sampled joins have no obvious hard tonal step. Broad dark-grey clouding remains visible natively and recurs in the reduced repeated field.",
+        "review_date": "2026-12-08",
+        "review_kind": "ai-assisted-visual",
+        "scale_caveat": "Native fine grain and dark patches merge into a quieter graphite ground at fit. Useful for stone-like backing or dark plinths; judge the cloud size against the object and the contrast of overlaid detail.",
+        "schema_version": 1,
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297",
+        "source_path": "reviews/original-opaque-surfaces-20261208.json",
+        "stored_sha256": "ac0023a03c663b71e4fc54c4962d432d63bedb869165d5a2e6ebb8fb624b9b5b"
+      },
       "seam": {
         "assessment": "periodic-candidate",
         "left_right_mae": 4.7145,
@@ -4556,6 +5128,16 @@ window.SLOPATERIAL_CATALOG = {
         "sha256": "33c323b86e688fc4ce1999b7221f7850aca16d833c31138b4dfa6f738d141614"
       },
       {
+        "archive_path": "provenance/reviews/original-opaque-surfaces-20261208.json",
+        "bytes": 26876,
+        "packs": [
+          "material_texture_pack_01",
+          "material_texture_pack_02"
+        ],
+        "path": "reviews/original-opaque-surfaces-20261208.json",
+        "sha256": "33524f4888e4b3d5aa4177fb35d447f62a7ebd8f455066bdbf59caad69b80297"
+      },
+      {
         "archive_path": "provenance/reviews/workshop-surfaces-20261208.json",
         "bytes": 4882,
         "packs": [
@@ -4638,7 +5220,8 @@ window.SLOPATERIAL_CATALOG = {
         "path": "palettes/amber-signal.gpl",
         "sha256": "66ced5e016112dbb8c059d0e94deef9b0b3a8d1c06c202bcb9d1fdaa3571f518",
         "skipped_count": 1,
-        "swatch_count": 5
+        "swatch_count": 5,
+        "text": "GIMP Palette\nName: Amber signal\nColumns: 0\n#\n# Slopaterial illustration colours; source images and maturity are unchanged.\n# Catalogued base colours are approximations, not measured material colours.\n# Authored and approximate base values are labeled separately.\n# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.\n# Transparency is unsupported. Assets without a base colour are skipped.\n# Format: https://developer.gimp.org/core/standards/gpl/\n# Selection SHA-256: b824cd752589636e4acdebf313505b126d7af0a2dcd49dd4d83100d5a1631f89\n#\n# Asset: material_texture_pack_02:14_Smoke_Acrylic\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__14_Smoke_Acrylic.png\n# Stored PNG SHA-256: a7280d3feb78f3c718b552aef8821c719f932a505ae3e9caf396633bca90427e\n# Stage: mediumqual; colour basis: authored\n 39  49  56\tDark panel fill — Smoke Acrylic (authored base)\n#\n# Asset: material_texture_pack_02:17_Amber_Resin\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__17_Amber_Resin.png\n# Stored PNG SHA-256: dc80f686f57dceb4d2779bdc1c99e2c5c4dbd6b9e7571909ed2277cd99002cdc\n# Stage: mediumqual; colour basis: authored\n168 111  65\tWarm signal accent — Amber Resin (authored base)\n#\n# Asset: material_texture_pack_02:16_Deep_Teal_Resin\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__16_Deep_Teal_Resin.png\n# Stored PNG SHA-256: 28b4b5e719b2c83175956ad18186c795746d54eff1f4b8b38abe849d89e5b06d\n# Stage: mediumqual; colour basis: authored\n 50 101 106\tCool counterpoint — Deep Teal Resin (authored base)\n#\n# Asset: material_texture_pack_02:04_Dark_Titanium\n# Source: mediumqual/material_texture_pack_02/materials/metals/metals__04_Dark_Titanium.png\n# Stored PNG SHA-256: 876211f94b54e9a5788c447713e5fd759591a40f90334c8b2b8119832c656255\n# Stage: mediumqual; colour basis: authored\n 69  76  83\tStructural surround — Dark Titanium (authored base)\n#\n# Asset: material_texture_pack_02:13_Pearl_Ceramic\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__13_Pearl_Ceramic.png\n# Stored PNG SHA-256: 4c51377fa274dde7a57189ed03ca958d967248396d869839b51a653076f493e1\n# Stage: mediumqual; colour basis: authored\n219 219 210\tPale inset — Pearl Ceramic (authored base)\n#\n# Selected assets omitted because no base colour is catalogued:\n# material_texture_pack_02:02_Dense_Halftone_Dot\n"
       },
       "id": "amber-signal",
       "notes": [
@@ -4698,7 +5281,8 @@ window.SLOPATERIAL_CATALOG = {
         "path": "palettes/celadon-workbench.gpl",
         "sha256": "fff9a444aae872705d304d252394db49c6af9e5171df5197248b99eefb87bc60",
         "skipped_count": 1,
-        "swatch_count": 5
+        "swatch_count": 5,
+        "text": "GIMP Palette\nName: Celadon workbench\nColumns: 0\n#\n# Slopaterial illustration colours; source images and maturity are unchanged.\n# Catalogued base colours are approximations, not measured material colours.\n# Authored and approximate base values are labeled separately.\n# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.\n# Transparency is unsupported. Assets without a base colour are skipped.\n# Format: https://developer.gimp.org/core/standards/gpl/\n# Selection SHA-256: c114ee5c0b0a94209c4078dbbd7af0d04c38c5af107e54f858763d581397bb58\n#\n# Asset: material_texture_pack_03:celadon_crazed_ceramic\n# Source: roughref/material_texture_pack_03/source_png/celadon_crazed_ceramic.png\n# Stored PNG SHA-256: b1b45a10e22056370ab2611ee882566a93dba302260280cf3b02114400a698d3\n# Stage: roughref; colour basis: approximate\n190 203 181\tPale panel colour — Celadon crazed ceramic (approximate base)\n#\n# Asset: material_texture_pack_03:oxidized_blue_steel\n# Source: roughref/material_texture_pack_03/source_png/oxidized_blue_steel.png\n# Stored PNG SHA-256: 0a36aa48353a29733bcbf62f16b44b3bb452a5b2d5f29bf88023ceed071e9182\n# Stage: roughref; colour basis: approximate\n 55  57  56\tDark structure — Oxidized blue steel (approximate base)\n#\n# Asset: material_texture_pack_03:warm_grey_pressed_felt\n# Source: roughref/material_texture_pack_03/source_png/warm_grey_pressed_felt.png\n# Stored PNG SHA-256: 5e334cfbd2c729d61cfa71b19ed730c6bc3b463cf32d7540be506ce26947a5da\n# Stage: roughref; colour basis: approximate\n148 137 125\tSoft liner — Warm grey pressed felt (approximate base)\n#\n# Asset: material_texture_pack_02:01_Satin_Brass\n# Source: mediumqual/material_texture_pack_02/materials/metals/metals__01_Satin_Brass.png\n# Stored PNG SHA-256: e0bf0ef84a63a18635cd82388264b1d81549d45d4e1ed46ea7efebbf56194311\n# Stage: mediumqual; colour basis: authored\n157 135 101\tWarm metal trim — Satin Brass (authored base)\n#\n# Asset: material_texture_pack_03:ivory_recycled_rag_paper\n# Source: roughref/material_texture_pack_03/source_png/ivory_recycled_rag_paper.png\n# Stored PNG SHA-256: 218fa945382d32c9442dac3d583bbbe782ff386b9b95dd531c33c3b0e72afaea\n# Stage: roughref; colour basis: approximate\n246 237 217\tDrawing ground — Ivory recycled rag paper (approximate base)\n#\n# Selected assets omitted because no base colour is catalogued:\n# material_texture_pack_02:07_Technical_Square_Grid\n"
       },
       "id": "celadon-workbench",
       "notes": [
@@ -4758,7 +5342,8 @@ window.SLOPATERIAL_CATALOG = {
         "path": "palettes/cool-instrument-panel.gpl",
         "sha256": "f01d83a7c7bb4929a96dc785d4aff73c261f68578a50d269a6280d63c82b417a",
         "skipped_count": 1,
-        "swatch_count": 5
+        "swatch_count": 5,
+        "text": "GIMP Palette\nName: Cool instrument panel\nColumns: 0\n#\n# Slopaterial illustration colours; source images and maturity are unchanged.\n# Catalogued base colours are approximations, not measured material colours.\n# Authored and approximate base values are labeled separately.\n# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.\n# Transparency is unsupported. Assets without a base colour are skipped.\n# Format: https://developer.gimp.org/core/standards/gpl/\n# Selection SHA-256: 34348fab7ab1f3397e7e83d636cbdcaf972d6bb6e1fb4b1ab628f5302da9a741\n#\n# Asset: material_texture_pack_02:07_Blue_Grey_Steel\n# Source: mediumqual/material_texture_pack_02/materials/metals/metals__07_Blue_Grey_Steel.png\n# Stored PNG SHA-256: e10a9b7b8e4677c92ddcf638b5ed0850b8e0c7fcd3f168b04f17363acef5bcf0\n# Stage: mediumqual; colour basis: authored\n106 121 132\tMain chassis — Blue Grey Steel (authored base)\n#\n# Asset: material_texture_pack_02:12_Cadet_Blue_Enamel\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__12_Cadet_Blue_Enamel.png\n# Stored PNG SHA-256: 74283580956173018359426f331e7f3b852c5abcd9dcc4b612f40e604ea77303\n# Stage: mediumqual; colour basis: authored\n 79 101 115\tPanel face — Cadet Blue Enamel (authored base)\n#\n# Asset: material_texture_pack_02:03_Satin_Nickel\n# Source: mediumqual/material_texture_pack_02/materials/metals/metals__03_Satin_Nickel.png\n# Stored PNG SHA-256: 73944c6c281e30b0c15279f8e839c4597b0c8ad2660c9a5105ba65a18df056fb\n# Stage: mediumqual; colour basis: authored\n164 170 168\tLight trim — Satin Nickel (authored base)\n#\n# Asset: material_texture_pack_02:24_Slate_Canvas\n# Source: mediumqual/material_texture_pack_02/materials/soft/soft__24_Slate_Canvas.png\n# Stored PNG SHA-256: 418db522be495760cc9e6e627eb99048f61555d6698a3eb6529f51d64db6fc5c\n# Stage: mediumqual; colour basis: authored\n 75  88 102\tSoft inset — Slate Canvas (authored base)\n#\n# Asset: material_texture_pack_02:15_Milk_Polycarbonate\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__15_Milk_Polycarbonate.png\n# Stored PNG SHA-256: 53656a7de11971c9bad4af68953b3c7fe1a35df23276ab207e9937a1f7b9be83\n# Stage: mediumqual; colour basis: authored\n211 210 201\tLight control fill — Milk Polycarbonate (authored base)\n#\n# Selected assets omitted because no base colour is catalogued:\n# material_texture_pack_02:06_Fine_Scanline\n"
       },
       "id": "cool-instrument-panel",
       "notes": [
@@ -4818,7 +5403,8 @@ window.SLOPATERIAL_CATALOG = {
         "path": "palettes/olive-field-equipment.gpl",
         "sha256": "7a04bcb9ab6a6632cdbbccf6da368c0e21af991ecd60a76aa76d83c40e88bc24",
         "skipped_count": 1,
-        "swatch_count": 5
+        "swatch_count": 5,
+        "text": "GIMP Palette\nName: Olive field equipment\nColumns: 0\n#\n# Slopaterial illustration colours; source images and maturity are unchanged.\n# Catalogued base colours are approximations, not measured material colours.\n# Authored and approximate base values are labeled separately.\n# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.\n# Transparency is unsupported. Assets without a base colour are skipped.\n# Format: https://developer.gimp.org/core/standards/gpl/\n# Selection SHA-256: 19015df1620fc38d84f0ad1694b28155f1477fb18dc429052274e2a8acc41b42\n#\n# Asset: material_texture_pack_02:20_Olive_Polymer\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__20_Olive_Polymer.png\n# Stored PNG SHA-256: 80dc16ab98343142470b1ab57eb3cbf1a88a034127c9bb92b451ac9b33935b14\n# Stage: mediumqual; colour basis: authored\n 98  99  79\tMain shell — Olive Polymer (authored base)\n#\n# Asset: material_texture_pack_02:10_Sage_Enamel\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__10_Sage_Enamel.png\n# Stored PNG SHA-256: 0120f1a0f1632064f5b4c72630110ca38d1110c4feed873ffc25c715ad871471\n# Stage: mediumqual; colour basis: authored\n110 119 101\tSecondary panel — Sage Enamel (authored base)\n#\n# Asset: material_texture_pack_02:23_Olive_Nylon_Weave\n# Source: mediumqual/material_texture_pack_02/materials/soft/soft__23_Olive_Nylon_Weave.png\n# Stored PNG SHA-256: bf7a6ecb21137107b13544e05484eccab4d607105611796f218b51a64f3a2835\n# Stage: mediumqual; colour basis: authored\n 93 100  79\tStrap or fabric fill — Olive Nylon Weave (authored base)\n#\n# Asset: material_texture_pack_02:26_Dark_Woven_Fibre\n# Source: mediumqual/material_texture_pack_02/materials/soft/soft__26_Dark_Woven_Fibre.png\n# Stored PNG SHA-256: bd645190b159e926dc6e5a3d5db3350b6c541f6470a4a20aed2d4d8d51f39dd2\n# Stage: mediumqual; colour basis: authored\n 54  52  49\tDark accent — Dark Woven Fibre (authored base)\n#\n# Asset: material_texture_pack_02:30_Fine_Cork\n# Source: mediumqual/material_texture_pack_02/materials/mineral/mineral__30_Fine_Cork.png\n# Stored PNG SHA-256: 00990b4f92ccb7cd19166b0ef77865b23d47dd5ccb1f3d9491968c38717e3989\n# Stage: mediumqual; colour basis: authored\n158 132 100\tWarm insert — Fine Cork (authored base)\n#\n# Selected assets omitted because no base colour is catalogued:\n# material_texture_pack_02:03_45_Degree_Hatch\n"
       },
       "id": "olive-field-equipment",
       "notes": [
@@ -4878,7 +5464,8 @@ window.SLOPATERIAL_CATALOG = {
         "path": "palettes/patinated-instrument.gpl",
         "sha256": "a2756ea62058968a9813d6b0fbe8a41c857f8afcd251309c095abbe59f458a9e",
         "skipped_count": 1,
-        "swatch_count": 5
+        "swatch_count": 5,
+        "text": "GIMP Palette\nName: Patinated instrument\nColumns: 0\n#\n# Slopaterial illustration colours; source images and maturity are unchanged.\n# Catalogued base colours are approximations, not measured material colours.\n# Authored and approximate base values are labeled separately.\n# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.\n# Transparency is unsupported. Assets without a base colour are skipped.\n# Format: https://developer.gimp.org/core/standards/gpl/\n# Selection SHA-256: 280009936bc492e78fd89f94f4cdbcba94503a00fd9857337c8bbe6d65f3835d\n#\n# Asset: material_texture_pack_03:muted_verdigris_copper\n# Source: roughref/material_texture_pack_03/source_png/muted_verdigris_copper.png\n# Stored PNG SHA-256: 6fad924cd5f0e8c2cc4a2fc5acad9997de14bf786a465f3f4f573205343437fe\n# Stage: roughref; colour basis: approximate\n100 138 106\tWeathered case reference — Muted verdigris copper (approximate base)\n#\n# Asset: material_texture_pack_03:walnut_phenolic_fibre\n# Source: roughref/material_texture_pack_03/source_png/walnut_phenolic_fibre.png\n# Stored PNG SHA-256: 393bc7ebb7e96c63af7b48bf993c28caa6fd1e73af24b2e9d982328a14a77124\n# Stage: roughref; colour basis: approximate\n 66  27   8\tDark control panel — Walnut phenolic fibre (approximate base)\n#\n# Asset: material_texture_pack_03:russet_pebbled_leather\n# Source: roughref/material_texture_pack_03/source_png/russet_pebbled_leather.png\n# Stored PNG SHA-256: bd5d7f220672b0c21f5901bd7e15aec23948f485e6de54fc6d05ef5068483b54\n# Stage: roughref; colour basis: approximate\n140  67  44\tGrip accents — Russet pebbled leather (approximate base)\n#\n# Asset: material_texture_pack_02:03_Satin_Nickel\n# Source: mediumqual/material_texture_pack_02/materials/metals/metals__03_Satin_Nickel.png\n# Stored PNG SHA-256: 73944c6c281e30b0c15279f8e839c4597b0c8ad2660c9a5105ba65a18df056fb\n# Stage: mediumqual; colour basis: authored\n164 170 168\tCool metal trim — Satin Nickel (authored base)\n#\n# Asset: material_texture_pack_02:15_Milk_Polycarbonate\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__15_Milk_Polycarbonate.png\n# Stored PNG SHA-256: 53656a7de11971c9bad4af68953b3c7fe1a35df23276ab207e9937a1f7b9be83\n# Stage: mediumqual; colour basis: authored\n211 210 201\tLight label ground — Milk Polycarbonate (authored base)\n#\n# Selected assets omitted because no base colour is catalogued:\n# material_texture_pack_02:09_Offset_Dot_Grid\n"
       },
       "id": "patinated-instrument",
       "notes": [
@@ -4938,7 +5525,8 @@ window.SLOPATERIAL_CATALOG = {
         "path": "palettes/technical-drawing.gpl",
         "sha256": "d56250d2edb7201606ba47d0fb4a8ad537e8ca9a7951232d1072ba3fcde882ad",
         "skipped_count": 4,
-        "swatch_count": 2
+        "swatch_count": 2,
+        "text": "GIMP Palette\nName: Technical drawing\nColumns: 0\n#\n# Slopaterial illustration colours; source images and maturity are unchanged.\n# Catalogued base colours are approximations, not measured material colours.\n# Authored and approximate base values are labeled separately.\n# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.\n# Transparency is unsupported. Assets without a base colour are skipped.\n# Format: https://developer.gimp.org/core/standards/gpl/\n# Selection SHA-256: 2ab1b15026178fdbd320981b7ad82d88a2189814cab8765eac7459c80335a3d2\n#\n# Asset: material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture\n# Source: roughref/material_texture_pack_01/source_png/seamless_warm_ivory_drawing_paper_texture.png\n# Stored PNG SHA-256: 703779cb376626e54c74b10be4470f2d417993c1bbe7b0bc1bc3f9b2cd71b9d1\n# Stage: roughref; colour basis: approximate\n251 237 211\tWarm paper option — Warm ivory drawing paper (approximate base)\n#\n# Asset: material_texture_pack_02:28_Blue_Grey_Rag_Paper\n# Source: mediumqual/material_texture_pack_02/materials/mineral/mineral__28_Blue_Grey_Rag_Paper.png\n# Stored PNG SHA-256: 4b9d5677620d0534e443e8e408555dcca99f6c9d14f613cc60a3f8f2d79eba0d\n# Stage: mediumqual; colour basis: authored\n173 182 185\tCool paper option — Blue Grey Rag Paper (authored base)\n#\n# Selected assets omitted because no base colour is catalogued:\n# material_texture_pack_02:07_Technical_Square_Grid\n# material_texture_pack_02:01_Sparse_Microdot\n# material_texture_pack_02:03_45_Degree_Hatch\n# material_texture_pack_02:04_45_Degree_Crosshatch\n"
       },
       "id": "technical-drawing",
       "notes": [
@@ -4999,7 +5587,8 @@ window.SLOPATERIAL_CATALOG = {
         "path": "palettes/warm-workstation.gpl",
         "sha256": "f38315ff458a7c47eaf08d8631988e5ccaabe34fcc4abc05974ecd7639339c5d",
         "skipped_count": 1,
-        "swatch_count": 5
+        "swatch_count": 5,
+        "text": "GIMP Palette\nName: Warm workstation\nColumns: 0\n#\n# Slopaterial illustration colours; source images and maturity are unchanged.\n# Catalogued base colours are approximations, not measured material colours.\n# Authored and approximate base values are labeled separately.\n# The GPL format interprets these 8-bit values as sRGB; no colour calibration is implied.\n# Transparency is unsupported. Assets without a base colour are skipped.\n# Format: https://developer.gimp.org/core/standards/gpl/\n# Selection SHA-256: 86622e72fe475db840fefe75b82af79ae7236a593dc3185f8dd77ebe535f53a4\n#\n# Asset: material_texture_pack_01:seamless_retro_beige_abs_texture\n# Source: roughref/material_texture_pack_01/source_png/seamless_retro_beige_abs_texture.png\n# Stored PNG SHA-256: 2a1680d48a33ff14482c97c283ed8dbe267c08a439bf6db023d07c1c6606d071\n# Stage: roughref; colour basis: approximate\n230 209 175\tMain shell — Retro beige abs (approximate base)\n#\n# Asset: material_texture_pack_02:09_Walnut_Bakelite\n# Source: mediumqual/material_texture_pack_02/materials/coatings/coatings__09_Walnut_Bakelite.png\n# Stored PNG SHA-256: f3f8e00c210c9be0d1af4edab807c2e9c98b472a68ac99810f6dbb7572a4f307\n# Stage: mediumqual; colour basis: authored\n 89  64  52\tControl accents — Walnut Bakelite (authored base)\n#\n# Asset: material_texture_pack_02:01_Satin_Brass\n# Source: mediumqual/material_texture_pack_02/materials/metals/metals__01_Satin_Brass.png\n# Stored PNG SHA-256: e0bf0ef84a63a18635cd82388264b1d81549d45d4e1ed46ea7efebbf56194311\n# Stage: mediumqual; colour basis: authored\n157 135 101\tMetal trim — Satin Brass (authored base)\n#\n# Asset: material_texture_pack_02:21_Graphite_Neoprene\n# Source: mediumqual/material_texture_pack_02/materials/soft/soft__21_Graphite_Neoprene.png\n# Stored PNG SHA-256: 4dc72a05fb57cdd38b1b8d48817bf85bb9e20bddd83928816863b96098bcfb26\n# Stage: mediumqual; colour basis: authored\n 31  33  34\tDark inset — Graphite Neoprene (authored base)\n#\n# Asset: material_texture_pack_01:seamless_warm_ivory_drawing_paper_texture\n# Source: roughref/material_texture_pack_01/source_png/seamless_warm_ivory_drawing_paper_texture.png\n# Stored PNG SHA-256: 703779cb376626e54c74b10be4470f2d417993c1bbe7b0bc1bc3f9b2cd71b9d1\n# Stage: roughref; colour basis: approximate\n251 237 211\tDrawing substrate — Warm ivory drawing paper (approximate base)\n#\n# Selected assets omitted because no base colour is catalogued:\n# material_texture_pack_02:01_Sparse_Microdot\n"
       },
       "id": "warm-workstation",
       "notes": [

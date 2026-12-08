@@ -20,6 +20,7 @@
   const controls = { query: $("search"), pack: $("filter-pack"), category: $("filter-category"),
     stage: $("filter-stage"), kind: $("filter-kind"), sort: $("sort") };
   let state = core.readHash(location.hash);
+  let lastTargetColor = state.color || "#b4a48b";
   let saved = new Set();
   let storageAvailable = true;
   let results = [];
@@ -78,13 +79,16 @@
     toastTimer = setTimeout(function () { $("toast").hidden = true; }, 5000);
   }
 
-  function downloadJson(payload, filename) {
-    const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" });
+  function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a"); link.href = url; link.download = filename;
     const parent = $("detail-dialog").open ? $("detail-dialog") : document.body;
     parent.append(link); link.click(); link.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  function downloadJson(payload, filename) {
+    downloadBlob(new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" }), filename);
   }
 
   function persistSelection() {
@@ -126,6 +130,45 @@
       if (control.tagName === "SELECT" && !Array.from(control.options).some(function (option) { return option.value === state[name]; })) state[name] = name === "sort" ? "relevance" : "";
       control.value = state[name];
     });
+    syncColorControls();
+  }
+
+  function syncColorSort() {
+    controls.sort.disabled = Boolean(state.color);
+    $("color-sort-option").hidden = !state.color;
+    $("color-sort-option").disabled = !state.color;
+    controls.sort.value = state.color ? "color" : state.sort;
+  }
+
+  function colorError(message) {
+    $("target-color-error").textContent = message || "";
+    $("target-color-error").hidden = !message;
+    $("target-color-hex").setAttribute("aria-invalid", String(Boolean(message)));
+    $("target-color-hex").setCustomValidity(message || "");
+  }
+
+  function syncColorControls() {
+    const active = Boolean(state.color);
+    if (active) lastTargetColor = state.color;
+    $("match-color").checked = active;
+    $("target-color").disabled = !active;
+    $("target-color-hex").disabled = !active;
+    $("target-color").value = lastTargetColor;
+    $("target-color-hex").value = lastTargetColor;
+    colorError(""); syncColorSort();
+  }
+
+  function applyTargetColor(value, canonicalize) {
+    let color;
+    try { color = core.colorHex(value); }
+    catch (_) { return false; }
+    const changed = state.color !== color;
+    state.color = color; lastTargetColor = color;
+    $("target-color").value = color;
+    if (canonicalize) $("target-color-hex").value = color;
+    colorError("");
+    if (changed) renderResults();
+    return true;
   }
 
   function renderPalettes() {
@@ -161,6 +204,18 @@
       $("palette-notes").textContent = practicalNotes[practicalNotes.length - 1] || "";
       $("download-palette").href = core.sourceUrl(active.source_path);
       $("download-palette").download = active.id + ".json";
+      const gpl = active.gpl;
+      const gplLink = $("download-palette-gpl");
+      const colourNote = $("palette-colour-note");
+      gplLink.hidden = !gpl; colourNote.hidden = !gpl;
+      if (gpl) {
+        gplLink.href = core.sourceUrl("gallery/" + gpl.path);
+        gplLink.download = active.id + ".gpl";
+        colourNote.textContent = gpl.swatch_count + " catalogued base colours for GIMP" +
+          (gpl.skipped_count ? "; transparent ink is omitted" : "") + ". Authored and approximate values are labelled in the palette.";
+      } else {
+        gplLink.removeAttribute("href"); colourNote.textContent = "";
+      }
       $("add-palette").disabled = active.asset_ids.every(function (id) { return saved.has(id); });
     }
     if (focusedPalette) {
@@ -231,6 +286,14 @@
     const meta = text("span", "", "card-meta");
     meta.append(text("span", pretty(asset.category)), text("span", asset.dimensions.join(" × ")));
     info.append(meta);
+    if (asset.color_match) {
+      const color = core.colorHex(asset.base_rgb);
+      const match = text("span", "", "card-colour");
+      const swatch = text("span", "", "colour-swatch");
+      swatch.style.backgroundColor = color; swatch.setAttribute("aria-hidden", "true");
+      match.append(swatch, text("span", "Base " + color + (asset.base_rgb_basis === "approximate" ? " · approximate" : "")));
+      info.append(match);
+    }
     inspect.append(picture, info);
     inspect.addEventListener("click", function () { openAsset(asset.id, inspect); });
     const stage = text("span", core.STAGES[asset.stage] || pretty(asset.stage), "card-stage" + (asset.stage === "roughref" ? " rough" : ""));
@@ -258,9 +321,10 @@
     $("result-count").textContent = results.length;
     $("result-noun").textContent = results.length === 1 ? "texture" : "textures";
     const filtered = state.query || state.pack || state.category || state.stage || state.kind || state.savedOnly || state.palette;
-    $("result-detail").textContent = filtered ? "Showing " + results.length + " of " + assets.length + " source textures" : "Original PNG sources, with maturity and provenance retained.";
+    $("result-detail").textContent = state.color ? "Nearest catalogued base colours to " + state.color + " · " + results.length + " matching sources" : filtered ? "Showing " + results.length + " of " + assets.length + " source textures" : "Original PNG sources, with maturity and provenance retained.";
     $("empty-results").hidden = results.length !== 0;
-    $("empty-message").textContent = state.savedOnly && !saved.size ? "Your selection is empty. Add textures with the + button as you browse." : "Try a broader phrase or clear a filter.";
+    $("empty-message").textContent = state.savedOnly && !saved.size ? "Your selection is empty. Add textures with the + button as you browse." : state.color ? "No catalogued base colours match these filters. Clear colour matching or broaden the search; ink without a base colour is omitted while matching." : "Try a broader phrase or clear a filter.";
+    syncColorSort();
     if (focusedCard) {
       const nextCard = Array.from($("results").children).find(function (card) { return card.dataset.assetId === focusedId; }) || $("results").children[Math.min(focusedIndex, results.length - 1)];
       if (nextCard) nextCard.querySelector(focusedSelector).focus({ preventScroll: true });
@@ -285,6 +349,24 @@
       renderResults();
     });
   });
+  $("match-color").addEventListener("change", function () {
+    state.color = this.checked ? lastTargetColor : "";
+    syncColorControls(); renderResults();
+  });
+  $("target-color").addEventListener("input", function () { applyTargetColor(this.value, true); });
+  $("target-color-hex").addEventListener("input", function () {
+    colorError(""); applyTargetColor(this.value, false);
+  });
+  function commitTargetColor() {
+    if (!$("match-color").checked) return;
+    if (!applyTargetColor($("target-color-hex").value, true)) {
+      colorError("Use #RGB or #RRGGBB. Results still use " + state.color + ".");
+    }
+  }
+  $("target-color-hex").addEventListener("blur", commitTargetColor);
+  $("target-color-hex").addEventListener("keydown", function (event) {
+    if (event.key === "Enter") { event.preventDefault(); commitTargetColor(); }
+  });
   $("reset-filters").addEventListener("click", resetFilters);
   $("empty-reset").addEventListener("click", resetFilters);
   $("clear-palette").addEventListener("click", function () { state.palette = ""; renderResults(); });
@@ -300,6 +382,15 @@
     ["schema_version", "id", "title", "description", "asset_ids", "roles", "notes", "production_approved"].forEach(function (key) { recipe[key] = palette[key]; });
     downloadJson(recipe, palette.id + ".json");
     announce(palette.title + " palette recipe saved.");
+  });
+  $("download-palette-gpl").addEventListener("click", function (event) {
+    const palette = palettesById.get(state.palette);
+    if (!palette || !palette.gpl || typeof palette.gpl.text !== "string") return;
+    event.preventDefault();
+    // The builder embeds the exact small GPL beside its downloadable copy.
+    // Blob downloads also work where file:// links ignore `download`.
+    downloadBlob(new Blob([palette.gpl.text], { type: "application/octet-stream" }), palette.id + ".gpl");
+    announce(palette.title + " GIMP colour palette saved.");
   });
   $("saved-button").addEventListener("click", function () {
     state.savedOnly = !state.savedOnly;
@@ -500,11 +591,18 @@
 
   function applyPreviewScale() {
     if (!activeAsset) return;
-    const scale = isFitted && fittedScale !== null ? fittedScale : Number($("preview-zoom").value) / 100;
-    const inkFactor = Number($("ink-scale").value) / 100;
-    const primaryScale = scale * (activeAsset.has_alpha ? inkFactor : 1);
-    const tileWidth = Math.max(1, Math.round(activeAsset.dimensions[0] * primaryScale));
-    const tileHeight = Math.max(1, Math.round(activeAsset.dimensions[1] * primaryScale));
+    const fitted = isFitted && fittedScale !== null;
+    const scalePercent = Number($("preview-zoom").value);
+    const inkPercent = Number($("ink-scale").value);
+    const scale = fitted ? fittedScale : scalePercent / 100;
+    function tileSize(asset) {
+      if (!asset) return [1, 1];
+      const relativePercent = asset.has_alpha ? inkPercent : 100;
+      if (!fitted) return core.sourceTileSize(asset.dimensions, scalePercent, relativePercent);
+      return asset.dimensions.map(function (dimension) { return Math.max(1, Math.round(dimension * scale * relativePercent / 100)); });
+    }
+    const primarySize = tileSize(activeAsset);
+    const tileWidth = primarySize[0], tileHeight = primarySize[1];
     const stage = $("preview-stage");
     stage.style.width = (tileWidth * repeats) + "px";
     stage.style.height = (tileHeight * repeats) + "px";
@@ -515,12 +613,11 @@
     const base = activeAsset.has_alpha ? companion : activeAsset;
     const ink = activeAsset.has_alpha ? activeAsset : companion;
     [[base, $("base-layer")], [ink, $("ink-layer")]].forEach(function (pair) {
-      const layerScale = scale * (pair[0] && pair[0].has_alpha ? inkFactor : 1);
-      if (pair[0]) pair[1].style.backgroundSize = Math.max(1, Math.round(pair[0].dimensions[0] * layerScale)) + "px " + Math.max(1, Math.round(pair[0].dimensions[1] * layerScale)) + "px";
+      if (pair[0]) { const size = tileSize(pair[0]); pair[1].style.backgroundSize = size[0] + "px " + size[1] + "px"; }
     });
+    const inkSize = tileSize(ink);
     inkPreview.update({ asset: ink, color: inkColour(),
-      tileWidth: ink ? Math.max(1, Math.round(ink.dimensions[0] * scale * inkFactor)) : 1,
-      tileHeight: ink ? Math.max(1, Math.round(ink.dimensions[1] * scale * inkFactor)) : 1 });
+      tileWidth: inkSize[0], tileHeight: inkSize[1] });
     $("seam-guides").style.backgroundSize = tileWidth + "px " + tileHeight + "px";
     const displayPercent = Math.round(scale * 1000) / 10;
     $("zoom-value").textContent = displayPercent + "%" + (isFitted ? " · fit" : "");

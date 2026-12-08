@@ -5,7 +5,8 @@ For a new generated-reference pack, see [reference-pack registration](reference-
 To check actual pattern and palette loading in an installed GIMP 3, see
 [native GIMP qualification](native-gimp.md).
 To continue a source-bound gallery preview as layers, see
-[editable GIMP drawing setups](editable-drawings.md).
+[editable GIMP drawing setups](editable-drawings.md) or
+[OpenRaster exchange drawings](openraster.md).
 
 The source PNGs and JSONL catalogs remain the authority. These commands verify
 their contents and create derived exports; they never modify texture pixels,
@@ -123,6 +124,14 @@ check the source PNG and expected PAT hashes.
 `verify_source_manifest`, `verify_seams`, `seam_metrics`,
 `visible_seam_metrics`, and `export_patterns`. It uses normalized records from
 [`tools/catalog.py`](../tools/catalog.py); see [the catalog guide](catalog.md).
+
+`tools/drawing.py` provides format-neutral `read_recipe`, `render_plan`,
+`repeat_tile`, `tint_ink`, `backdrop`, and `prepare_resources`. The latter takes
+`(root, directory, raw_recipe, recipe, assets, plan)` and returns `canvas`,
+`layers` in bottom-to-top order, `originals` in primary/companion order,
+`guides`, and `metadata`. It requires no native editor. Its original-layer
+paths point to unscaled RGBA staging PNGs; adapters retaining original PNG
+containers must separately copy the catalogue's verified stored bytes.
 
 The regression suite includes an independent binary fixture with partial
 alpha, all 46 historical PAT hashes, malformed headers, changed source bytes,

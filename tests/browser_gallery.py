@@ -34,6 +34,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tools.catalog import build_index
+from tools.color_match import rank_by_color
 from tools.export_bundle import verify_bundle
 from PIL import Image
 
@@ -223,6 +224,83 @@ class GalleryBrowserSuite:
         self.screenshot("repeat-inspector")
         return self.download_original_source(self.material)
 
+    def test_colour_retrieval_preserves_filters_sort_and_source_identity(self):
+        self.page.get_by_role("button", name="Add " + self.material["title"] + " to selection", exact=True).click()
+        self.page.get_by_role("button", name="Add " + self.ink["title"] + " to selection", exact=True).click()
+        selection = self.page.evaluate("localStorage.getItem('slopaterial.selection.v1')")
+        original_catalog = self.page.evaluate("JSON.stringify(window.SLOPATERIAL_CATALOG.assets)")
+        search = self.page.get_by_role("searchbox", name="Search materials")
+        search.fill("brass")
+        self.page.get_by_role("combobox", name="Collection", exact=True).select_option(self.material["pack"])
+        self.page.get_by_role("combobox", name="Family", exact=True).select_option("metals")
+        self.page.get_by_role("combobox", name="Sort by", exact=True).select_option("brightness")
+        normal_ids = self.page.locator(".material-card").evaluate_all("nodes => nodes.map(node => node.dataset.assetId)")
+        toggle = self.page.get_by_label("Match base colour", exact=True)
+        target = self.page.get_by_role("textbox", name="Target colour hex", exact=True)
+        toggle.check()
+        target.fill("#648a6a")
+        target.press("Enter")
+        self.expect(search).to_have_value("brass")
+        self.expect(self.page.locator("#filter-pack")).to_have_value(self.material["pack"])
+        self.expect(self.page.locator("#filter-category")).to_have_value("metals")
+        self.expect(self.page.locator("#sort")).to_be_disabled()
+        self.expect(self.page.locator("#sort")).to_have_value("color")
+        assert self.page.locator(".material-card").evaluate_all("nodes => nodes.map(node => node.dataset.assetId)") == normal_ids
+        toggle.uncheck()
+        self.expect(self.page.locator("#sort")).to_be_enabled()
+        self.expect(self.page.locator("#sort")).to_have_value("brightness")
+        assert self.page.locator(".material-card").evaluate_all("nodes => nodes.map(node => node.dataset.assetId)") == normal_ids
+        self.expect(search).to_have_value("brass")
+        self.page.get_by_role("button", name="Reset filters", exact=True).click()
+        self.page.get_by_role("combobox", name="Sort by", exact=True).select_option("name")
+        toggle.check()
+        target.fill("#648a6a")
+        target.press("Enter")
+        expected = [asset["id"] for asset in rank_by_color(self.assets, "#648a6a")]
+        actual = self.page.locator(".material-card").evaluate_all("nodes => nodes.map(node => node.dataset.assetId)")
+        assert actual == expected, {"actual": actual, "expected": expected}
+        self.expect(self.page.locator(".card-colour")).to_have_count(len(expected))
+        self.expect(self.page.locator("#result-detail")).to_contain_text("Nearest catalogued base colours to #648a6a")
+        before_invalid = self.page.url
+        target.fill("#11223344")
+        target.press("Enter")
+        self.expect(target).to_have_attribute("aria-invalid", "true")
+        self.expect(self.page.locator("#target-color-error")).to_contain_text("Results still use #648a6a")
+        assert self.page.url == before_invalid
+        assert self.page.locator(".material-card").evaluate_all("nodes => nodes.map(node => node.dataset.assetId)") == expected
+        target.fill("#AbC")
+        target.press("Enter")
+        self.expect(target).to_have_value("#aabbcc")
+        self.expect(target).to_have_attribute("aria-invalid", "false")
+        self.expect(self.page.locator("#target-color-error")).to_be_hidden()
+        assert "color=%23aabbcc" in self.page.url and "sort=name" in self.page.url
+        self.page.reload(wait_until="load")
+        self.expect(toggle).to_be_checked()
+        self.expect(target).to_have_value("#aabbcc")
+        self.expect(self.page.locator("#sort")).to_have_value("color")
+        expected_reload = [asset["id"] for asset in rank_by_color(self.assets, "#aabbcc")]
+        assert self.page.locator(".material-card").evaluate_all("nodes => nodes.map(node => node.dataset.assetId)") == expected_reload
+        self.page.get_by_role("combobox", name="Type", exact=True).select_option("overlay")
+        self.expect(self.page.locator("#result-count")).to_have_text("0")
+        self.expect(self.page.locator("#empty-message")).to_contain_text("ink without a base colour")
+        toggle.uncheck()
+        self.expect(self.page.locator("#result-count")).to_have_text(str(sum(asset["has_alpha"] for asset in self.assets)))
+        self.expect(self.page.locator("#sort")).to_have_value("name")
+        self.expect(self.page.locator("#sort")).to_be_enabled()
+        assert self.page.evaluate("localStorage.getItem('slopaterial.selection.v1')") == selection
+        assert self.page.evaluate("JSON.stringify(window.SLOPATERIAL_CATALOG.assets)") == original_catalog
+        self.page.get_by_role("combobox", name="Type", exact=True).select_option("")
+        toggle.check()
+        self.page.set_viewport_size({"width": 360, "height": 800})
+        self.no_page_overflow()
+        self.page.locator(".color-match-row").scroll_into_view_if_needed()
+        self.screenshot("mobile-colour-retrieval")
+        self.page.set_viewport_size({"width": 1440, "height": 1080})
+        self.page.locator("#page-title").scroll_into_view_if_needed()
+        self.screenshot("colour-retrieval")
+        return {"method": "oklab-euclidean-v1", "ranked_sources": len(expected), "python_rank_parity": True,
+                "ordinary_sort_restored": True, "canonical_catalog_unchanged": True}
+
     def download_original_source(self, asset):
         downloads, popups = [], []
         self.page.on("download", lambda download: downloads.append(download))
@@ -405,6 +483,39 @@ class GalleryBrowserSuite:
         recipe = json.loads(Path(downloaded.value.path()).read_text(encoding="utf-8"))
         assert recipe["asset_ids"] == palette["asset_ids"]
 
+    def test_palette_colour_downloads_keep_exact_verified_bytes(self):
+        checked = []
+        # GPL metadata describes derived gallery artifacts; the generic Python
+        # catalogue intentionally does not contain those download paths.
+        palettes = self.page.evaluate("window.SLOPATERIAL_CATALOG.collections")
+        assert [palette["id"] for palette in palettes] == [palette["id"] for palette in self.index.get("collections", [])]
+        for index, palette in enumerate(palettes):
+            self.page.get_by_role("button", name=f"Browse {palette['title']} palette, {len(palette['asset_ids'])} textures", exact=True).click()
+            link = self.page.get_by_role("link", name="Download GIMP colours ↓", exact=True)
+            gpl = palette.get("gpl")
+            if gpl is None:
+                self.expect(self.page.locator("#download-palette-gpl")).to_be_hidden()
+                continue
+            self.expect(link).to_be_visible()
+            self.expect(self.page.locator("#palette-colour-note")).to_contain_text(str(gpl["swatch_count"]) + " catalogued base colours")
+            with self.page.expect_download() as downloaded:
+                link.click()
+            download = downloaded.value
+            assert download.suggested_filename == palette["id"] + ".gpl"
+            data = Path(download.path()).read_bytes()
+            assert len(data) == gpl["bytes"]
+            assert hashlib.sha256(data).hexdigest() == gpl["sha256"]
+            assert data == (self.root / "gallery" / gpl["path"]).read_bytes()
+            assert data.startswith(b"GIMP Palette\n") and b"\r" not in data
+            checked.append(palette["id"])
+            if index == 0:
+                self.page.set_viewport_size({"width": 390, "height": 844})
+                self.page.locator("#palette-detail").scroll_into_view_if_needed()
+                self.screenshot("mobile-palette-colours")
+            self.no_page_overflow()
+            self.expect(self.page.locator("#saved-count")).to_have_text("0")
+        return {"palette_downloads_checked": checked}
+
     def test_preview_recipe_roundtrip_and_failed_import_preserves_work(self):
         self.page.get_by_role("button", name="Add " + self.rough["title"] + " to selection", exact=True).click()
         self.inspect(self.material)
@@ -540,8 +651,22 @@ class GalleryBrowserSuite:
         downloads = []
         self.page.on("download", lambda item: downloads.append(item.suggested_filename))
         if self.mode == "file":
-            with self.page.expect_file_chooser():
+            with self.page.expect_file_chooser() as dismissed:
                 self.page.locator("#export-preview").click()
+            # Settle Playwright's intercepted native chooser before modeling
+            # its bubbling cancel notification. Dispatching a DOM event alone
+            # does not dismiss the native chooser in Firefox, so a subsequent
+            # real click can remain blocked by this test's unfinished request.
+            # Playwright rejects [] for webkitdirectory, and an empty folder
+            # emits cancel rather than its awaited change in Chromium. Clear
+            # through the public file-input API with only that chooser flag
+            # temporarily removed; restore it before testing the next picker.
+            directory_input = dismissed.value.element
+            directory_input.evaluate("element => element.removeAttribute('webkitdirectory')")
+            try:
+                dismissed.value.set_files([])
+            finally:
+                directory_input.evaluate("element => element.setAttribute('webkitdirectory', '')")
             self.page.locator("#source-folder").dispatch_event("cancel", {"bubbles": True})
             self.expect(self.page.locator("#detail-dialog")).to_be_visible()
             self.expect(self.page.locator("#bundle-status")).to_have_text("No folder was chosen. Your selection is unchanged.")
@@ -553,7 +678,8 @@ class GalleryBrowserSuite:
             self.expect(self.page.locator("#bundle-status")).to_contain_text("Folder selected.")
             assert not downloads, downloads
             assert self.page.evaluate("localStorage.getItem('slopaterial.selection.v1')") == before
-            return {"cancelled_folder_picker_preserves_inspector": True, "late_folder_selection_does_not_export": True}
+            return {"intercepted_chooser_settled_before_cancel": True,
+                    "cancelled_folder_picker_preserves_inspector": True, "late_folder_selection_does_not_export": True}
 
         held = []
         route_pattern = "**/mediumqual/material_texture_pack_02/README.md"
@@ -622,21 +748,28 @@ class GalleryBrowserSuite:
             self.expect(self.page.locator("#review-source")).to_have_attribute("href", "../" + reviewed["review"]["source_path"])
         return {"review_records_checked": 1 if reviewed else 0}
 
-    def run(self, expect):
+    def run(self, expect, test_names=None):
         self.expect = expect
         tests = [
             self.test_initial_library, self.test_search_filters_and_empty_state,
+            self.test_colour_retrieval_preserves_filters_sort_and_source_identity,
             self.test_repeat_scale_layers_and_source_download,
             self.test_different_tile_sizes_preserve_source_pixel_scale,
             self.test_independent_ink_size_tint_and_portable_recipe,
             self.test_selection_export_reimport_and_reload,
             self.test_keyboard_dialog_focus_and_deep_link,
             self.test_palette_roles_and_complete_selection,
+            self.test_palette_colour_downloads_keep_exact_verified_bytes,
             self.test_preview_recipe_roundtrip_and_failed_import_preserves_work,
             self.test_preview_recipe_zip_keeps_selection_and_original_sources,
             self.test_recipe_zip_cancellation_is_scoped_to_its_inspector,
             self.test_mobile_layout_and_provenance,
         ]
+        if test_names:
+            selected = set(test_names)
+            tests = [method for method in tests if method.__name__.removeprefix("test_") in selected]
+            if len(tests) != len(selected):
+                raise ValueError("Requested browser test is not in the qualification suite")
         for mode in ("file", "http"):
             self.mode = mode
             for method in tests:
@@ -697,6 +830,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--browser", choices=("chromium", "firefox"), action="append", help="repeat to test both; defaults to chromium")
+    parser.add_argument("--test", choices=sorted(name.removeprefix("test_") for name in vars(GalleryBrowserSuite) if name.startswith("test_")),
+                        action="append", help="run a named workflow; repeat to select several (default: complete suite)")
     parser.add_argument("--output", type=Path, default=ROOT / "build/browser-check", help="JSON report and screenshots directory")
     parser.add_argument("--timeout", type=int, default=10000, help="per-action timeout in milliseconds")
     parser.add_argument("--chromium-executable", type=Path, help="use an installed Chromium instead of Playwright's bundled browser")
@@ -713,7 +848,10 @@ def main(argv=None):
     browsers = list(dict.fromkeys(arguments.browser or ["chromium"]))
     source_paths = [root / "gallery" / name for name in ("index.html", "app.js", "core.js", "ink.js", "bundle.js", "bundle-ui.js", "styles.css", "catalog.js")]
     source_hashes = {path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path in source_paths}
-    report = {"schema_version": 1, "suite": "Slopaterial static gallery", "playwright_version": importlib.metadata.version("playwright"), "source_sha256": source_hashes, "results": [], "browsers": {}}
+    harness_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    report = {"schema_version": 1, "suite": "Slopaterial static gallery", "playwright_version": importlib.metadata.version("playwright"),
+              "source_sha256": source_hashes, "harness_sha256": harness_hash, "selected_tests": arguments.test or "all",
+              "results": [], "browsers": {}}
     with local_server(root) as base_url, sync_playwright() as playwright:
         for name in browsers:
             engine = getattr(playwright, name)
@@ -736,11 +874,13 @@ def main(argv=None):
             try:
                 report["browsers"][name] = browser.version
                 suite = GalleryBrowserSuite(root, browser, name, base_url, output, arguments.timeout)
-                report["results"].extend(suite.run(expect))
+                report["results"].extend(suite.run(expect, arguments.test))
             finally:
                 browser.close()
     if any(hashlib.sha256(path.read_bytes()).hexdigest() != source_hashes[path.relative_to(root).as_posix()] for path in source_paths):
         report["results"].append({"test": "stable_source_identity", "status": "failed", "error": "Gallery files changed during browser qualification; rerun against one source state"})
+    if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != harness_hash:
+        report["results"].append({"test": "stable_harness_identity", "status": "failed", "error": "Browser test harness changed during qualification; rerun against one test state"})
     report["passed"] = sum(result["status"] == "passed" for result in report["results"])
     report["failed"] = sum(result["status"] == "failed" for result in report["results"])
     report["skipped"] = sum(result["status"] == "skipped" for result in report["results"])

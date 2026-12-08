@@ -1,7 +1,9 @@
 """Catalog selections must pass actual gallery, ZIP and GPL consumers."""
 from contextlib import redirect_stderr, redirect_stdout
+import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -67,6 +69,63 @@ class CatalogSelectionTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertEqual(output, "")
                 self.assertIn("at least one matching asset", error)
+
+    def test_subprocess_json_output_is_utf8_under_a_legacy_stdout_codepage(self):
+        environment = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+        for query in ("-café", "-不存在"):
+            with self.subTest(query=query):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "tools/catalog.py"), "search", "--limit", "1",
+                     "--format", "selection", "--", query],
+                    env=environment, capture_output=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stderr, b"")
+                self.assertFalse(result.stdout.startswith(b"\xef\xbb\xbf"))
+                document = json.loads(result.stdout.decode("utf-8"))
+                self.assertEqual(document["retrieval"]["query"], query)
+        # The existing source notes contain a literal multiplication sign,
+        # which cp1252 can encode but which would not produce valid UTF-8.
+        asset_id = "material_texture_pack_01:pastel_holographic_pearlescent_swirl"
+        expected = catalog.resolve_asset(self.assets, asset_id)
+        for arguments in (("show", asset_id), ("search", "pearlescent", "--format", "json"),
+                          ("search", "pearlescent", "--format", "jsonl")):
+            with self.subTest(arguments=arguments):
+                result = subprocess.run([sys.executable, str(ROOT / "tools/catalog.py"), *arguments],
+                                        env=environment, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                parsed = json.loads(result.stdout.decode("utf-8"))
+                self.assertEqual(parsed, [expected] if arguments[-1] == "json" else expected)
+
+    def test_utf8_bom_selection_is_accepted_by_the_actual_consumers(self):
+        document = {**self.colour_document(), "title": "Café — 工房"}
+        raw = b"\xef\xbb\xbf" + json.dumps(document, ensure_ascii=False).encode("utf-8")
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "with-bom.json"
+            path.write_bytes(raw)
+            self.assertEqual(export_bundle.read_selection_document(path), document)
+            selected, metadata = export_palette.select_palette(ROOT, selection=path)
+            self.assertEqual([asset["id"] for asset in selected], document["asset_ids"])
+            self.assertEqual(metadata["name"], document["title"])
+            self.assertEqual(metadata["selection_sha256"], hashlib.sha256(raw).hexdigest())
+            if shutil.which("node"):
+                # The browser loads files through Blob.text(), which removes
+                # a UTF-8 BOM before handing text to its strict recipe parser.
+                script = """
+const fs = require('node:fs');
+const core = require(process.argv[1]);
+const assets = JSON.parse(fs.readFileSync(0, 'utf8'));
+(async function () {
+  const text = await new Blob([fs.readFileSync(process.argv[2])]).text();
+  const parsed = core.parseRecipe(text, assets);
+  process.stdout.write(JSON.stringify({ids:Array.from(parsed.ids), title:JSON.parse(text).title}));
+})().catch(error => { console.error(error.message); process.exitCode = 1; });
+"""
+                result = subprocess.run([shutil.which("node"), "-e", script, str(ROOT / "gallery/core.js"), str(path)],
+                                        input=json.dumps(self.assets), capture_output=True, encoding="utf-8")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), {"ids": document["asset_ids"], "title": document["title"]})
+            self.assertEqual(path.read_bytes(), raw)
 
     def test_consumer_size_limits_reject_instead_of_truncating(self):
         args = SimpleNamespace(sort=None, near_color=None, query="", stage=None, category=None, pack=None,

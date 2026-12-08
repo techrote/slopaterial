@@ -112,6 +112,28 @@ class ReviewValidationTests(unittest.TestCase):
 
 
 class RepositoryReviewTests(unittest.TestCase):
+    def test_original_review_covers_each_opaque_source_without_promoting_it(self):
+        assets = catalog.load_catalog(ROOT)
+        originals = {
+            asset["id"]: asset for asset in assets
+            if asset["pack"] in {"material_texture_pack_01", "material_texture_pack_02"}
+            and not asset["has_alpha"]
+        }
+        path = ROOT / "reviews/original-opaque-surfaces-20261208.json"
+        document = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(originals), 44)
+        self.assertEqual({entry["asset_id"] for entry in document["assets"]}, set(originals))
+        for asset in originals.values():
+            with self.subTest(asset=asset["id"]):
+                review = asset["review"]
+                self.assertEqual(review["source_path"], path.relative_to(ROOT).as_posix())
+                self.assertEqual(review["stored_sha256"], asset["sha256"])
+                self.assertEqual(review["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+                self.assertEqual(review["review_kind"], "ai-assisted-visual")
+                self.assertFalse(review["production_approved"])
+                self.assertFalse(asset["production_approved"])
+                self.assertEqual(asset["stage"], "roughref" if asset["pack"].endswith("_01") else "mediumqual")
+
     def test_workshop_notes_are_attached_consistently_in_catalog_and_index(self):
         assets = catalog.load_catalog(ROOT)
         by_id = {asset["id"]: asset for asset in assets}

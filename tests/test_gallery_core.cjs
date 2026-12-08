@@ -16,6 +16,17 @@ assets[0].source_sha256 = "f".repeat(64);
 assets[1].sha256 = "b".repeat(64);
 assets[2].sha256 = "c".repeat(64);
 
+test("manual tile geometry uses exact half-up percentages shared by drawing exports", () => {
+  assert.deepEqual(core.sourceTileSize([50,750],29),[15,218]);
+  assert.deepEqual(core.sourceTileSize([3,2],50,150),[2,2]);
+  assert.deepEqual(core.sourceTileSize([1254,1024],100),[1254,1024]);
+  assert.deepEqual(core.sourceTileSize([1,2],5,25),[1,1]);
+  assert.deepEqual(core.sourceTileSize([1024,1024],150,400),[6144,6144]);
+  for (const args of [[[0,50],29],[[50,-1],29],[[50,50],29.5],[[50,50],100,0],[[50,50],100,Infinity],[[Number.MAX_SAFE_INTEGER,50],150,400]]) {
+    assert.throws(()=>core.sourceTileSize(...args),/Source tile sizing/);
+  }
+});
+
 test("search uses all terms, quoted phrases and exclusions without regex evaluation", () => {
   assert.deepEqual(core.filterAssets(assets,{query:'"brushed surface" -cool'}).map(a=>a.id),["p2:brass"]);
   assert.equal(core.filterAssets(assets,{query:"brass grid"}).length,0);
@@ -61,11 +72,62 @@ test("selection import rejects malformed and unknown IDs rather than silently lo
   assert.deepEqual(core.selectionDocument(["b","a","b"]),{schema_version:1,asset_ids:["a","b"]});
 });
 
-test("deep links round-trip punctuation, unicode, filters and selected asset", () => {
-  const state={query:'brass & "fine grain" café',category:"metals",pack:"p2",palette:"warm-workstation",stage:"mediumqual",kind:"material",savedOnly:true,sort:"brightness",asset:"p2:brass"};
+test("deep links round-trip punctuation, unicode, filters, colour and selected asset", () => {
+  const state={query:'brass & "fine grain" café',category:"metals",pack:"p2",palette:"warm-workstation",stage:"mediumqual",kind:"material",savedOnly:true,sort:"brightness",asset:"p2:brass",color:"#aabbcc"};
   assert.deepEqual(core.readHash(core.writeHash(state)),state);
   assert.equal(core.readHash("#sort=evil&kind=evil").sort,"relevance");
   assert.equal(core.readHash("#q="+"x".repeat(3000)).query.length,2000);
+  assert.equal(core.readHash("#color=%23aBc&sort=brightness").color,"#aabbcc");
+  assert.equal(core.readHash("#color=%23aBc&sort=brightness").sort,"brightness");
+  assert.equal(core.readHash("#color=javascript:bad").color,"");
+  assert.equal(core.readHash("#color=%23aabbcc%0a").color,"");
+  assert.match(core.writeHash({sort:"name",color:"#AbC"}),/color=%23aabbcc/);
+});
+
+test("colour parsing uses the fixed strict byte and hex contract", () => {
+  assert.deepEqual(core.parseColor("#aBc"),[170,187,204]);
+  assert.deepEqual(core.parseColor("#00Ff7a"),[0,255,122]);
+  assert.equal(core.colorHex([0,15,255]),"#000fff");
+  for (const value of ["ffffff","#ffff","#ffffffff","red","#fff\n"," #fff","#aabbcc\n",[true,0,0],[0,1.2,0],[0,256,0],[0,-1,0],[0,0],null]) {
+    assert.throws(()=>core.parseColor(value),/Colour must/,String(value));
+  }
+});
+
+test("OKLab coordinates and complete material ranks agree with independent shared fixtures", () => {
+  const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,"fixtures/color-matching-v1.json"),"utf8"));
+  assert.equal(fixture.method,core.COLOR_METHOD);
+  for (const vector of fixture.vectors) {
+    const actual=core.srgbToOklab(vector.rgb);
+    actual.forEach((value,index)=>{
+      assert.ok(Math.abs(value-vector.oklab[index])<=fixture.vector_tolerance,JSON.stringify({rgb:vector.rgb,index,value,expected:vector.oklab[index]}));
+      assert.ok(Math.abs(value-vector.xyz_reference_oklab[index])<=fixture.xyz_reference_tolerance);
+    });
+  }
+  const before=JSON.stringify(fixture.library.assets);
+  for (const ranking of fixture.library.rankings) {
+    const actual=core.rankByColor(fixture.library.assets,ranking.target);
+    assert.deepEqual(actual.map(asset=>({id:asset.id,distance_oklab:asset.color_match.distance_oklab})),ranking.matches);
+    actual.forEach(asset=>assert.equal(asset.color_match.target_hex,core.colorHex(ranking.target)));
+  }
+  assert.equal(JSON.stringify(fixture.library.assets),before);
+});
+
+test("colour ranking composes filters, skips only missing base colours, and uses exact ASCII ties", () => {
+  const tied=[{id:"p:a",base_rgb:[90,80,70],tags:["original"]},{id:"p:Z",base_rgb:[90,80,70]},{id:"p:null",base_rgb:null}];
+  const result=core.rankByColor(tied,"#5a5046");
+  assert.deepEqual(result.map(asset=>asset.id),["p:Z","p:a"]);
+  assert.equal(result[0].color_match.distance_oklab,0);
+  result[1].tags.push("changed");
+  assert.deepEqual(tied[0].tags,["original"]);
+  assert.equal(core.rankByColor(tied,"#000",0).length,0);
+  assert.deepEqual(core.filterAssets(assets,{color:"#000",category:"metals",query:"brushed -warm"}).map(asset=>asset.id),["p1:steel"]);
+  assert.equal(core.filterAssets(assets,{color:"#000",kind:"overlay"}).length,0);
+  assert.equal(core.filterAssets(assets,{kind:"overlay"}).length,1);
+  assert.deepEqual(core.filterAssets(assets,{color:"#000",savedOnly:true},new Set(["p2:brass","p2:grid"])).map(asset=>asset.id),["p2:brass"]);
+  for (const invalid of [[{id:"p:A",base_rgb:null},{id:"p:a",base_rgb:null}],[{id:"p:line\n",base_rgb:[1,2,3]}],[{id:"p:bad",base_rgb:[false,0,0]}]]) {
+    assert.throws(()=>core.rankByColor(invalid,"#000"));
+  }
+  assert.throws(()=>core.rankByColor(tied,"#000",true),/limit/);
 });
 
 const previewSettings = {
@@ -114,7 +176,7 @@ test("preview setting validation is strict about versions, unknown fields and fi
     ["schema_version",2], ["unknown_setting",1],
     ["ink_scale_percent",24], ["ink_scale_percent",401], ["ink_scale_percent",NaN],
     ["ink_scale_percent",50.5], ["ink_scale_percent",true], ["ink_scale_percent","50"],
-    ["ink_color","#fff"], ["ink_color","red"], ["ink_color","#00ff0080"], ["ink_color",42],
+    ["ink_color","#fff"], ["ink_color","red"], ["ink_color","#00ff0080"], ["ink_color","#aabbcc\n"], ["ink_color",42],
   ];
   for (const [key,value] of invalid) {
     const document=core.previewDocument(assets[0],assets[1],previewSettings);

@@ -14,6 +14,78 @@
     mediumqual: "Quality candidate",
     heavilyrefined: "Heavily refined",
   });
+  const COLOR_METHOD = "oklab-euclidean-v1";
+
+  function sourceTileSize(dimensions, scalePercent, relativePercent) {
+    if (relativePercent === undefined) relativePercent = 100;
+    if (!Array.isArray(dimensions) || dimensions.length !== 2 ||
+      !Number.isInteger(scalePercent) || scalePercent < 5 || scalePercent > 150 ||
+      !Number.isInteger(relativePercent) || relativePercent < 25 || relativePercent > 400 ||
+      !dimensions.every(function (dimension) { return Number.isInteger(dimension) && dimension > 0 && Number.isSafeInteger(dimension * scalePercent * relativePercent + 5000); })) {
+      throw new Error("Source tile sizing needs positive integer dimensions and valid integer scale percentages.");
+    }
+    // Use the same positive half-up rational calculation as tools/drawing.py.
+    // Floating division first turns 50px at 29% into 14.499999999999998px.
+    return dimensions.map(function (dimension) { return Math.max(1, Math.floor((dimension * scalePercent * relativePercent + 5000) / 10000)); });
+  }
+
+  function parseColor(value) {
+    if (typeof value === "string" && [4, 7].includes(value.length) && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
+      let digits = value.slice(1);
+      if (digits.length === 3) digits = digits.split("").map(function (digit) { return digit + digit; }).join("");
+      return [0, 2, 4].map(function (offset) { return parseInt(digits.slice(offset, offset + 2), 16); });
+    }
+    if (Array.isArray(value) && value.length === 3 && value.every(function (channel) { return Number.isInteger(channel) && channel >= 0 && channel <= 255; })) return value.slice();
+    throw new Error("Colour must be #RGB, #RRGGBB, or three integer sRGB channels from 0 to 255.");
+  }
+
+  function colorHex(value) {
+    return "#" + parseColor(value).map(function (channel) { return channel.toString(16).padStart(2, "0"); }).join("");
+  }
+
+  // Keep this operation order in parity with tools/color_match.py. The fixed
+  // coefficients, source references and independent vectors are documented in
+  // docs/color-matching.md and tests/fixtures/color-matching-v1.json.
+  function srgbToOklab(value) {
+    const rgb = parseColor(value).map(function (channel) {
+      const normalized = channel / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : Math.pow((normalized + 0.055) / 1.055, 2.4);
+    });
+    const red = rgb[0], green = rgb[1], blue = rgb[2];
+    const long = 0.4122214708 * red + 0.5363325363 * green + 0.0514459929 * blue;
+    const medium = 0.2119034982 * red + 0.6806995451 * green + 0.1073969566 * blue;
+    const short = 0.0883024619 * red + 0.2817188376 * green + 0.6299787005 * blue;
+    const longRoot = Math.pow(long, 1 / 3), mediumRoot = Math.pow(medium, 1 / 3), shortRoot = Math.pow(short, 1 / 3);
+    return [
+      0.2104542553 * longRoot + 0.7936177850 * mediumRoot - 0.0040720468 * shortRoot,
+      1.9779984951 * longRoot - 2.4285922050 * mediumRoot + 0.4505937099 * shortRoot,
+      0.0259040371 * longRoot + 0.7827717662 * mediumRoot - 0.8086757660 * shortRoot,
+    ];
+  }
+
+  function rankByColor(assets, target, limit) {
+    if (!Array.isArray(assets)) throw new Error("Colour ranking requires normalized asset records.");
+    if (limit != null && (!Number.isInteger(limit) || limit < 0)) throw new Error("Colour ranking limit must be a non-negative integer.");
+    const targetRgb = parseColor(target), targetLab = srgbToOklab(targetRgb), targetHex = colorHex(targetRgb);
+    const seen = new Set(), ranked = [];
+    assets.forEach(function (asset) {
+      if (!asset || Array.isArray(asset) || typeof asset.id !== "string" || /[\r\n]/.test(asset.id) || !/^[A-Za-z0-9][A-Za-z0-9_.-]*:[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(asset.id)) throw new Error("Colour ranking requires ASCII namespaced asset IDs.");
+      const key = asset.id.toLowerCase();
+      if (seen.has(key)) throw new Error("Duplicate asset ID for colour ranking: " + asset.id);
+      seen.add(key);
+      if (asset.base_rgb == null) return;
+      const lab = srgbToOklab(asset.base_rgb);
+      const deltaL = lab[0] - targetLab[0], deltaA = lab[1] - targetLab[1], deltaB = lab[2] - targetLab[2];
+      const distance = Math.sqrt(deltaL * deltaL + deltaA * deltaA + deltaB * deltaB);
+      ranked.push({ units: Math.floor(distance * 1e9 + 0.5), asset: asset });
+    });
+    ranked.sort(function (a, b) { return a.units - b.units || (a.asset.id < b.asset.id ? -1 : a.asset.id > b.asset.id ? 1 : 0); });
+    return ranked.slice(0, limit == null ? ranked.length : limit).map(function (entry) {
+      const copy = JSON.parse(JSON.stringify(entry.asset));
+      copy.color_match = { method: COLOR_METHOD, target_rgb: targetRgb.slice(), target_hex: targetHex, distance_oklab: entry.units / 1e9 };
+      return copy;
+    });
+  }
 
   const ALIASES = {};
   [
@@ -77,6 +149,7 @@
         return term.exclude ? !haystack.includes(term.value) : haystack.includes(term.value);
       });
     });
+    if (state.color) return rankByColor(result, state.color);
     const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
     const order = state.sort || "relevance";
     const brightness = function (asset) {
@@ -168,7 +241,7 @@
       throw new Error("Preview recipe ink scale must be a finite integer from 25 through 400 percent.");
     }
     if (Object.prototype.hasOwnProperty.call(preview, "ink_color") && preview.ink_color !== null &&
-      (typeof preview.ink_color !== "string" || !/^#[0-9a-f]{6}$/i.test(preview.ink_color))) {
+      (typeof preview.ink_color !== "string" || preview.ink_color.length !== 7 || !/^#[0-9a-f]{6}$/i.test(preview.ink_color))) {
       throw new Error("Preview recipe ink colour must be null for the source colour or a six-digit #RRGGBB value.");
     }
     // Return fresh objects so the caller cannot later mutate validated input.
@@ -197,6 +270,8 @@
 
   function readHash(hash) {
     const params = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+    let color = "";
+    if (params.has("color")) { try { color = colorHex(params.get("color")); } catch (_) { /* Ignore unsupported URL colours. */ } }
     return {
       query: (params.get("q") || "").slice(0, 2000),
       category: params.get("category") || "",
@@ -207,6 +282,7 @@
       savedOnly: params.get("saved") === "1",
       sort: ["relevance", "name", "pack", "category", "brightness"].includes(params.get("sort")) ? params.get("sort") : "relevance",
       asset: params.get("asset") || "",
+      color: color,
     };
   }
 
@@ -214,11 +290,11 @@
     const params = new URLSearchParams();
     [["q", state.query], ["category", state.category], ["pack", state.pack], ["palette", state.palette],
       ["stage", state.stage], ["kind", state.kind], ["saved", state.savedOnly ? "1" : ""],
-      ["sort", state.sort !== "relevance" ? state.sort : ""], ["asset", state.asset]]
+      ["sort", state.sort !== "relevance" ? state.sort : ""], ["asset", state.asset], ["color", state.color ? colorHex(state.color) : ""]]
       .forEach(function (pair) { if (pair[1]) params.set(pair[0], pair[1]); });
     return params.toString() ? "#" + params.toString() : "";
   }
 
-  return Object.freeze({ STAGES, normalize, terms, searchable, filterAssets, safeAssetPath,
+  return Object.freeze({ STAGES, COLOR_METHOD, sourceTileSize, parseColor, colorHex, srgbToOklab, rankByColor, normalize, terms, searchable, filterAssets, safeAssetPath,
     sourceUrl, selectionDocument, parseSelection, parseRecipe, previewDocument, readHash, writeHash });
 });

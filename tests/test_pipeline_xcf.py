@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from export_xcf import (GROUP_NAME, XcfError, backdrop, export_xcf, output_path, prepare_resources,
                         publish_xcf, read_recipe, render_plan, repeat_tile, tint_ink, validate_reopened_xcf)
+from drawing import DrawingError, prepare_resources as prepare_drawing
 
 
 def assets():
@@ -149,6 +150,23 @@ class XcfResourceTests(unittest.TestCase):
             with self.assertRaisesRegex(XcfError, "SHA-256 differs"):
                 prepare_resources(root, work, raw, recipe, items, render_plan(settings, items), "3.0.4")
             self.assertEqual(list(work.iterdir()), [])
+
+    def test_shared_renderer_is_format_neutral_and_cannot_replace_source_bindings(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            root, _, items, raw, _, _ = self.fixture(directory)
+            recipe = json.loads(raw)
+            plan = render_plan(recipe["preview"], items)
+            work = directory / "neutral"; work.mkdir()
+            prepared = prepare_drawing(root, work, raw, recipe, items, plan)
+            self.assertEqual(set(prepared), {"canvas", "layers", "originals", "guides", "metadata"})
+            self.assertEqual([layer["role"] for layer in prepared["layers"]], ["backdrop", "material", "ink"])
+            self.assertEqual([source["asset_id"] for source in prepared["originals"]], recipe["asset_ids"])
+            self.assertEqual(prepared["metadata"]["render"], plan)
+            self.assertNotIn("gimp_version", prepared["metadata"])
+            self.assertNotIn("parasites", prepared)
+            with self.assertRaisesRegex(DrawingError, "bindings"):
+                prepare_drawing(root, work, raw, recipe, items, plan, producer={"sources": "overridden"})
 
     def test_native_reopen_must_preserve_layers_sources_metadata_and_properties(self):
         with tempfile.TemporaryDirectory() as temporary:

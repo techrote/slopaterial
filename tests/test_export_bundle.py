@@ -497,6 +497,38 @@ class BundleTests(unittest.TestCase):
         with self.assertRaisesRegex(BundleError, "SHA-256 mismatch"):
             verify_bundle(altered)
 
+    def test_invalid_deflate_reports_a_clean_error_without_changing_files(self):
+        export_bundle(self.root, self.output, [self.asset])
+        original = self.output.read_bytes()
+        # Exercise both the initial manifest read and a streamed member read.
+        for name in ("manifest.json", "catalog.json"):
+            with self.subTest(member=name):
+                data = bytearray(original)
+                with zipfile.ZipFile(self.output) as archive:
+                    info = archive.getinfo(name)
+                    self.assertEqual(info.compress_type, zipfile.ZIP_DEFLATED)
+                    name_size, extra_size = struct.unpack_from("<HH", data, info.header_offset + 26)
+                payload = info.header_offset + 30 + name_size + extra_size
+                data[payload] = 0xff  # DEFLATE's reserved block type 3.
+                altered = self.root / f"bad-{name}.zip"
+                altered.write_bytes(data)
+                before = {path.relative_to(self.root): path.read_bytes()
+                          for path in self.root.rglob("*") if path.is_file()}
+                with self.assertRaisesRegex(BundleError, "Invalid bundle archive"):
+                    verify_bundle(altered)
+                for options in ([], ["--json"]):
+                    result = subprocess.run(
+                        [sys.executable, str(ROOT / "tools/export_bundle.py"), "--verify", str(altered), *options],
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("ERROR: Invalid bundle archive", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                after = {path.relative_to(self.root): path.read_bytes()
+                         for path in self.root.rglob("*") if path.is_file()}
+                self.assertEqual(before, after)
+
     def test_unlisted_members_and_duplicate_names_are_rejected(self):
         export_bundle(self.root, self.output, [self.asset])
         with zipfile.ZipFile(self.output, "a") as archive:

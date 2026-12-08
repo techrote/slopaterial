@@ -134,7 +134,7 @@ def _prepare(root: Path) -> tuple[dict, dict[str, bytes], dict[str, bytes]]:
         palettes[filename] = data
         collection["gpl"] = {"path": "palettes/" + filename, "sha256": digest(data),
                              "bytes": len(data), "swatch_count": result["swatch_count"],
-                             "skipped_count": result["skipped_count"]}
+                             "skipped_count": result["skipped_count"], "text": data.decode("utf-8")}
     return index, previews, palettes
 
 

@@ -80,7 +80,7 @@ def select_palette(root: Path, *, collection: str | None = None, selection: Path
         _require(selection.stat().st_size <= MAX_SELECTION_BYTES, "Selection JSON exceeds the 1 MiB limit")
         try:
             data = selection.read_bytes()
-            chosen = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+            chosen = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique_object, parse_constant=_reject_constant)
         except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
             raise PaletteError(f"Cannot read selection JSON: {exc}") from exc
         _require(isinstance(chosen, dict) and type(chosen.get("schema_version")) is int and chosen["schema_version"] == 1, "Selection requires schema_version: 1")

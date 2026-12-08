@@ -8,6 +8,10 @@ maturity folders, licensing, or production acceptance.
 The initial [workshop surface review](workshop-surfaces-20261208.json) covers the
 eight Pack 03 references. For example, the carbon-twill entry records the visible
 weave phase jump in the inspected repeat, especially across its top/bottom join.
+The [original opaque surface review](original-opaque-surfaces-20261208.json)
+adds notes for all 10 Pack 01 and 34 opaque Pack 02 sources. Its
+[method and findings guide](../docs/original-surface-review.md) describes the
+native join samples, reduced repeats and observed scale changes.
 The [catalog](../tools/catalog.py) attaches these notes to the matching assets,
 the gallery displays them in the inspector, and selection bundles preserve the
 exact sidecar bytes in their `provenance/reviews/` folder.
